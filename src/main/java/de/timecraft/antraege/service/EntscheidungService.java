@@ -15,6 +15,7 @@ import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import de.timecraft.zeiterfassung.api.AenderungsArt;
 import de.timecraft.zeiterfassung.api.BuchungsAenderung;
 import java.time.Clock;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,8 +34,9 @@ public class EntscheidungService {
     private final BuchungsAenderung buchungsAenderung;
     private final Clock clock;
 
+    /** "@Lazy": Spring holt die Schnittstellen von M2 erst beim ersten Aufruf (wie M3 und M6). */
     public EntscheidungService(AntragRepository repository, AntragRegelnService regeln,
-            AbwesenheitsUebernahme abwesenheitsUebernahme, BuchungsAenderung buchungsAenderung, Clock clock) {
+            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, @Lazy BuchungsAenderung buchungsAenderung, Clock clock) {
         this.repository = repository;
         this.regeln = regeln;
         this.abwesenheitsUebernahme = abwesenheitsUebernahme;

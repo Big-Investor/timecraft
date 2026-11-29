@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,9 +46,10 @@ public class AntragService {
     private final ProjektAuskunft projektAuskunft;
     private final Clock clock;
 
+    /** "@Lazy": Spring holt die Schnittstellen von M2 erst beim ersten Aufruf (wie M3 und M6). */
     public AntragService(AntragRepository repository, AntragRegelnService regeln,
-            MitarbeiterAuskunft mitarbeiterAuskunft, BuchungsAuskunft buchungsAuskunft,
-            AbwesenheitsUebernahme abwesenheitsUebernahme, ProjektAuskunft projektAuskunft, Clock clock) {
+            MitarbeiterAuskunft mitarbeiterAuskunft, @Lazy BuchungsAuskunft buchungsAuskunft,
+            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, ProjektAuskunft projektAuskunft, Clock clock) {
         this.repository = repository;
         this.regeln = regeln;
         this.mitarbeiterAuskunft = mitarbeiterAuskunft;

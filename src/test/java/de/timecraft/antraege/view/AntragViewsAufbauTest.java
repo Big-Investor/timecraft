@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.vaadin.flow.component.UI;
-import de.timecraft.antraege.FesteUhrKonfiguration;
+import de.timecraft.antraege.M5Testumgebung;
 import de.timecraft.antraege.model.Urlaubsart;
 import de.timecraft.antraege.repository.AntragRepository;
 import de.timecraft.antraege.service.AbwesenheitsDaten;
@@ -34,7 +34,7 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(FesteUhrKonfiguration.class)
+@Import(M5Testumgebung.class)
 class AntragViewsAufbauTest {
 
     @Autowired

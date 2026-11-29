@@ -9,7 +9,7 @@ import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.MEHMET;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import de.timecraft.antraege.FesteUhrKonfiguration;
+import de.timecraft.antraege.M5Testumgebung;
 import de.timecraft.antraege.fake.FakeProjektAuskunft;
 import de.timecraft.antraege.fake.FakeZeiterfassung;
 import de.timecraft.antraege.model.Antrag;
@@ -41,7 +41,7 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(FesteUhrKonfiguration.class)
+@Import(M5Testumgebung.class)
 class AenderungUndStornoTest {
 
     private static final LocalDate MO = LocalDate.of(2026, 12, 7);
