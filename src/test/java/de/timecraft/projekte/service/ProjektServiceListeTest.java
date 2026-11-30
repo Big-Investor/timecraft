@@ -106,8 +106,8 @@ class ProjektServiceListeTest {
     }
 
     @Test
-    void mitarbeiterSiehtAuchEinArchiviertesProjektDemErZugeordnetIst() {
-        assertThat(ids(mitarbeiter(MITARBEITER_12, new ProjektFilter()))).containsExactly(websiteId, altprojektId);
+    void mitarbeiterSiehtEinArchiviertesProjektNichtAuchWennErZugeordnetIst() {
+        assertThat(ids(mitarbeiter(MITARBEITER_12, new ProjektFilter()))).containsExactly(websiteId);
     }
 
     @Test
@@ -131,7 +131,7 @@ class ProjektServiceListeTest {
 
         assertThat(ids(projektleitung(filter))).containsExactly(websiteId);
         assertThat(ids(mitarbeiter(MITARBEITER_11, filter))).containsExactly(websiteId);
-        assertThat(ids(mitarbeiter(MITARBEITER_12, filter))).containsExactly(websiteId, altprojektId);
+        assertThat(ids(mitarbeiter(MITARBEITER_12, filter))).containsExactly(websiteId);
     }
 
     @Test
@@ -151,12 +151,11 @@ class ProjektServiceListeTest {
     }
 
     @Test
-    void statusfilterArchiviertZeigtDemZugeordnetenMitarbeiterNurSeinArchiviertesProjekt() {
+    void statusfilterArchiviertZeigtAuchDemZugeordnetenMitarbeiterNichts() {
         ProjektFilter filter = new ProjektFilter();
         filter.setStatus(ProjektStatus.ARCHIVIERT);
 
-        assertThat(ids(mitarbeiter(MITARBEITER_12, filter))).containsExactly(altprojektId);
-        assertThat(mitarbeiter(MITARBEITER_11, filter)).isEmpty();
+        assertThat(mitarbeiter(MITARBEITER_12, filter)).isEmpty();
     }
 
     @Test
