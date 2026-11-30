@@ -12,7 +12,9 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -22,9 +24,11 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
+import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.geruest.layout.HauptLayout;
+import de.timecraft.geruest.layout.Rollenanzeige;
 import de.timecraft.projekte.api.ProjektInfo;
 import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.StempelStatus;
@@ -32,13 +36,17 @@ import de.timecraft.zeiterfassung.model.Zeiteintrag;
 import de.timecraft.zeiterfassung.service.EingabeFehler;
 import de.timecraft.zeiterfassung.service.ZeiteintragService;
 import de.timecraft.zeiterfassung.service.ZeitkontoService;
-import jakarta.annotation.security.RolesAllowed;
+import jakarta.annotation.security.PermitAll;
 
-/** @author Noah Cipa */
+/**
+ * Die Startseite: Stempeln mit Zeitkonto und Woche. Der Admin fuehrt keine Zeiten und wird nur begruesst.
+ *
+ * @author Noah Cipa
+ */
 @CssImport("./styles/zeiterfassung.css")
-@Route(value = "stempeln", layout = HauptLayout.class)
-@PageTitle("Stempeln")
-@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG" })
+@Route(value = "", layout = HauptLayout.class)
+@PageTitle("Start")
+@PermitAll
 public class StempelView extends Div {
 
     private final ZeiteintragService zeiteintragService;
@@ -78,6 +86,11 @@ public class StempelView extends Div {
         this.sitzung = sitzung;
         this.uhrzeitFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(clock.getZone());
         this.datumFormatter = DateTimeFormatter.ofPattern("dd.MM.").withZone(clock.getZone());
+        if (sitzung.rolle() == Rolle.ADMIN) {
+            add(Bausteine.karte(new H2("Willkommen, " + sitzung.benutzername()),
+                    new Paragraph("Sie sind als " + Rollenanzeige.text(sitzung.rolle()) + " angemeldet.")));
+            return;
+        }
         addClassNames("m2-zweispaltig", "m2-start");
 
         standortAuswahl.setLabel("Standort");

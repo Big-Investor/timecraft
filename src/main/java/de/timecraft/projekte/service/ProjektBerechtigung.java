@@ -42,7 +42,8 @@ public class ProjektBerechtigung {
      * Eine Projektleitung eines anderen Projekts ist also genauso ausgeschlossen wie ein Mitarbeiter.
      */
     public boolean istVerantwortlicheProjektleitung(long mitarbeiterId, Rolle rolle, Projekt projekt) {
-        return rolle == Rolle.PROJEKTLEITUNG && projekt.getProjektleitungId() == mitarbeiterId;
+        return rolle == Rolle.GF
+                || rolle == Rolle.PROJEKTLEITUNG && projekt.getProjektleitungId() == mitarbeiterId;
     }
 
     /** Verlangt die verantwortliche Projektleitung dieses Projekts, siehe {@link #istVerantwortlicheProjektleitung}. */

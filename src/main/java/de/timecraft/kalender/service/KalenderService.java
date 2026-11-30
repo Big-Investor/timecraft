@@ -129,7 +129,7 @@ public class KalenderService {
         KalenderRechte.pruefeAngemeldet(rolle);
         List<MitarbeiterInfo> personen = switch (rolle) {
             case MITARBEITER -> throw new ZugriffVerweigertException(NUR_EIGENER_KALENDER);
-            case PROJEKTLEITUNG -> rechte.teamDerProjektleitung(mitarbeiterId);
+            case PROJEKTLEITUNG, GF -> rechte.teamDerProjektleitung(mitarbeiterId, rolle);
             case ADMIN -> mitarbeiterAuskunft.alle();
         };
         return personen.stream()
@@ -154,9 +154,9 @@ public class KalenderService {
         if (personId == mitarbeiterId) {
             throw new FachlicheException("Ihren eigenen Kalender öffnen Sie über „Mein Kalender“.");
         }
-        if (rolle == Rolle.PROJEKTLEITUNG) {
+        if (rolle.istLeitung()) {
             return kalender(personId, ansicht, bezugstag, filter,
-                    sichtbareProjekteFuerProjektleitung(mitarbeiterId, personId));
+                    sichtbareProjekteFuerProjektleitung(mitarbeiterId, rolle, personId));
         }
         if (mitarbeiterAuskunft.finde(personId).isEmpty()) {
             throw new NichtGefundenException("Diese Person gibt es nicht.");
@@ -197,7 +197,8 @@ public class KalenderService {
         }
         return switch (rolle) {
             case MITARBEITER -> false;
-            case PROJEKTLEITUNG -> rechte.sichtbareProjekteFuerProjektleitung(mitarbeiterId, buchung.mitarbeiterId())
+            case PROJEKTLEITUNG, GF -> rechte
+                    .sichtbareProjekteFuerProjektleitung(mitarbeiterId, rolle, buchung.mitarbeiterId())
                     .contains(buchung.projektId());
             case ADMIN -> true;
         };
@@ -220,8 +221,8 @@ public class KalenderService {
      * Projekte, deren Buchungen die Projektleitung im Kalender der Person sieht.
      * Ist die Person nicht (mehr) waehlbar, wird der Zugriff verweigert.
      */
-    private Set<Long> sichtbareProjekteFuerProjektleitung(long projektleitungId, long personId) {
-        Set<Long> projekte = rechte.sichtbareProjekteFuerProjektleitung(projektleitungId, personId);
+    private Set<Long> sichtbareProjekteFuerProjektleitung(long projektleitungId, Rolle rolle, long personId) {
+        Set<Long> projekte = rechte.sichtbareProjekteFuerProjektleitung(projektleitungId, rolle, personId);
         if (projekte.isEmpty()) {
             throw new ZugriffVerweigertException(
                     "Sie dürfen nur Kalender von Mitarbeitern Ihrer aktiven Projekte öffnen.");

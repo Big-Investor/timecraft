@@ -130,6 +130,13 @@ class TeamServiceTest {
     }
 
     @Test
+    void geschaeftsfuehrungSiehtDieVolleAnsichtJedesAktivenProjekts() {
+        List<TeamEintrag> team = service.teamAnsehen(77L, Rolle.GF, websiteId, OHNE_FILTER);
+
+        assertThat(team).contains(new TeamEintrag(ANNA, "Anna Berger", true, Standort.BUERO, ANNA_BEGINN));
+    }
+
+    @Test
     void einFilterNullFiltertNichts() {
         assertThat(service.teamAnsehen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, websiteId, null)).hasSize(3);
     }

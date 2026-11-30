@@ -93,6 +93,26 @@ class ProjektServiceSichtTest {
                 .isInstanceOf(ZugriffVerweigertException.class);
     }
 
+    // ---- Geschaeftsfuehrung ----
+
+    @Test
+    void geschaeftsfuehrungDarfBeiJedemAktivenProjektWasDieProjektleitungDarf() {
+        ProjektSicht sicht = service.projektSehen(77L, Rolle.GF, PROJEKT_ID);
+
+        assertThat(sicht.teamVollansicht()).isTrue();
+        assertThat(sicht.beschreibungAenderbar()).isTrue();
+        assertThat(sicht.verwaltbar()).isFalse();
+        assertThat(sicht.materialplanungSichtbar()).isTrue();
+    }
+
+    @Test
+    void geschaeftsfuehrungSiehtEinArchiviertesProjektNicht() {
+        projekt.setStatus(ProjektStatus.ARCHIVIERT);
+
+        assertThatThrownBy(() -> service.projektSehen(77L, Rolle.GF, PROJEKT_ID))
+                .isInstanceOf(ZugriffVerweigertException.class);
+    }
+
     // ---- Mitarbeiter ----
 
     @Test

@@ -1,6 +1,7 @@
 package de.timecraft.zeiterfassung.service;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.stereotype.Component;
@@ -13,7 +14,8 @@ import de.timecraft.projekte.api.ProjektInfo;
 
 /**
  * Rechte in M2 (FA-M2-10, FA-M2-17, QA-A-01): Jeder liest seine eigenen Daten. Die Projektleitung
- * liest zusaetzlich die Daten der Mitarbeiter ihrer verantworteten Projekte (aktiv und archiviert).
+ * liest zusaetzlich die Daten der Mitarbeiter ihrer verantworteten Projekte (aktiv und archiviert),
+ * die Geschaeftsfuehrung die Daten der Mitarbeiter aller Projekte.
  * Aendern darf jeder nur seine eigenen Zeiteintraege, dafuer gibt es keine Ausnahme. Admins fuehren keine
  * Zeiten und kein Zeitkonto (Anhang A, Entscheidung Noah 27.11.2026).
  *
@@ -56,13 +58,15 @@ public class ZugriffsPruefung {
                 || projektMitarbeiter(angemeldeteId, rolle).contains(mitarbeiterId);
     }
 
-    /** Mitarbeiter der verantworteten Projekte. Leer, wenn die Rolle nicht Projektleitung ist. */
+    /** Mitarbeiter der verantworteten (Geschaeftsfuehrung: aller) Projekte. Leer ohne Leitungsrolle. */
     Set<Long> projektMitarbeiter(long angemeldeteId, Rolle rolle) {
         Set<Long> mitarbeiterIds = new LinkedHashSet<>();
-        if (rolle != Rolle.PROJEKTLEITUNG) {
+        if (rolle == null || !rolle.istLeitung()) {
             return mitarbeiterIds;
         }
-        for (ProjektInfo projekt : projektAuskunft.verantworteteProjekte(angemeldeteId)) {
+        List<ProjektInfo> projekte = rolle == Rolle.GF
+                ? projektAuskunft.alle() : projektAuskunft.verantworteteProjekte(angemeldeteId);
+        for (ProjektInfo projekt : projekte) {
             mitarbeiterIds.addAll(projektAuskunft.zugeordneteMitarbeiter(projekt.projektId()));
         }
         return mitarbeiterIds;

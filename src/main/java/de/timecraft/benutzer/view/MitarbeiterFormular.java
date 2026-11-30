@@ -58,14 +58,13 @@ import java.util.Map;
  * und „Mitarbeiter deaktivieren“ (UC-M1-06).
  *
  * <p>Geprüft wird nur im {@link MitarbeiterService}; dessen Meldungen erscheinen am Feld (QA-M1-07).
- * Die Projektleitung sieht Urlaub, Startsaldo, Vorgesetzte/r und Konto nur lesend; der Service
- * übernimmt diese Angaben von ihr ohnehin nicht (FA-M1-11).
+ * Ändern darf nur der Admin; Projektleitung und Geschäftsführung sehen alles nur lesend.
  *
  * @author Leon-Selim Kannenberg
  */
 @Route(value = MitarbeiterListeView.FORMULAR, layout = HauptLayout.class)
 @PageTitle("Mitarbeiter")
-@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})
+@RolesAllowed({"PROJEKTLEITUNG", "GF", "ADMIN"})
 public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     static final String LISTE = MitarbeiterListeView.ROUTE;
@@ -236,7 +235,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     /**
      * Sperrt Stammdaten und Arbeitszeit und blendet „Speichern“ aus, wenn der Service sagt, dass die
-     * angemeldete Person diesen Mitarbeiter nicht bearbeiten darf (Projektleitung bei Admin oder Projektleitung).
+     * angemeldete Person diesen Mitarbeiter nicht bearbeiten darf.
      */
     private void nurAnzeigen(boolean nurLesen) {
         personalnummer.setReadOnly(nurLesen);
@@ -382,7 +381,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         }
     }
 
-    /** Stellt alle Felder ein: Auswahllisten, Breite, Hinweise und was die Projektleitung nur lesen darf. */
+    /** Stellt alle Felder ein: Auswahllisten, Breite, Hinweise und was nur der Admin ändern darf. */
     private void felderEinrichten() {
         qualifikation.setLabel("Qualifikation *");
         qualifikation.setItems(Qualifikation.values());
@@ -434,7 +433,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         urlaubsanspruch.setManualValidation(true);
         urlaubsuebertrag.setManualValidation(true);
 
-        // Die Projektleitung ändert nur Stammdaten und Arbeitszeitmodell (FA-M1-11, US-M1-11)
+        // Ohne Adminrechte nur lesen; Stammdaten und Arbeitszeit sperrt nurAnzeigen(...)
         boolean nurLesen = !istAdmin;
         startsaldo.setReadOnly(nurLesen);
         vorgesetzter.setReadOnly(nurLesen);

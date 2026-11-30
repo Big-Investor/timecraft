@@ -55,17 +55,18 @@ class DemoDatenTest {
     }
 
     @Test
-    void legtSiebenPersonenMitStartwertenTeamBenutzernUndProjektleitungenAlsVorgesetzteAn() {
+    void legtAchtPersonenMitStartwertenTeamBenutzernUndProjektleitungenAlsVorgesetzteAn() {
         demoDaten.anlegenFallsLeer();
 
-        assertThat(benutzerRepository.count()).isEqualTo(7);
-        assertThat(mitarbeiterRepository.count()).isEqualTo(7);
-        assertThat(arbeitszeitmodellRepository.count()).isEqualTo(7);
-        assertThat(zeitkontoRepository.count()).isEqualTo(7);
-        assertThat(urlaubskontoRepository.count()).isEqualTo(7);
-        assertThat(mitarbeiterRepository.findByAktivTrueOrderByPersonalnummerAsc()).hasSize(6);
+        assertThat(benutzerRepository.count()).isEqualTo(8);
+        assertThat(mitarbeiterRepository.count()).isEqualTo(8);
+        assertThat(arbeitszeitmodellRepository.count()).isEqualTo(8);
+        assertThat(zeitkontoRepository.count()).isEqualTo(8);
+        assertThat(urlaubskontoRepository.count()).isEqualTo(8);
+        assertThat(mitarbeiterRepository.findByAktivTrueOrderByPersonalnummerAsc()).hasSize(7);
 
         pruefe("admin", Rolle.ADMIN, "Paul Hartmann");
+        pruefe("geschaeftsfuehrung", Rolle.GF, "Katharina Hartmann");
         pruefe("projektleitung", Rolle.PROJEKTLEITUNG, "Lena Schröder");
         pruefe("mitarbeiter", Rolle.MITARBEITER, "Jonas Becker");
 
@@ -73,7 +74,8 @@ class DemoDatenTest {
         for (Mitarbeiter mitarbeiter : alle) {
             Mitarbeiter vorgesetzter = mitarbeiter.getVorgesetzter();
             if (vorgesetzter != null) {
-                assertThat(vorgesetzter.getBenutzer().getRolle()).isEqualTo(Rolle.PROJEKTLEITUNG);
+                assertThat(vorgesetzter.getBenutzer().getRolle()).isEqualTo(
+                        mitarbeiter.getBenutzer().getRolle() == Rolle.PROJEKTLEITUNG ? Rolle.GF : Rolle.PROJEKTLEITUNG);
                 assertThat(vorgesetzter.getMitarbeiterId()).isNotEqualTo(mitarbeiter.getMitarbeiterId());
             }
         }
@@ -84,7 +86,7 @@ class DemoDatenTest {
         demoDaten.anlegenFallsLeer();
         demoDaten.anlegenFallsLeer();
 
-        assertThat(benutzerRepository.count()).isEqualTo(7);
+        assertThat(benutzerRepository.count()).isEqualTo(8);
     }
 
     private void pruefe(String benutzername, Rolle rolle, String name) {

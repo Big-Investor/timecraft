@@ -9,6 +9,7 @@ import de.timecraft.antraege.model.Zeitkorrekturantrag;
 import de.timecraft.antraege.repository.AntragRepository;
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.MitarbeiterInfo;
+import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.benutzer.api.UrlaubsDaten;
 import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtGefundenException;
@@ -328,8 +329,9 @@ public class AntragRegelnService {
     private void pruefeAntragsteller(long mitarbeiterId) {
         MitarbeiterInfo person = mitarbeiterAuskunft.finde(mitarbeiterId)
                 .orElseThrow(() -> new FachlicheException("Der Antragsteller ist nicht bekannt."));
-        if (person.vorgesetzterId() == null) {
-            throw new FachlicheException("Ihnen ist keine zuständige Projektleitung zugeordnet. "
+        if (person.vorgesetzterId() == null && person.rolle() != Rolle.GF) {
+            String zustaendig = person.rolle() == Rolle.PROJEKTLEITUNG ? "Geschäftsführung" : "Projektleitung";
+            throw new FachlicheException("Ihnen ist keine zuständige " + zustaendig + " zugeordnet. "
                     + "Bitte wenden Sie sich an die Verwaltung.");
         }
     }

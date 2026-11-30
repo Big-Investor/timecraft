@@ -32,11 +32,13 @@ public class FakeMitarbeiterAuskunft implements MitarbeiterAuskunft {
     public static final long FELIX = 5;
     public static final long SARA = 6;
     public static final long PETER = 7;
+    public static final long GISELA = 8;
+    public static final long HANNA = 9;
 
     private final Map<Long, MitarbeiterInfo> personen = new HashMap<>();
     private final Map<String, UrlaubsDaten> urlaubsdaten = new HashMap<>();
 
-    /** Lena (2) ist Vorgesetzte von Jonas, Mehmet und Felix; Peter (7) von Lena und Sara. */
+    /** Lena (2) ist Vorgesetzte von Jonas, Mehmet und Felix; Peter (7) von Lena und Sara, Gisela (8, GF) von Hanna (9). */
     public static FakeMitarbeiterAuskunft beispiel() {
         FakeMitarbeiterAuskunft fake = new FakeMitarbeiterAuskunft();
         fake.hinzufuegen(person(JONAS, "Jonas", "Becker", Rolle.MITARBEITER, LENA));
@@ -46,6 +48,8 @@ public class FakeMitarbeiterAuskunft implements MitarbeiterAuskunft {
         fake.hinzufuegen(person(FELIX, "Felix", "Brandt", Rolle.MITARBEITER, LENA));
         fake.hinzufuegen(person(SARA, "Sara", "Klein", Rolle.MITARBEITER, PETER));
         fake.hinzufuegen(person(PETER, "Peter", "Hoffmann", Rolle.PROJEKTLEITUNG, null));
+        fake.hinzufuegen(person(GISELA, "Gisela", "Chef", Rolle.GF, null));
+        fake.hinzufuegen(person(HANNA, "Hanna", "Wolf", Rolle.PROJEKTLEITUNG, GISELA));
         return fake;
     }
 

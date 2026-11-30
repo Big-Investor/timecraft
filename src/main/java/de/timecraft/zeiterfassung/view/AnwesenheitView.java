@@ -29,7 +29,7 @@ import jakarta.annotation.security.RolesAllowed;
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "anwesenheit", layout = HauptLayout.class)
 @PageTitle("Wer ist da?")
-@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG" })
+@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG", "GF" })
 public class AnwesenheitView extends Div {
 
     private static final DateTimeFormatter UHRZEIT_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");

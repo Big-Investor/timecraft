@@ -133,7 +133,7 @@ public class MitarbeiterService {
         daten.setAktiv(mitarbeiter.isAktiv());
         daten.setAustrittsdatum(mitarbeiter.getAustrittsdatum());
         daten.setGesperrt(benutzer.isGesperrt());
-        daten.setBearbeitbar(Rechte.darfBearbeiten(angemeldeteRolle, benutzer.getRolle()));
+        daten.setBearbeitbar(angemeldeteRolle == Rolle.ADMIN);
 
         Optional<Arbeitszeitmodell> modell = arbeitszeitmodellRepository.findByMitarbeiter(mitarbeiter);
         if (modell.isPresent()) {
@@ -153,33 +153,21 @@ public class MitarbeiterService {
     }
 
     /**
-     * Speichert Änderungen an einem Mitarbeiter (UC-M1-05). Der Admin ändert alles. Die Projektleitung
-     * ändert nur Stammdaten und Arbeitszeitmodell; ihre Angaben zu Urlaub, Startsaldo, Vorgesetztem,
-     * Benutzername und Rolle werden nicht übernommen (FA-M1-11, US-M1-11). Außerdem bearbeitet sie nur
-     * Personen mit der Rolle Mitarbeiter (Entscheidung Leon-Selim Kannenberg, 18.11.2026).
+     * Speichert Änderungen an einem Mitarbeiter (UC-M1-05). Nur der Admin darf Daten ändern, Projektleitung
+     * und Geschäftsführung sehen sie nur an (Entscheidung Tim, 30.11.2026).
      * Eine geänderte Rolle gilt ab der nächsten Anmeldung.
      */
     @Transactional
     public void bearbeiten(long mitarbeiterId, MitarbeiterDaten daten, long angemeldeteMitarbeiterId,
             Rolle angemeldeteRolle) {
-        Rechte.projektleitungOderAdmin(angemeldeteRolle);
+        Rechte.nurAdmin(angemeldeteRolle);
         Mitarbeiter mitarbeiter = mitarbeiterHolen(mitarbeiterId);
-        if (!Rechte.darfBearbeiten(angemeldeteRolle, mitarbeiter.getBenutzer().getRolle())) {
-            throw new ZugriffVerweigertException(Rechte.NUR_ROLLE_MITARBEITER);
-        }
         daten.eingabenBereinigen();
-
-        if (angemeldeteRolle == Rolle.ADMIN) {
-            eigeneRolleNichtAendern(mitarbeiter, daten, angemeldeteMitarbeiterId);
-            pruefung.pruefeAenderungDurchAdmin(daten, mitarbeiter);
-            stammdatenUebernehmen(daten, mitarbeiter);
-            arbeitszeitUebernehmen(daten, mitarbeiter);
-            alleWeiterenDatenUebernehmen(daten, mitarbeiter);
-        } else {
-            pruefung.pruefeAenderungDurchProjektleitung(daten, mitarbeiter);
-            stammdatenUebernehmen(daten, mitarbeiter);
-            arbeitszeitUebernehmen(daten, mitarbeiter);
-        }
+        eigeneRolleNichtAendern(mitarbeiter, daten, angemeldeteMitarbeiterId);
+        pruefung.pruefeAenderungDurchAdmin(daten, mitarbeiter);
+        stammdatenUebernehmen(daten, mitarbeiter);
+        arbeitszeitUebernehmen(daten, mitarbeiter);
+        alleWeiterenDatenUebernehmen(daten, mitarbeiter);
         mitarbeiterRepository.save(mitarbeiter);
     }
 
@@ -223,13 +211,13 @@ public class MitarbeiterService {
         return ergebnis;
     }
 
-    /** Wählbare Vorgesetzte für das Formular: alle aktiven Projektleitungen (Teamentscheidung 04.11.2026). */
+    /** Wählbare Vorgesetzte für das Formular: alle aktiven Projektleitungen und die Geschäftsführung. */
     @Transactional(readOnly = true)
     public List<MitarbeiterZeile> vorgesetzteAuswahl(Rolle angemeldeteRolle) {
         Rechte.projektleitungOderAdmin(angemeldeteRolle);
         List<MitarbeiterZeile> ergebnis = new ArrayList<>();
         for (Mitarbeiter mitarbeiter : mitarbeiterRepository.findByAktivTrueOrderByPersonalnummerAsc()) {
-            if (mitarbeiter.getBenutzer().getRolle() == Rolle.PROJEKTLEITUNG) {
+            if (mitarbeiter.getBenutzer().getRolle().istLeitung()) {
                 ergebnis.add(zeile(mitarbeiter));
             }
         }

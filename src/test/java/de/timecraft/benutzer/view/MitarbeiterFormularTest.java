@@ -2,6 +2,7 @@ package de.timecraft.benutzer.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.router.Route;
 import de.timecraft.benutzer.api.Rolle;
@@ -22,6 +23,7 @@ import jakarta.annotation.security.RolesAllowed;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -177,7 +179,7 @@ class MitarbeiterFormularTest {
     @Test
     void fehlerAmFeldUndRechteJeRolle() {
         assertThat(MitarbeiterFormular.class.getAnnotation(RolesAllowed.class).value())
-                .containsExactlyInAnyOrder("PROJEKTLEITUNG", "ADMIN");
+                .containsExactlyInAnyOrder("PROJEKTLEITUNG", "GF", "ADMIN");
         long anzahlKonten = benutzerRepository.count();
 
         // Leeres Formular: Meldungen am Feld, nichts gespeichert (UC-M1-04, 5a)
@@ -243,35 +245,22 @@ class MitarbeiterFormularTest {
         assertThat(benutzerRepository.findByBenutzername("admin").orElseThrow().isGesperrt()).isFalse();
         assertThat(eigenesFormular.sperren.getText()).isEqualTo("Konto sperren");
 
-        // Projektleitung: Urlaub, Startsaldo, Vorgesetzte/r und Konto nur lesen, keine Konto-Knöpfe (FA-M1-11)
+        // Projektleitung sieht nur an: alles schreibgeschützt, kein „Speichern“, keine Konto-Knöpfe
         ViewTestHilfe.anmelden(lena);
         MitarbeiterFormular vonLeitung = new MitarbeiterFormular(mitarbeiterService, new AktuelleSitzung());
         vonLeitung.formularOeffnen(jonas.getMitarbeiterId());
-        assertThat(vonLeitung.urlaubsanspruch.isReadOnly()).isTrue();
-        assertThat(vonLeitung.urlaubsuebertrag.isReadOnly()).isTrue();
-        assertThat(vonLeitung.startsaldo.isReadOnly()).isTrue();
-        assertThat(vonLeitung.vorgesetzter.isReadOnly()).isTrue();
-        assertThat(vonLeitung.benutzername.isReadOnly()).isTrue();
-        assertThat(vonLeitung.rolle.isReadOnly()).isTrue();
-        assertThat(vonLeitung.nachname.isReadOnly()).isFalse();
-        assertThat(vonLeitung.wochenstunden.isReadOnly()).isFalse();
+        List<HasValue<?, ?>> alleFelder = List.of(vonLeitung.personalnummer, vonLeitung.nachname, vonLeitung.telefon,
+                vonLeitung.wochenstunden, vonLeitung.arbeitstage, vonLeitung.urlaubsanspruch, vonLeitung.startsaldo,
+                vonLeitung.vorgesetzter, vonLeitung.benutzername, vonLeitung.rolle);
+        assertThat(alleFelder).allMatch(HasValue::isReadOnly);
+        assertThat(vonLeitung.speichern.isVisible()).isFalse();
         assertThat(vonLeitung.kontoAktionen.isVisible()).isFalse();
+        // Auch ein direkter Aufruf von „Speichern“ ändert nichts
+        String telefonVorher = mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow().getTelefon();
         vonLeitung.telefon.setValue("0521 999");
-        vonLeitung.wochenstunden.setValue(new BigDecimal("30"));
-        vonLeitung.arbeitstage.setValue(Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY));
         vonLeitung.speichern();
-        Mitarbeiter jonasNeu = mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow();
-        assertThat(jonasNeu.getTelefon()).isEqualTo("0521 999");
-        assertThat(arbeitszeitmodellRepository.findByMitarbeiter(jonasNeu).orElseThrow().getArbeitstage()).hasSize(3);
-        assertThat(vonLeitung.speichern.isVisible()).isTrue();
-        // Den Admin sieht die Projektleitung nur an: alles schreibgeschützt, kein „Speichern“
-        MitarbeiterFormular adminVonLeitung = new MitarbeiterFormular(mitarbeiterService, new AktuelleSitzung());
-        adminVonLeitung.formularOeffnen(paul.getMitarbeiterId());
-        assertThat(adminVonLeitung.email.isReadOnly()).isTrue();
-        assertThat(adminVonLeitung.nachname.isReadOnly()).isTrue();
-        assertThat(adminVonLeitung.wochenstunden.isReadOnly()).isTrue();
-        assertThat(adminVonLeitung.arbeitstage.isReadOnly()).isTrue();
-        assertThat(adminVonLeitung.speichern.isVisible()).isFalse();
+        assertThat(mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow().getTelefon())
+                .isEqualTo(telefonVorher);
         // Direkter Aufruf von „Neu“ durch die Projektleitung: der Service verweigert, nichts gespeichert (1a)
         long kontenVorher = benutzerRepository.count();
         MitarbeiterFormular neuVonLeitung = new MitarbeiterFormular(mitarbeiterService, new AktuelleSitzung());

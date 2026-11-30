@@ -236,7 +236,7 @@ public class KalenderView extends Div {
         kalenderVon.setVisible(person != null);
         kalenderVon.setText(person == null ? "" : "Kalender von " + person.name());
         meinKalender.setVisible(person != null);
-        projekthinweis.setVisible(person != null && sitzung.rolle() == Rolle.PROJEKTLEITUNG);
+        projekthinweis.setVisible(person != null && sitzung.rolle().istLeitung());
         projektauswahlSetzen(inhalt.projekte());
 
         inhaltBereich.removeAll();

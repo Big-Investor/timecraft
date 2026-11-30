@@ -14,6 +14,7 @@ import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.timepicker.TimePicker;
+import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.antraege.model.Abwesenheitsantrag;
 import de.timecraft.antraege.model.Antragstyp;
 import de.timecraft.antraege.model.Urlaubsart;
@@ -341,7 +342,8 @@ public class AntragFormular extends Div {
         try {
             if (inBearbeitung == null) {
                 neuenAntragSenden();
-                Meldungen.erfolg("Ihr Antrag wurde eingereicht.");
+                Meldungen.erfolg(sitzung.rolle() == Rolle.GF
+                        ? "Ihr Antrag wurde automatisch genehmigt." : "Ihr Antrag wurde eingereicht.");
             } else {
                 bearbeitetenAntragSenden();
                 Meldungen.erfolg("Ihr Antrag wurde geändert.");

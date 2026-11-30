@@ -147,6 +147,20 @@ class KalenderServicePersonWaehlenTest {
     }
 
     @Test
+    void geschaeftsfuehrungWaehltDieTeamsAllerAktivenProjekte() {
+        assertThat(service.waehlbarePersonen(99, Rolle.GF)).extracting(WaehlbarePerson::mitarbeiterId)
+                .containsExactlyInAnyOrder(JONAS, LENA, PETRA_PL, MIA_FREMDES_TEAM);
+    }
+
+    @Test
+    void geschaeftsfuehrungSiehtBuchungenAufAlleAktivenProjekteMitZuordnung() {
+        KalenderInhalt inhalt = woche(99, Rolle.GF, JONAS, KalenderFilter.KEINER);
+
+        assertThat(inhalt.eintraege()).extracting(KalenderEintrag::zeiteintragId)
+                .containsExactlyInAnyOrder(11L, 14L, 16L);
+    }
+
+    @Test
     void mitarbeiterDarfKeinePersonWaehlen() {
         assertThatThrownBy(() -> service.waehlbarePersonen(JONAS, Rolle.MITARBEITER))
                 .isInstanceOf(ZugriffVerweigertException.class)
