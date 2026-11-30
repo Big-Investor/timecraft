@@ -256,4 +256,13 @@ class MaterialServiceTest {
         assertThat(service.aktiveMaterialien())
                 .containsExactly(new MaterialInfo(eiche.getId(), "Eiche Massivholzplatte 26 mm", "m²"));
     }
+
+    @Test
+    void geschaeftsfuehrungSiehtPreisePflegtAberDenStammNicht() {
+        service.anlegen(Rolle.ADMIN, eiche());
+
+        assertThat(service.alle(Rolle.GF)).hasSize(1);
+        assertThatThrownBy(() -> service.anlegen(Rolle.GF, mitPreisen("1", "2")))
+                .isInstanceOf(ZugriffVerweigertException.class);
+    }
 }

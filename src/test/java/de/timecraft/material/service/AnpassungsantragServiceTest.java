@@ -482,4 +482,18 @@ class AnpassungsantragServiceTest {
         assertThatThrownBy(() -> service.projekthistorie(JONAS, Rolle.MITARBEITER, KUECHE))
                 .isInstanceOf(ZugriffVerweigertException.class);
     }
+
+    @Test
+    void geschaeftsfuehrungEntscheidetUndEigenerMehrbedarfIstSofortGenehmigt() {
+        Materialanpassungsantrag antrag = antragVonJonas();
+
+        service.freigeben(8, Rolle.GF, antrag.getId());
+        Materialanpassungsantrag eigener = service.einreichen(8, Rolle.GF, multiplex.getId(), BigDecimal.ONE, null,
+                "Kundenwunsch");
+
+        assertThat(neuGeladen(antrag.getId()).getStatus()).isEqualTo(Antragsstatus.GENEHMIGT);
+        assertThat(neuGeladen(eigener.getId()).getStatus()).isEqualTo(Antragsstatus.GENEHMIGT);
+        assertThat(service.projekteFuerMehrbedarf(8, Rolle.GF)).extracting(Projektauswahl::projektId)
+                .containsExactly(KUECHE);
+    }
 }

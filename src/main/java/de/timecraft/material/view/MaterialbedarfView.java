@@ -47,7 +47,7 @@ import java.util.List;
  */
 @Route(value = MaterialbedarfView.ROUTE, layout = HauptLayout.class)
 @PageTitle("Materialplanung & Vorkalkulation")
-@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})
+@RolesAllowed({"PROJEKTLEITUNG", "GF", "ADMIN"})
 public class MaterialbedarfView extends Div implements BeforeEnterObserver {
 
     static final String PARAMETER = "projektId";

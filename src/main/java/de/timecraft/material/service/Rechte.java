@@ -37,13 +37,13 @@ final class Rechte {
     }
 
     /**
-     * Preise, Kosten und Margen sehen nur Projektleitung und Admin (QA-M4-02).
+     * Preise, Kosten und Margen sehen nur Projektleitung, Geschaeftsfuehrung und Admin (QA-M4-02).
      *
      * @param rolle Rolle der angemeldeten Person
      */
     static void pruefePreissicht(Rolle rolle) {
         pruefeAngemeldet(rolle);
-        if (rolle == Rolle.MITARBEITER) {
+        if (!rolle.istLeitung() && rolle != Rolle.ADMIN) {
             throw new ZugriffVerweigertException("Preise und Kosten sind nur für Projektleitung und Admin sichtbar.");
         }
     }

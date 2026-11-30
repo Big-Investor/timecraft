@@ -25,7 +25,7 @@ public class MaterialMenuEintrag implements MenuEintrag {
 
     @Override
     public Set<Rolle> erlaubteRollen() {
-        return Set.of(Rolle.PROJEKTLEITUNG, Rolle.ADMIN);
+        return Set.of(Rolle.PROJEKTLEITUNG, Rolle.GF, Rolle.ADMIN);
     }
 
     @Override

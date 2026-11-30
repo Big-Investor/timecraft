@@ -57,7 +57,7 @@ class ProjektZugriff {
         Rechte.pruefeAngemeldet(rolle);
         ProjektInfo projekt = projekt(projektId);
         if (!istVerantwortlich(mitarbeiterId, rolle, projekt)) {
-            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung dieses Projekts.");
+            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung oder die Geschäftsführung.");
         }
         return projekt;
     }
@@ -73,7 +73,7 @@ class ProjektZugriff {
     ProjektInfo pruefeKostensicht(long mitarbeiterId, Rolle rolle, long projektId) {
         Rechte.pruefePreissicht(rolle);
         ProjektInfo projekt = projekt(projektId);
-        if (rolle == Rolle.PROJEKTLEITUNG && !istVerantwortlich(mitarbeiterId, rolle, projekt)) {
+        if (rolle != Rolle.ADMIN && !istVerantwortlich(mitarbeiterId, rolle, projekt)) {
             throw new ZugriffVerweigertException("Sie sind nicht die verantwortliche Projektleitung dieses Projekts.");
         }
         return projekt;
@@ -102,12 +102,13 @@ class ProjektZugriff {
      * Projekte mit Kostensicht: die verantworteten der Projektleitung, beim Admin alle.
      *
      * @param mitarbeiterId angemeldete Person
-     * @param rolle Rolle der angemeldeten Person (Projektleitung oder Admin)
-     * @return verantwortete Projekte der Projektleitung, beim Admin alle
+     * @param rolle Rolle der angemeldeten Person (Projektleitung, Geschaeftsfuehrung oder Admin)
+     * @return verantwortete Projekte der Projektleitung, sonst (Geschaeftsfuehrung, Admin) alle
      */
     List<ProjektInfo> projekteMitKostensicht(long mitarbeiterId, Rolle rolle) {
         Rechte.pruefePreissicht(rolle);
-        return rolle == Rolle.ADMIN ? projektAuskunft.alle() : projektAuskunft.verantworteteProjekte(mitarbeiterId);
+        return rolle == Rolle.PROJEKTLEITUNG ? projektAuskunft.verantworteteProjekte(mitarbeiterId)
+                : projektAuskunft.alle();
     }
 
     /**
@@ -124,8 +125,8 @@ class ProjektZugriff {
         }
         Map<Long, ProjektInfo> projekte = new LinkedHashMap<>();
         projektAuskunft.aktiveProjekteVon(mitarbeiterId).forEach(p -> projekte.put(p.projektId(), p));
-        if (rolle == Rolle.PROJEKTLEITUNG) {
-            projektAuskunft.verantworteteProjekte(mitarbeiterId).stream().filter(ProjektInfo::aktiv)
+        if (rolle.istLeitung()) {
+            projekteMitKostensicht(mitarbeiterId, rolle).stream().filter(ProjektInfo::aktiv)
                     .forEach(p -> projekte.putIfAbsent(p.projektId(), p));
         }
         return List.copyOf(projekte.values());
@@ -135,10 +136,11 @@ class ProjektZugriff {
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person
      * @param projekt Projekt
-     * @return true, wenn die Person die verantwortliche Projektleitung ist
+     * @return true fuer die verantwortliche Projektleitung und die Geschaeftsfuehrung (alle Projekte)
      */
     static boolean istVerantwortlich(long mitarbeiterId, Rolle rolle, ProjektInfo projekt) {
-        return rolle == Rolle.PROJEKTLEITUNG && projekt.projektleitungId() == mitarbeiterId;
+        return rolle == Rolle.GF
+                || rolle == Rolle.PROJEKTLEITUNG && projekt.projektleitungId() == mitarbeiterId;
     }
 
     /**

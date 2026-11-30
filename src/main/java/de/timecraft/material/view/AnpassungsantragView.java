@@ -40,7 +40,7 @@ import java.util.Map;
  */
 @Route(value = AnpassungsantragView.ROUTE, layout = HauptLayout.class)
 @PageTitle("Mehrbedarf anfordern")
-@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG"})
+@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG", "GF"})
 public class AnpassungsantragView extends Div {
 
     static final String ROUTE = "material/mehrbedarf";
@@ -199,7 +199,7 @@ public class AnpassungsantragView extends Div {
             Materialanpassungsantrag antrag = service.einreichen(sitzung.mitarbeiterId(), sitzung.rolle(),
                     gewaehlt.positionId(), menge.getValue(), grund, begruendung.getValue());
             Meldungen.erfolg(antrag.getStatus() == Antragsstatus.GENEHMIGT
-                    ? "Menge erhöht. Als Projektleitung ist Ihr Antrag sofort genehmigt."
+                    ? "Menge erhöht. Ihr Antrag ist sofort genehmigt."
                     : "Mehrbedarf angefordert. Die Projektleitung wird ihn prüfen.");
             begruendung.clear();
             grundZuruecksetzen();

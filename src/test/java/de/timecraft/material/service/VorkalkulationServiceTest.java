@@ -294,4 +294,14 @@ class VorkalkulationServiceTest {
         assertThatThrownBy(() -> service.projektkopf(OTTO_PL, Rolle.PROJEKTLEITUNG, KUECHE))
                 .isInstanceOf(ZugriffVerweigertException.class);
     }
+
+    @Test
+    void geschaeftsfuehrungPlantUndSiehtAlleProjekte() {
+        service.positionHinzufuegen(8, Rolle.GF, KUECHE, eiche.getId(), BigDecimal.ONE);
+
+        assertThat(service.vorkalkulation(8, Rolle.GF, KUECHE).zeilen()).hasSize(1);
+        assertThat(service.projekte(8, Rolle.GF)).extracting(Projektkopf::darfPlanen).containsExactly(true, false);
+        assertThatThrownBy(() -> service.positionHinzufuegen(8, Rolle.GF, ARCHIV, eiche.getId(), BigDecimal.ONE))
+                .isInstanceOf(FachlicheException.class);
+    }
 }

@@ -25,7 +25,7 @@ import jakarta.annotation.security.RolesAllowed;
  */
 @Route(value = MaterialUebersichtView.ROUTE, layout = HauptLayout.class)
 @PageTitle("Material")
-@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})
+@RolesAllowed({"PROJEKTLEITUNG", "GF", "ADMIN"})
 public class MaterialUebersichtView extends Div {
 
     static final String ROUTE = "material";
@@ -36,7 +36,7 @@ public class MaterialUebersichtView extends Div {
      */
     public MaterialUebersichtView(VorkalkulationService service, AktuelleSitzung sitzung) {
         addClassName("karte");
-        H2 titel = new H2(sitzung.rolle() == Rolle.ADMIN ? "Alle Projekte" : "Meine Projekte");
+        H2 titel = new H2(sitzung.rolle() == Rolle.PROJEKTLEITUNG ? "Meine Projekte" : "Alle Projekte");
         Grid<Projektkopf> liste = new Grid<>();
         liste.addColumn(Projektkopf::name).setHeader("Projekt").setFlexGrow(1);
         liste.addColumn(p -> p.aktiv() ? "aktiv" : "abgeschlossen").setHeader("Status").setAutoWidth(true);
@@ -45,7 +45,7 @@ public class MaterialUebersichtView extends Div {
                 .setAutoWidth(true);
         liste.setAllRowsVisible(true);
         add(titel, liste);
-        if (sitzung.rolle() == Rolle.PROJEKTLEITUNG) {
+        if (sitzung.rolle().istLeitung()) {
             Button mehrbedarf = new Button("Mehrbedarf anfordern",
                     ereignis -> getUI().ifPresent(ui -> ui.navigate(AnpassungsantragView.class)));
             mehrbedarf.addThemeVariants(ButtonVariant.LUMO_TERTIARY);

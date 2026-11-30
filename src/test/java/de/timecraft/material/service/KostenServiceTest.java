@@ -262,4 +262,11 @@ class KostenServiceTest {
                 new BigDecimal("100000000"))).isInstanceOf(FachlicheException.class);
         assertThat(projekte.finde(KUECHE).orElseThrow().angebotspreis()).isEqualByComparingTo("9800.00");
     }
+
+    @Test
+    void geschaeftsfuehrungSiehtKostenUndSetztAngebotspreis() {
+        service.setzeAngebotspreis(8, Rolle.GF, KUECHE, new BigDecimal("6000"));
+
+        assertThat(service.kosten(8, Rolle.GF, KUECHE).angebotspreis()).isEqualByComparingTo("6000.00");
+    }
 }
