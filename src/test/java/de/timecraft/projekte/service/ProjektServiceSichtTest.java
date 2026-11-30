@@ -107,13 +107,11 @@ class ProjektServiceSichtTest {
     }
 
     @Test
-    void zugeordneterMitarbeiterSiehtEinArchiviertesProjektOhneTeam() {
+    void zugeordneterMitarbeiterSiehtEinArchiviertesProjektNicht() {
         projekt.setStatus(ProjektStatus.ARCHIVIERT);
 
-        ProjektSicht sicht = service.projektSehen(ZUGEORDNET_ID, Rolle.MITARBEITER, PROJEKT_ID);
-
-        assertThat(sicht.projekt()).isSameAs(projekt);
-        assertThat(sicht.teamSichtbar()).isFalse();
+        assertThatThrownBy(() -> service.projektSehen(ZUGEORDNET_ID, Rolle.MITARBEITER, PROJEKT_ID))
+                .isInstanceOf(ZugriffVerweigertException.class);
     }
 
     @Test

@@ -167,7 +167,7 @@ public class ProjektService {
      * <ul>
      *   <li>Admin: alle Projekte, auch archivierte.</li>
      *   <li>Projektleitung: alle aktiven Projekte, nicht nur die eigenen.</li>
-     *   <li>Mitarbeiter: nur die Projekte, denen er zugeordnet ist.</li>
+     *   <li>Mitarbeiter: nur die aktiven Projekte, denen er zugeordnet ist.</li>
      * </ul>
      * Die Sichtbarkeit gilt immer zusätzlich zum Filter. Der Filter kann also nie mehr zeigen, als die
      * Rolle sehen darf: Fragt ein Mitarbeiter über den Mitarbeiterfilter nach einer anderen Person,
@@ -182,13 +182,16 @@ public class ProjektService {
         if (rolle == Rolle.ADMIN) {
             return treffer;
         }
+        List<Projekt> aktive = treffer.stream()
+                .filter(projekt -> projekt.getStatus() == ProjektStatus.AKTIV)
+                .toList();
         if (rolle == Rolle.PROJEKTLEITUNG) {
-            return treffer.stream().filter(projekt -> projekt.getStatus() == ProjektStatus.AKTIV).toList();
+            return aktive;
         }
         Set<Long> eigeneProjekte = zuordnungRepository.findByMitarbeiterId(mitarbeiterId).stream()
                 .map(Projektzuordnung::getProjektId)
                 .collect(Collectors.toSet());
-        return treffer.stream().filter(projekt -> eigeneProjekte.contains(projekt.getProjektId())).toList();
+        return aktive.stream().filter(projekt -> eigeneProjekte.contains(projekt.getProjektId())).toList();
     }
 
     /**
@@ -232,7 +235,7 @@ public class ProjektService {
     /**
      * Öffnet das Detailfenster eines Projekts: prüft, ob die Person das Projekt sehen darf, und sagt, was sie
      * dort darf. Sehen dürfen: der Admin jedes Projekt, die Projektleitung jedes aktive Projekt und ein
-     * Mitarbeiter die Projekte, denen er zugeordnet ist (wie in der Projektliste). Sonst gibt es
+     * Mitarbeiter die aktiven Projekte, denen er zugeordnet ist (wie in der Projektliste). Sonst gibt es
      * {@link ZugriffVerweigertException}, auch bei einem direkten Aufruf der Adresse.
      * <p>
      * Den Reiter "Team" bekommen nur die verantwortliche Projektleitung und zugeordnete Mitarbeiter, und nur
@@ -250,7 +253,7 @@ public class ProjektService {
         boolean darfSehen = switch (rolle) {
             case ADMIN -> true;
             case PROJEKTLEITUNG -> aktiv;
-            case MITARBEITER -> zugeordnet;
+            case MITARBEITER -> aktiv && zugeordnet;
         };
         if (!darfSehen) {
             throw new ZugriffVerweigertException("Sie haben keinen Zugriff auf dieses Projekt.");
