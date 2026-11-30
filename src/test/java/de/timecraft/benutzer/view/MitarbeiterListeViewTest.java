@@ -82,7 +82,7 @@ class MitarbeiterListeViewTest {
         MitarbeiterMenuEintrag eintrag = new MitarbeiterMenuEintrag();
         assertThat(eintrag.bezeichnung()).isEqualTo("Mitarbeiter");
         assertThat(eintrag.route()).isEqualTo(MitarbeiterListeView.class.getAnnotation(Route.class).value());
-        assertThat(eintrag.erlaubteRollen()).containsExactlyInAnyOrder(Rolle.PROJEKTLEITUNG, Rolle.ADMIN);
+        assertThat(eintrag.erlaubteRollen()).containsExactlyInAnyOrder(Rolle.PROJEKTLEITUNG, Rolle.GF, Rolle.ADMIN);
         assertThat(eintrag.reihenfolge()).isBetween(300, 399);
         assertThat(MitarbeiterListeView.class.getAnnotation(Route.class).layout()).isEqualTo(HauptLayout.class);
 
@@ -120,7 +120,7 @@ class MitarbeiterListeViewTest {
     @Test
     void projektleitungOhneNeuAnlegenUndMitarbeiterOhneZugriff() {
         assertThat(MitarbeiterListeView.class.getAnnotation(RolesAllowed.class).value())
-                .containsExactlyInAnyOrder("PROJEKTLEITUNG", "ADMIN");
+                .containsExactlyInAnyOrder("PROJEKTLEITUNG", "GF", "ADMIN");
 
         ViewTestHilfe.anmelden(lena);
         MitarbeiterListeView liste = new MitarbeiterListeView(mitarbeiterService, new AktuelleSitzung());

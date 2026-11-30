@@ -35,9 +35,9 @@ class KalenderRechte {
     }
 
     /** Aktive Mitarbeiter, die mindestens einem aktiven verantworteten Projekt zugeordnet sind. */
-    List<MitarbeiterInfo> teamDerProjektleitung(long projektleitungId) {
+    List<MitarbeiterInfo> teamDerProjektleitung(long projektleitungId, Rolle rolle) {
         Set<Long> ids = new HashSet<>();
-        for (ProjektInfo projekt : aktiveVerantworteteProjekte(projektleitungId)) {
+        for (ProjektInfo projekt : aktiveLeitungsProjekte(projektleitungId, rolle)) {
             ids.addAll(projektAuskunft.zugeordneteMitarbeiter(projekt.projektId()));
         }
         List<MitarbeiterInfo> team = new ArrayList<>();
@@ -52,13 +52,13 @@ class KalenderRechte {
      * ihre aktiven Projekte, denen die Person noch zugeordnet ist. Leer, wenn die Person nicht
      * (mehr) waehlbar ist (deaktiviert, entfernt, fremdes Team, unbekannt).
      */
-    Set<Long> sichtbareProjekteFuerProjektleitung(long projektleitungId, long personId) {
+    Set<Long> sichtbareProjekteFuerProjektleitung(long projektleitungId, Rolle rolle, long personId) {
         boolean personAktiv = mitarbeiterAuskunft.finde(personId).map(MitarbeiterInfo::aktiv).orElse(false);
         Set<Long> projekte = new HashSet<>();
         if (!personAktiv) {
             return projekte;
         }
-        for (ProjektInfo projekt : aktiveVerantworteteProjekte(projektleitungId)) {
+        for (ProjektInfo projekt : aktiveLeitungsProjekte(projektleitungId, rolle)) {
             if (projektAuskunft.istZugeordnet(personId, projekt.projektId())) {
                 projekte.add(projekt.projektId());
             }
@@ -66,7 +66,10 @@ class KalenderRechte {
         return projekte;
     }
 
-    private List<ProjektInfo> aktiveVerantworteteProjekte(long projektleitungId) {
-        return projektAuskunft.verantworteteProjekte(projektleitungId).stream().filter(ProjektInfo::aktiv).toList();
+    /** Aktive Projekte mit Leitungsrechten: die verantworteten, fuer die Geschaeftsfuehrung alle. */
+    private List<ProjektInfo> aktiveLeitungsProjekte(long projektleitungId, Rolle rolle) {
+        List<ProjektInfo> projekte = rolle == Rolle.GF
+                ? projektAuskunft.alle() : projektAuskunft.verantworteteProjekte(projektleitungId);
+        return projekte.stream().filter(ProjektInfo::aktiv).toList();
     }
 }

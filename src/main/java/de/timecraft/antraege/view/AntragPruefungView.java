@@ -42,7 +42,7 @@ import java.util.List;
  */
 @Route(value = "antraege/pruefen", layout = HauptLayout.class)
 @PageTitle("Anträge prüfen")
-@RolesAllowed("PROJEKTLEITUNG")
+@RolesAllowed({"PROJEKTLEITUNG", "GF"})
 public class AntragPruefungView extends VerticalLayout {
 
     /** Eine Zeile der Vergleichstabelle einer Zeitkorrektur. */

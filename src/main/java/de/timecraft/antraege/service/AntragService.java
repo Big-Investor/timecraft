@@ -47,11 +47,13 @@ public class AntragService {
     private final AbwesenheitsUebernahme abwesenheitsUebernahme;
     private final ProjektAuskunft projektAuskunft;
     private final Clock clock;
+    private final EntscheidungService entscheidung;
 
     /** "@Lazy": Spring holt die Schnittstellen von M2 erst beim ersten Aufruf (wie M3 und M6). */
     public AntragService(AntragRepository repository, AntragRegelnService regeln,
             MitarbeiterAuskunft mitarbeiterAuskunft, @Lazy BuchungsAuskunft buchungsAuskunft,
-            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, ProjektAuskunft projektAuskunft, Clock clock) {
+            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, ProjektAuskunft projektAuskunft, Clock clock,
+            EntscheidungService entscheidung) {
         this.repository = repository;
         this.regeln = regeln;
         this.mitarbeiterAuskunft = mitarbeiterAuskunft;
@@ -59,6 +61,7 @@ public class AntragService {
         this.abwesenheitsUebernahme = abwesenheitsUebernahme;
         this.projektAuskunft = projektAuskunft;
         this.clock = clock;
+        this.entscheidung = entscheidung;
     }
 
     // ---------- Erstellen (UC-M5-02) ----------
@@ -66,14 +69,14 @@ public class AntragService {
     @Transactional
     public Abwesenheitsantrag abwesenheitBeantragen(long mitarbeiterId, Rolle rolle, AbwesenheitsDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
-        return neueAbwesenheit(mitarbeiterId, daten, null);
+        return eingereicht(rolle, neueAbwesenheit(mitarbeiterId, daten, null));
     }
 
     /** Die alten Werte liest das System aus M2 (FA-M5-03). */
     @Transactional
     public Zeitkorrekturantrag zeitkorrekturBeantragen(long mitarbeiterId, Rolle rolle, ZeitkorrekturDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
-        return neueZeitkorrektur(mitarbeiterId, daten, null);
+        return eingereicht(rolle, neueZeitkorrektur(mitarbeiterId, daten, null));
     }
 
     // ---------- Aenderung und Storno genehmigter Antraege (UC-M5-10, FA-M5-15) ----------
@@ -83,7 +86,7 @@ public class AntragService {
     public Abwesenheitsantrag abwesenheitAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             AbwesenheitsDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
-        return neueAbwesenheit(mitarbeiterId, daten, bezugsantragId);
+        return eingereicht(rolle, neueAbwesenheit(mitarbeiterId, daten, bezugsantragId));
     }
 
     /** Aenderung einer genehmigten Zeitkorrektur derselben Buchung; alte Werte sind der heutige Stand in M2. */
@@ -91,7 +94,7 @@ public class AntragService {
     public Zeitkorrekturantrag zeitkorrekturAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             ZeitkorrekturDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
-        return neueZeitkorrektur(mitarbeiterId, daten, bezugsantragId);
+        return eingereicht(rolle, neueZeitkorrektur(mitarbeiterId, daten, bezugsantragId));
     }
 
     /** Storno einer genehmigten Abwesenheit; der Grund steht in der Begruendung. */
@@ -104,7 +107,7 @@ public class AntragService {
         antrag.setBezugsantragId(bezugsantragId);
         antrag.setBegruendung(bereinigt(grund));
         regeln.pruefe(antrag);
-        return repository.save(antrag);
+        return eingereicht(rolle, repository.save(antrag));
     }
 
     /** Eigene genehmigte Antraege, die noch geaendert oder storniert werden koennen (Auswahl im Formular). */
@@ -206,7 +209,7 @@ public class AntragService {
         if (antrag.getAntragstellerId() == mitarbeiterId) {
             return ansicht(antrag, false);
         }
-        if (rolle == Rolle.PROJEKTLEITUNG && regeln.istZustaendig(mitarbeiterId, antrag.getAntragstellerId())) {
+        if (rolle.istLeitung() && regeln.istZustaendig(mitarbeiterId, antrag.getAntragstellerId())) {
             return ansicht(antrag, true);
         }
         throw new ZugriffVerweigertException("Sie haben keinen Zugriff auf diesen Antrag.");
@@ -270,6 +273,14 @@ public class AntragService {
     }
 
     // ---------- intern ----------
+
+    /** Die Geschaeftsfuehrung hat keine uebergeordnete Stelle: Ihr Antrag wird sofort genehmigt. */
+    private <T extends Antrag> T eingereicht(Rolle rolle, T antrag) {
+        if (rolle == Rolle.GF) {
+            entscheidung.automatischGenehmigen(antrag);
+        }
+        return antrag;
+    }
 
     private Abwesenheitsantrag neueAbwesenheit(long mitarbeiterId, AbwesenheitsDaten daten, Long bezugsantragId) {
         Abwesenheitsantrag antrag = new Abwesenheitsantrag();

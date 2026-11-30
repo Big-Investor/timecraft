@@ -32,7 +32,7 @@ import jakarta.annotation.security.RolesAllowed;
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "zeitkonto", layout = HauptLayout.class)
 @PageTitle("Zeitkonto & Urlaub")
-@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG" })
+@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG", "GF" })
 public class ZeitkontoView extends Div {
 
     private static final DateTimeFormatter MONAT_FORMATTER = DateTimeFormatter.ofPattern("MMMM", Locale.GERMANY);

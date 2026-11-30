@@ -14,7 +14,7 @@ final class AntragRechte {
     private AntragRechte() {
     }
 
-    /** Antraege stellen und eigene ansehen duerfen Mitarbeiter und Projektleitung, nicht Admin. */
+    /** Antraege stellen und eigene ansehen duerfen alle Rollen ausser Admin. */
     static void pruefeAntragsteller(Rolle rolle) {
         pruefeAngemeldet(rolle);
         if (rolle == Rolle.ADMIN) {
@@ -22,11 +22,11 @@ final class AntragRechte {
         }
     }
 
-    /** Antraege pruefen und entscheiden darf nur die Projektleitung. */
+    /** Antraege pruefen und entscheiden duerfen nur Projektleitung und Geschaeftsfuehrung. */
     static void pruefeProjektleitung(Rolle rolle) {
         pruefeAngemeldet(rolle);
-        if (rolle != Rolle.PROJEKTLEITUNG) {
-            throw new ZugriffVerweigertException("Nur die Projektleitung darf Anträge prüfen und entscheiden.");
+        if (!rolle.istLeitung()) {
+            throw new ZugriffVerweigertException("Nur Projektleitung und Geschäftsführung dürfen Anträge prüfen und entscheiden.");
         }
     }
 

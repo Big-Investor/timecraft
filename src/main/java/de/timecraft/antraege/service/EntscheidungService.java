@@ -62,6 +62,15 @@ public class EntscheidungService {
         entscheiden(antrag, Antragsstatus.ABGELEHNT, entscheiderId, hinweis);
     }
 
+    /**
+     * Eigener Antrag der Geschaeftsfuehrung: ohne Pruefung durch eine zweite Person uebernehmen. Nur fuer den
+     * AntragService, direkt nach dem Speichern und in dessen Transaktion (die Regeln sind dort schon geprueft).
+     */
+    void automatischGenehmigen(Antrag antrag) {
+        fachdatenUebernehmen(antrag, antrag.getAntragstellerId());
+        entscheiden(antrag, Antragsstatus.GENEHMIGT, antrag.getAntragstellerId(), "Automatisch genehmigt");
+    }
+
     private Antrag offenerZustaendigerAntrag(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         AntragRechte.pruefeProjektleitung(rolle);
         AntragRegelnService.pruefeTextlaenge(hinweis, "Der Entscheidungshinweis");

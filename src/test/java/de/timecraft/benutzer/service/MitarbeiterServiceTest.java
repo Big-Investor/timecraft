@@ -122,7 +122,9 @@ class MitarbeiterServiceTest {
         assertThat(geladen.getStartsaldoMinuten()).isEqualTo(-90);
         geladen.setUrlaubsanspruch(28);
         geladen.setRolle(Rolle.PROJEKTLEITUNG);
-        geladen.setVorgesetzterId(null);
+        Mitarbeiter chefin = TestDaten.personAnlegen(benutzerRepository, mitarbeiterRepository, "k.hartmann",
+                Rolle.GF, "1002");
+        geladen.setVorgesetzterId(chefin.getMitarbeiterId());
         geladen.setEintrittsdatum(LocalDate.of(2027, 3, 1));
         mitarbeiterService.bearbeiten(lukas.getMitarbeiterId(), geladen, paul.getMitarbeiterId(), Rolle.ADMIN);
         assertThat(benutzerRepository.findByBenutzername("l.meyer").orElseThrow().getRolle()).isEqualTo(Rolle.PROJEKTLEITUNG);
@@ -134,28 +136,16 @@ class MitarbeiterServiceTest {
                 .isEqualTo(LocalDate.of(2026, 11, 14));
         assertThat(mitarbeiterService.laden(lukas.getMitarbeiterId(), Rolle.ADMIN).getUrlaubsanspruch()).isEqualTo(28);
 
-        // Bearbeiten durch die Projektleitung: nur Stammdaten und Arbeitszeit werden übernommen (FA-M1-11)
-        MitarbeiterDaten vonLeitung = mitarbeiterService.laden(jonas.getMitarbeiterId(), Rolle.PROJEKTLEITUNG);
-        vonLeitung.setNachname("Becker");
-        vonLeitung.setWochenstunden(new BigDecimal("30"));
-        vonLeitung.setArbeitstage(Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY));
-        vonLeitung.setRolle(Rolle.ADMIN);
-        vonLeitung.setBenutzername("anders");
-        vonLeitung.setVorgesetzterId(null);
-        vonLeitung.setUrlaubsanspruch(99);
-        vonLeitung.setStartsaldoMinuten(600);
-        mitarbeiterService.bearbeiten(jonas.getMitarbeiterId(), vonLeitung, lena.getMitarbeiterId(),
-                Rolle.PROJEKTLEITUNG);
-        Mitarbeiter jonasNeu = mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow();
-        assertThat(jonasNeu.getNachname()).isEqualTo("Becker");
-        assertThat(arbeitszeitmodellRepository.findByMitarbeiter(jonasNeu).orElseThrow().getWochenstunden())
-                .isEqualByComparingTo("30");
-        assertThat(jonasNeu.getBenutzer().getRolle()).isEqualTo(Rolle.MITARBEITER);
-        assertThat(jonasNeu.getBenutzer().getBenutzername()).isEqualTo("j.becker");
-        assertThat(jonasNeu.getVorgesetzter().getMitarbeiterId()).isEqualTo(lena.getMitarbeiterId());
-        assertThat(urlaubskontoRepository.findAll()).extracting(Urlaubskonto::getMitarbeiter)
-                .extracting(Mitarbeiter::getMitarbeiterId).doesNotContain(jonas.getMitarbeiterId());
-        assertThat(zeitkontoRepository.findByMitarbeiter(jonasNeu)).isEmpty();
+        // Daten ändert nur der Admin: Projektleitung und Geschäftsführung sehen sie nur an
+        for (Rolle nurAnsehen : new Rolle[] {Rolle.PROJEKTLEITUNG, Rolle.GF}) {
+            MitarbeiterDaten angesehen = mitarbeiterService.laden(jonas.getMitarbeiterId(), nurAnsehen);
+            assertThat(angesehen.isBearbeitbar()).isFalse();
+            angesehen.setNachname("Anders");
+            assertThatThrownBy(() -> mitarbeiterService.bearbeiten(jonas.getMitarbeiterId(), angesehen,
+                    lena.getMitarbeiterId(), nurAnsehen)).isInstanceOf(ZugriffVerweigertException.class);
+        }
+        assertThat(mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow().getNachname())
+                .isEqualTo("Person 1012");
 
         // Deaktivieren statt löschen (UC-M1-06)
         mitarbeiterService.deaktivieren(jonas.getMitarbeiterId(), LocalDate.of(2026, 12, 31),
@@ -170,9 +160,9 @@ class MitarbeiterServiceTest {
         mitarbeiterService.deaktivieren(ehemaligeLeitung.getMitarbeiterId(), LocalDate.of(2026, 12, 31),
                 paul.getMitarbeiterId(), Rolle.ADMIN);
         assertThat(mitarbeiterService.liste(Rolle.PROJEKTLEITUNG))
-                .extracting(MitarbeiterZeile::personalnummer).containsExactly("1001", "1004", "1024", "1006", "1012");
+                .extracting(MitarbeiterZeile::personalnummer).containsExactly("1001", "1002", "1004", "1024", "1006", "1012");
         assertThat(mitarbeiterService.vorgesetzteAuswahl(Rolle.ADMIN))
-                .extracting(MitarbeiterZeile::personalnummer).containsExactly("1004", "1024");
+                .extracting(MitarbeiterZeile::personalnummer).containsExactly("1002", "1004", "1024");
 
         // Eintritt in der Zukunft: Zeitkonto beginnt am Eintritt, Urlaubskonto gehört zu diesem Jahr
         MitarbeiterDaten kuenftig = TestDaten.formular("1030", "n.krueger", Rolle.MITARBEITER, lena.getMitarbeiterId());
@@ -226,28 +216,14 @@ class MitarbeiterServiceTest {
                 .isInstanceOf(EingabeFehlerException.class);
         assertThat(urlaubskontoRepository.findAll()).extracting(Urlaubskonto::getMitarbeiter)
                 .extracting(Mitarbeiter::getMitarbeiterId).doesNotContain(jonasId);
-        // Für die Projektleitung gelten dieselben Prüfungen bei Stammdaten und Arbeitszeit (US-M1-11)
-        MitarbeiterDaten ungueltigVonLeitung = mitarbeiterService.laden(jonasId, Rolle.PROJEKTLEITUNG);
-        ungueltigVonLeitung.setNachname(" ");
-        assertThatThrownBy(() -> mitarbeiterService.bearbeiten(jonasId, ungueltigVonLeitung, lena.getMitarbeiterId(),
-                Rolle.PROJEKTLEITUNG)).isInstanceOf(EingabeFehlerException.class);
-        assertThat(mitarbeiterRepository.findById(jonasId).orElseThrow().getNachname()).isEqualTo("Person 1012");
-        // Die Projektleitung bearbeitet nur die Rolle Mitarbeiter: nicht den Admin, nicht sich selbst
+        // Auch der Mitarbeiter selbst und die Projektleitung ändern nichts, nicht einmal die eigenen Daten
         long lenaId = lena.getMitarbeiterId();
-        assertThat(mitarbeiterService.laden(jonasId, Rolle.PROJEKTLEITUNG).isBearbeitbar()).isTrue();
         assertThat(mitarbeiterService.laden(paulId, Rolle.ADMIN).isBearbeitbar()).isTrue();
-        MitarbeiterDaten adminVonLeitung = mitarbeiterService.laden(paulId, Rolle.PROJEKTLEITUNG);
-        assertThat(adminVonLeitung.isBearbeitbar()).isFalse();
-        adminVonLeitung.setEmail("lena@tischlerei-hartmann.example");
-        assertThatThrownBy(() -> mitarbeiterService.bearbeiten(paulId, adminVonLeitung, lenaId, Rolle.PROJEKTLEITUNG))
+        MitarbeiterDaten selbst = mitarbeiterService.laden(lenaId, Rolle.PROJEKTLEITUNG);
+        selbst.setWochenstunden(new BigDecimal("20"));
+        assertThatThrownBy(() -> mitarbeiterService.bearbeiten(lenaId, selbst, lenaId, Rolle.PROJEKTLEITUNG))
                 .isInstanceOf(ZugriffVerweigertException.class)
-                .hasMessage("Die Projektleitung darf nur Personen mit der Rolle „Mitarbeiter“ bearbeiten.");
-        assertThat(mitarbeiterRepository.findById(paulId).orElseThrow().getEmail()).isNotEqualTo(adminVonLeitung.getEmail());
-        MitarbeiterDaten selbstVonLeitung = mitarbeiterService.laden(lenaId, Rolle.PROJEKTLEITUNG);
-        assertThat(selbstVonLeitung.isBearbeitbar()).isFalse();
-        selbstVonLeitung.setWochenstunden(new BigDecimal("20"));
-        assertThatThrownBy(() -> mitarbeiterService.bearbeiten(lenaId, selbstVonLeitung, lenaId, Rolle.PROJEKTLEITUNG))
-                .isInstanceOf(ZugriffVerweigertException.class);
+                .hasMessage("Diese Funktion ist nur für die Verwaltung (Admin) freigegeben.");
         MitarbeiterDaten eigeneDaten = mitarbeiterService.laden(paulId, Rolle.ADMIN);
         eigeneDaten.setRolle(Rolle.MITARBEITER);
         assertThatThrownBy(() -> mitarbeiterService.bearbeiten(paulId, eigeneDaten, paulId, Rolle.ADMIN))

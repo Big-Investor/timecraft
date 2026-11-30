@@ -66,4 +66,11 @@ class ProjektBerechtigungTest {
         assertThatThrownBy(() -> berechtigung.pruefeVerantwortlicheProjektleitung(PROJEKTLEITUNG_ID, Rolle.MITARBEITER, projekt))
                 .isInstanceOf(ZugriffVerweigertException.class);
     }
+
+    @Test
+    void geschaeftsfuehrungHatLeitungsrechteFuerJedesProjektAberKeineAdminRechte() {
+        assertThatCode(() -> berechtigung.pruefeVerantwortlicheProjektleitung(77L, Rolle.GF, projekt))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> berechtigung.pruefeAdmin(Rolle.GF)).isInstanceOf(ZugriffVerweigertException.class);
+    }
 }

@@ -94,7 +94,12 @@ public class DemoDaten implements ApplicationRunner {
         Mitarbeiter sophie = person("s.kuehn", Rolle.MITARBEITER, "1009", "Sophie", "Kühn",
                 "sophie.kuehn", Qualifikation.GESELLE, LocalDate.of(1990, 12, 5), LocalDate.of(2016, 6, 1));
 
-        // Vorgesetzte sind immer Projektleitungen (Teamentscheidung). Paul (Admin) und Lena haben keinen.
+        Mitarbeiter katharina = person("geschaeftsfuehrung", Rolle.GF, "1002", "Katharina", "Hartmann",
+                "katharina.hartmann", Qualifikation.MEISTER, LocalDate.of(1972, 4, 14), LocalDate.of(2005, 3, 1));
+
+        // Mitarbeiter haben eine Projektleitung als Vorgesetzte, die Projektleitung die Geschäftsführung.
+        // Paul (Admin) und Katharina (Geschäftsführung) haben keine Vorgesetzten.
+        lena.setVorgesetzter(katharina);
         jonas.setVorgesetzter(lena);
         mehmet.setVorgesetzter(lena);
         anna.setVorgesetzter(lena);
@@ -105,7 +110,7 @@ public class DemoDaten implements ApplicationRunner {
         sophie.setAustrittsdatum(LocalDate.of(2026, 6, 30));
         sophie.setAktiv(false);
 
-        mitarbeiterRepository.saveAll(List.of(jonas, lena, paul, mehmet, anna, felix, sophie));
+        mitarbeiterRepository.saveAll(List.of(jonas, lena, paul, mehmet, anna, felix, sophie, katharina));
     }
 
     /**

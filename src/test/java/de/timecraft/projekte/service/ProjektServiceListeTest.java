@@ -101,6 +101,12 @@ class ProjektServiceListeTest {
     }
 
     @Test
+    void geschaeftsfuehrungSiehtAlleAktivenProjekteAberKeinArchiviertes() {
+        assertThat(ids(service.projekteSehen(77L, Rolle.GF, new ProjektFilter())))
+                .containsExactly(websiteId, umbauId, rabattId);
+    }
+
+    @Test
     void mitarbeiterSiehtNurSeineZugeordnetenProjekte() {
         assertThat(ids(mitarbeiter(MITARBEITER_11, new ProjektFilter()))).containsExactly(websiteId, umbauId);
     }

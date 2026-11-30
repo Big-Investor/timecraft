@@ -10,6 +10,9 @@ public final class Rollenanzeige {
     }
 
     public static String text(Rolle rolle) {
+        if (rolle == Rolle.GF) {
+            return "Geschäftsführung";
+        }
         String name = rolle.name();
         return name.charAt(0) + name.substring(1).toLowerCase(Locale.GERMAN);
     }

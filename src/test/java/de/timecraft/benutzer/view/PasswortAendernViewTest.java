@@ -65,7 +65,7 @@ class PasswortAendernViewTest {
     @Test
     void maskeIstFuerJedeRolleImMenueUndAendertDasPasswort() {
         PasswortAendernMenuEintrag eintrag = new PasswortAendernMenuEintrag();
-        assertThat(eintrag.erlaubteRollen()).containsExactlyInAnyOrder(Rolle.MITARBEITER, Rolle.PROJEKTLEITUNG, Rolle.ADMIN);
+        assertThat(eintrag.erlaubteRollen()).containsExactlyInAnyOrder(Rolle.values());
         assertThat(eintrag.bezeichnung()).isEqualTo("Passwort ändern");
         assertThat(eintrag.route()).isEqualTo(PasswortAendernView.class.getAnnotation(Route.class).value());
         assertThat(eintrag.reihenfolge()).isBetween(300, 399);

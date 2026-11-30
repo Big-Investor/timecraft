@@ -159,6 +159,13 @@ class ProjektServiceZuordnungTest {
     // ---------- Zuordnen ----------
 
     @Test
+    void geschaeftsfuehrungOrdnetAuchInProjektenZuDieSieNichtVerantwortet() {
+        service.zuordnen(77L, Rolle.GF, websiteId, List.of(BERND));
+
+        assertThat(alleZugeordneten(websiteId)).contains(BERND);
+    }
+
+    @Test
     void projektleitungOrdnetMehrereMitarbeiterZuUndDasDatumKommtAusDerUhr() {
         service.zuordnen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, websiteId, List.of(BERND, CLARA));
 
