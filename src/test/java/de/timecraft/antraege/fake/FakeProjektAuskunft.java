@@ -11,7 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** Ersatz fuer M3, nur fuer die Tests von M5 (keine Bean, siehe M5Testumgebung). */
+/**
+ * Ersatz fuer M3, nur fuer die Tests von M5 (keine Bean, siehe M5Testumgebung).
+ *
+ * @author Alper Sayar
+ */
 public class FakeProjektAuskunft implements ProjektAuskunft {
 
     public static final long KUECHE = 1024;

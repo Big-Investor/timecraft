@@ -4,7 +4,11 @@ import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 
-/** Rollenpruefungen der M5-Services (QA-A-01). Rolle null heisst: niemand angemeldet. */
+/**
+ * Rollenpruefungen der M5-Services (QA-A-01). Rolle null heisst: niemand angemeldet.
+ *
+ * @author Alper Sayar
+ */
 final class AntragRechte {
 
     private AntragRechte() {

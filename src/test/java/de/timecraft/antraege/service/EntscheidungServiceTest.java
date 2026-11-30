@@ -47,6 +47,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Genehmigen und Ablehnen mit echten Transaktionen gegen die Testdatenbank und den aufzeichnenden
  * M2-Fake (FA-M5-12 bis FA-M5-14, FA-M5-16 bis FA-M5-18, QA-M5-01 bis QA-M5-04).
+ *
+ * @author Alper Sayar
  */
 @SpringBootTest
 @ActiveProfiles("test")

@@ -4,6 +4,8 @@ package de.timecraft.antraege.model;
  * Antragstyp aus Sicht der Person (FA-M5-01). In der Datenbank steht der Typ als Diskriminator
  * (ZEITKORREKTUR, ABWESENHEIT, STORNO); Urlaub, Krankheit und sonstige Abwesenheit unterscheidet
  * abwesenheitsantrag.art. Eine Aenderung ist ein Antrag dieser Typen mit Bezugsantrag.
+ *
+ * @author Alper Sayar
  */
 public enum Antragstyp {
     ZEITKORREKTUR("Zeitkorrektur"),

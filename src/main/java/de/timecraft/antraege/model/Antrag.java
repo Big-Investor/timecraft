@@ -4,7 +4,11 @@ package de.timecraft.antraege.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Basisklasse aller Anträge (Tabelle antrag). M4 erbt davon; Untertabellen per JOINED. */
+/**
+ * Basisklasse aller Anträge (Tabelle antrag). M4 erbt davon; Untertabellen per JOINED.
+ *
+ * @author Alper Sayar
+ */
 @Entity
 @Table(name = "antrag")
 @Inheritance(strategy = InheritanceType.JOINED)

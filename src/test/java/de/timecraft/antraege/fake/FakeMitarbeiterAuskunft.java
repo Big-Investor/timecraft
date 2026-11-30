@@ -20,6 +20,8 @@ import java.util.Set;
  * Ersatz fuer M1, nur fuer die Tests von M5 (keine Bean, siehe M5Testumgebung). Beispieldaten passen zu den Platzhalter-Benutzern
  * des Geruests: 1 = Mitarbeiter, 2 = Projektleitung, 3 = Admin. Urlaubsanspruch: 30 Tage je Jahr,
  * sofern nicht anders gesetzt.
+ *
+ * @author Alper Sayar
  */
 public class FakeMitarbeiterAuskunft implements MitarbeiterAuskunft {
 

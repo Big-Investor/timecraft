@@ -5,7 +5,11 @@ import de.timecraft.geruest.layout.MenuEintrag;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Menuepunkt "Anträge" in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung). */
+/**
+ * Menuepunkt "Anträge" in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung).
+ *
+ * @author Alper Sayar
+ */
 @Component
 public class AntragMenuEintrag implements MenuEintrag {
 

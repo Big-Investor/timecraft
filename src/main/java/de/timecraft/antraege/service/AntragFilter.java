@@ -8,6 +8,8 @@ import java.time.LocalDate;
  * Filter der Projektleitung (US-M5-05): Typ, Status, Mitarbeiter und Antragszeitraum (Abwesenheit von–bis,
  * Zeitkorrektur Tag der Buchung, Storno Zeitraum der stornierten Abwesenheit).
  * Ein leeres Feld (null) filtert nicht.
+ *
+ * @author Alper Sayar
  */
 public record AntragFilter(Antragstyp typ, Antragsstatus status, Long mitarbeiterId, LocalDate von, LocalDate bis) {
 

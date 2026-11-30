@@ -23,7 +23,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 
-/** Anzeigetexte der Views wie in den Mockups (nur Darstellung). */
+/**
+ * Anzeigetexte der Views wie in den Mockups (nur Darstellung).
+ *
+ * @author Alper Sayar
+ */
 class AntragTexteTest {
 
     private static AntragAnsicht ansicht(Antrag antrag, Antrag bezug) {

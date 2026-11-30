@@ -14,6 +14,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** @author Alper Sayar */
 public interface AntragRepository extends JpaRepository<Antrag, Long> {
 
     List<Antrag> findByAntragstellerIdOrderByEingereichtAmDesc(long antragstellerId);

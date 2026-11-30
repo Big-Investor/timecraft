@@ -33,6 +33,8 @@ import org.springframework.stereotype.Service;
  * typabhaengige Regeln. Wird beim Erstellen, Bearbeiten und vor der Genehmigung aufgerufen.
  * Jeder Verstoss ergibt eine Fachausnahme mit deutscher Meldung; gespeichert wird hier nichts.
  * Rollenrechte prueft der aufrufende Service.
+ *
+ * @author Alper Sayar
  */
 @Service
 public class AntragRegelnService {

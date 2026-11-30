@@ -31,6 +31,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Baut die Views mit echten Services und Fakes auf, wie es beim Aufruf im Browser passiert
  * (ohne Browser). Das Aussehen wird von Hand mit den Mockups verglichen.
+ *
+ * @author Alper Sayar
  */
 @SpringBootTest
 @ActiveProfiles("test")

@@ -51,6 +51,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * AntragService mit echten Transaktionen (Spring-Kontext, Testdatenbank, Fakes), damit
  * "nichts wird gespeichert" und die Zeilensperre echt geprueft werden. Rollen: FA-M5-19, QA-M5-03.
+ *
+ * @author Alper Sayar
  */
 @SpringBootTest
 @ActiveProfiles("test")

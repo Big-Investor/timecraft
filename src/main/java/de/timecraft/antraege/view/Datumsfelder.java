@@ -5,7 +5,11 @@ import com.vaadin.flow.component.timepicker.TimePicker;
 import java.util.List;
 import java.util.Locale;
 
-/** Deutsche Datums- und Zeitfelder (Format TT.MM.JJJJ, 24 Stunden). */
+/**
+ * Deutsche Datums- und Zeitfelder (Format TT.MM.JJJJ, 24 Stunden).
+ *
+ * @author Alper Sayar
+ */
 final class Datumsfelder {
 
     private Datumsfelder() {

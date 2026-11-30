@@ -17,6 +17,8 @@ import de.timecraft.zeiterfassung.api.BuchungInfo;
  * @param abwesendImTeam      Teammitglieder mit Abwesenheit im Zeitraum (nur fuer die Projektleitung)
  * @param teamgroesse         uebrige Teammitglieder desselben Vorgesetzten (nur fuer die Projektleitung)
  * @param sondergenehmigung   unbezahlter Urlaub
+ *
+ * @author Alper Sayar
  */
 public record AntragAnsicht(Antrag antrag, Antragstyp typ, String antragstellerName, String entscheiderName,
         Antrag bezugsantrag, BuchungInfo buchung, String bisherigesProjekt, String gewuenschtesProjekt,

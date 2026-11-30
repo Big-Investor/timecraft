@@ -34,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Antraege erstellen, ansehen, bearbeiten und zurueckziehen (FA-M5-01 bis FA-M5-11, FA-M5-19).
  * Die Person kommt als Parameter von der View; Rechte und Regeln prueft dieser Service.
  * Antraege anderer Module (Materialanpassung aus M4) zeigt und bearbeitet M5 nicht.
+ *
+ * @author Alper Sayar
  */
 @Service
 public class AntragService {

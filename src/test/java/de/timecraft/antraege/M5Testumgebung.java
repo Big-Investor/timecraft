@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Primary;
  * feste Uhr ({@link Beispiele#FESTE_UHR}) und aufzeichnende Fakes fuer M1, M2 und M3. Sie stehen mit
  * {@code @Primary} vor den echten Modulen, damit die Tests eigene Beispieldaten und den Fehlermodus
  * nutzen koennen. Ausserhalb dieser Tests sind die Fakes keine Beans.
+ *
+ * @author Alper Sayar
  */
 @TestConfiguration
 public class M5Testumgebung {

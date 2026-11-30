@@ -16,7 +16,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 
-/** Testdaten fuer M5. Die feste Uhr steht auf Freitag, 27.11.2026, 09:00 Uhr in Berlin. */
+/**
+ * Testdaten fuer M5. Die feste Uhr steht auf Freitag, 27.11.2026, 09:00 Uhr in Berlin.
+ *
+ * @author Alper Sayar
+ */
 public final class Beispiele {
 
     public static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");

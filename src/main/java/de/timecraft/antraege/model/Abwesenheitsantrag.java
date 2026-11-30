@@ -10,7 +10,11 @@ import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 
-/** Antrag auf Urlaub, Meldung einer Krankheit oder einer sonstigen Abwesenheit (Tabelle abwesenheitsantrag). */
+/**
+ * Antrag auf Urlaub, Meldung einer Krankheit oder einer sonstigen Abwesenheit (Tabelle abwesenheitsantrag).
+ *
+ * @author Alper Sayar
+ */
 @Entity
 @Table(name = "abwesenheitsantrag")
 @DiscriminatorValue("ABWESENHEIT")

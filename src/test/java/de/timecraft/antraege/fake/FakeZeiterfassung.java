@@ -29,6 +29,8 @@ import java.util.Set;
  * Speicher. Im Fehlermodus werfen alle schreibenden Methoden eine Fachausnahme, ohne etwas zu
  * aendern; so laesst sich der Rollback in M5 pruefen. Urlaubstage: Montag bis Freitag ohne
  * feste Feiertage (Neujahr, 1. Mai, 3. Oktober, Weihnachten).
+ *
+ * @author Alper Sayar
  */
 public class FakeZeiterfassung implements BuchungsAuskunft, AbwesenheitsUebernahme, BuchungsAenderung {
 

@@ -24,6 +24,8 @@ import java.util.List;
 /**
  * Seite "Neuer Antrag" nach Mockup "M5 · Antrag erstellen": links das Formular, rechts die
  * eigenen Antraege mit Status, Entscheidung und Hinweis (FA-M5-08, FA-M5-09, FA-M5-18).
+ *
+ * @author Alper Sayar
  */
 @Route(value = "antraege", layout = HauptLayout.class)
 @PageTitle("Neuer Antrag")

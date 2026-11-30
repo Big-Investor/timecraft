@@ -13,7 +13,11 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-/** Deutsche Anzeigetexte und Status-Kennzeichen fuer die Views von M5 (nur Darstellung, keine Fachregeln). */
+/**
+ * Deutsche Anzeigetexte und Status-Kennzeichen fuer die Views von M5 (nur Darstellung, keine Fachregeln).
+ *
+ * @author Alper Sayar
+ */
 final class AntragTexte {
 
     static final ZoneId ZONE = ZoneId.of("Europe/Berlin");

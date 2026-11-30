@@ -14,6 +14,8 @@ import java.time.Instant;
  * Antrag auf Korrektur einer abgeschlossenen Buchung (Tabelle zeitkorrekturantrag).
  * Die alten Werte liest das System beim Erstellen aus M2; die neuen Werte sind der gewuenschte
  * Stand der Buchung. Buchung und Projekt sind nur IDs (gehoeren M2 bzw. M3).
+ *
+ * @author Alper Sayar
  */
 @Entity
 @Table(name = "zeitkorrekturantrag")

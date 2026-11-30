@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 import org.junit.jupiter.api.Test;
 
+/** @author Alper Sayar */
 class AntragstypTest {
 
     @Test

@@ -45,7 +45,11 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
-/** Fachregeln (FA-M5-07, QA-M5-06) gegen die echte Testdatenbank und die Fakes, ohne Oberflaeche. */
+/**
+ * Fachregeln (FA-M5-07, QA-M5-06) gegen die echte Testdatenbank und die Fakes, ohne Oberflaeche.
+ *
+ * @author Alper Sayar
+ */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")

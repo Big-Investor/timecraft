@@ -5,7 +5,11 @@ import de.timecraft.geruest.layout.MenuEintrag;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Menuepunkt "Anträge prüfen" nur fuer die Projektleitung (Gruppe ab 300, Vorschlag aus dem Geruest-Status). */
+/**
+ * Menuepunkt "Anträge prüfen" nur fuer die Projektleitung (Gruppe ab 300, Vorschlag aus dem Geruest-Status).
+ *
+ * @author Alper Sayar
+ */
 @Component
 public class AntragPruefungMenuEintrag implements MenuEintrag {
 

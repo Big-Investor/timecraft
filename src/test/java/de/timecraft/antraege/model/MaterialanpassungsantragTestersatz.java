@@ -10,6 +10,8 @@ import jakarta.persistence.Table;
  * Nur fuer Tests: steht fuer den Materialanpassungsantrag aus M4 und prueft, dass ein anderes Modul
  * von Antrag erben kann. Eigener Tabellenname und Diskriminator, damit es nach dem Merge nicht
  * mit der echten Klasse aus M4 kollidiert.
+ *
+ * @author Alper Sayar
  */
 @Entity
 @Table(name = "materialanpassungsantrag_testersatz")

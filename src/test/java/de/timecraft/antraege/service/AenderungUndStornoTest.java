@@ -38,6 +38,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Aenderung und Storno genehmigter Antraege ueber verknuepfte Folgeantraege (FA-M5-15, FA-M5-16,
  * FA-M5-17, US-M5-08): Das Original bleibt erhalten, Fachdaten aendern sich erst mit der Genehmigung.
+ *
+ * @author Alper Sayar
  */
 @SpringBootTest
 @ActiveProfiles("test")

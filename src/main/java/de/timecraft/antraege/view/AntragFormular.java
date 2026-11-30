@@ -38,6 +38,8 @@ import java.util.Objects;
 /**
  * Formular "Neuer Antrag" (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ waehlen, passende Felder
  * erfassen, absenden. Ruft nur den AntragService auf; alle Pruefungen macht der Service.
+ *
+ * @author Alper Sayar
  */
 public class AntragFormular extends Div {
 

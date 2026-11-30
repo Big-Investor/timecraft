@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Der Antrag wird gesperrt gelesen, damit niemand gleichzeitig entscheidet (FA-M5-16).
  * Bei Genehmigung aendern sich Antrag und Fachdaten in M2 in einer Transaktion (FA-M5-13,
  * QA-M5-02); jeder Fehler rollt alles zurueck und der Antrag bleibt offen.
+ *
+ * @author Alper Sayar
  */
 @Service
 public class EntscheidungService {

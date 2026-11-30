@@ -37,6 +37,8 @@ import java.util.List;
  * Seite "Anträge prüfen" nach Mockup "M5 · Anträge prüfen (Leitung)": Filter, Liste der
  * zustaendigen Antraege, Details mit allen Pruefdaten, Genehmigen oder Ablehnen
  * (FA-M5-10 bis FA-M5-12). Entscheidung aus der Liste: Antrag anklicken, Knopf druecken.
+ *
+ * @author Alper Sayar
  */
 @Route(value = "antraege/pruefen", layout = HauptLayout.class)
 @PageTitle("Anträge prüfen")
