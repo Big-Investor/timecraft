@@ -108,7 +108,7 @@ public class AnpassungsantragView extends Div {
             knoepfe.add(knopf);
         }
         begruendung.setWidthFull();
-        begruendung.setMaxLength(239);
+        begruendung.setMaxLength(AnpassungsantragService.MAX_FREITEXT);
         begruendung.setPlaceholder("Was ist passiert?");
 
         Button absenden = new Button("Mehrbedarf anfordern", ereignis -> absenden());
@@ -173,6 +173,7 @@ public class AnpassungsantragView extends Div {
         neueMenge.setText("neu: " + Formate.menge(gewaehlt.sollMenge().add(menge.getValue()), gewaehlt.einheit()));
     }
 
+    /** Nochmal klicken oder null waehlt den Grund ab. */
     private void grundWaehlen(Mehrbedarfsgrund gewaehlt) {
         grund = gewaehlt == grund ? null : gewaehlt;
         gruende.forEach((g, knopf) -> {
@@ -182,11 +183,6 @@ public class AnpassungsantragView extends Div {
                 knopf.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
             }
         });
-    }
-
-    private void grundZuruecksetzen() {
-        grund = null;
-        gruende.values().forEach(knopf -> knopf.removeThemeVariants(ButtonVariant.LUMO_PRIMARY));
     }
 
     private void absenden() {
@@ -202,7 +198,7 @@ public class AnpassungsantragView extends Div {
                     ? "Menge erhöht. Ihr Antrag ist sofort genehmigt."
                     : "Mehrbedarf angefordert. Die Projektleitung wird ihn prüfen.");
             begruendung.clear();
-            grundZuruecksetzen();
+            grundWaehlen(null);
             menge.setValue(BigDecimal.ONE);
             materialLaden();
             meineAktualisieren();

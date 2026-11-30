@@ -2,7 +2,6 @@ package de.timecraft.material.service;
 
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.material.model.Kostendeckung;
 import de.timecraft.material.model.Kostenuebersicht;
 import de.timecraft.material.repository.MaterialpositionRepository;
@@ -18,14 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Kostenaggregation und Unterdeckungswarnung (FA-M4-07, FA-M4-08) sowie Pflege des Angebotspreises.
  * Personalkosten: je Person anrechenbare Minuten aller Monate vom Projektstart bis heute x Stundensatz / 60.
- * Die fremden Schnittstellen werden {@code @Lazy} injiziert, weil es M1, M2 und M3 im M4-Branch noch nicht gibt.
  *
  * @author Tharsan Arumuganathar
  */
@@ -52,8 +49,8 @@ public class KostenService {
      * @param clock Uhr (Europe/Berlin)
      */
     public KostenService(MaterialpositionRepository positionRepository, ProjektZugriff projektZugriff,
-            @Lazy BuchungsAuskunft buchungsAuskunft, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft,
-            @Lazy AngebotspreisPflege angebotspreisPflege, Personennamen personennamen, Clock clock) {
+            BuchungsAuskunft buchungsAuskunft, MitarbeiterAuskunft mitarbeiterAuskunft,
+            AngebotspreisPflege angebotspreisPflege, Personennamen personennamen, Clock clock) {
         this.positionRepository = positionRepository;
         this.projektZugriff = projektZugriff;
         this.buchungsAuskunft = buchungsAuskunft;
@@ -77,9 +74,11 @@ public class KostenService {
         BigDecimal material = Vorkalkulation.berechne(positionRepository.findByProjektIdOrderByIdAsc(projektId))
                 .summeKosten();
         Map<Long, Integer> minutenJePerson = minutenJePerson(projekt);
-        BigDecimal personal = BigDecimal.ZERO;
+        BigDecimal personal = Betraege.runden(BigDecimal.ZERO);
+        int minuten = 0;
         List<String> ohneStundensatz = new ArrayList<>();
         for (Map.Entry<Long, Integer> eintrag : minutenJePerson.entrySet()) {
+            minuten += eintrag.getValue();
             BigDecimal stundensatz = mitarbeiterAuskunft.stundensatz(eintrag.getKey()).orElse(null);
             if (stundensatz == null) {
                 ohneStundensatz.add(personennamen.name(eintrag.getKey()));
@@ -88,10 +87,7 @@ public class KostenService {
                         .divide(MINUTEN_JE_STUNDE, 2, RoundingMode.HALF_UP));
             }
         }
-        // Summanden haben schon 2 Stellen; runden sorgt nur fuer "0.00" ohne Buchungen
-        personal = Betraege.runden(personal);
-        int minuten = minutenJePerson.values().stream().mapToInt(Integer::intValue).sum();
-        return uebersicht(material, personal, minuten, projekt.angebotspreis(), List.copyOf(ohneStundensatz));
+        return uebersicht(material, personal, minuten, projekt.angebotspreis(), ohneStundensatz);
     }
 
     /**
@@ -105,17 +101,8 @@ public class KostenService {
     @Transactional
     public void setzeAngebotspreis(long mitarbeiterId, Rolle rolle, long projektId, BigDecimal angebotspreis) {
         ProjektZugriff.pruefeAktiv(projektZugriff.pruefeVerantwortlich(mitarbeiterId, rolle, projektId));
-        if (angebotspreis == null) {
-            throw new FachlicheException("Bitte geben Sie den Angebotspreis ein.");
-        }
-        BigDecimal gerundet = Betraege.runden(angebotspreis);
-        if (gerundet.signum() < 0) {
-            throw new FachlicheException("Bitte geben Sie den Angebotspreis ohne Minuszeichen ein.");
-        }
-        if (gerundet.compareTo(Betraege.HOECHSTWERT) > 0) {
-            throw new FachlicheException("Bitte geben Sie den Angebotspreis kleiner als 100.000.000 € ein.");
-        }
-        angebotspreisPflege.setzeAngebotspreis(projektId, gerundet);
+        angebotspreisPflege.setzeAngebotspreis(projektId,
+                Betraege.pruefePreis(angebotspreis, "den Angebotspreis"));
     }
 
     private static Kostenuebersicht uebersicht(BigDecimal material, BigDecimal personal, int minuten,
@@ -136,10 +123,11 @@ public class KostenService {
         Map<Long, Integer> minuten = new TreeMap<>();
         YearMonth bis = YearMonth.now(clock);
         YearMonth monat = projekt.startdatum() == null ? bis : YearMonth.from(projekt.startdatum());
-        for (; !monat.isAfter(bis); monat = monat.plusMonths(1)) {
+        while (!monat.isAfter(bis)) {
             for (ZeitSegment segment : buchungsAuskunft.segmenteProjekt(projekt.projektId(), monat)) {
                 minuten.merge(segment.mitarbeiterId(), segment.anrechenbareMinuten(), Integer::sum);
             }
+            monat = monat.plusMonths(1);
         }
         return minuten;
     }

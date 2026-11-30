@@ -141,12 +141,15 @@ public class MaterialService implements MaterialAuskunft {
         }
         String artikelnummer = pflichttext(daten.artikelnummer(), "die Artikelnummer", 20);
         String bezeichnung = pflichttext(daten.bezeichnung(), "die Bezeichnung", 100);
-        String kategorie = kategorie(daten.kategorie());
+        String kategorie = null;
+        if (daten.kategorie() != null && !daten.kategorie().isBlank()) {
+            kategorie = pflichttext(daten.kategorie(), "die Kategorie", 50);
+        }
         if (daten.einheit() == null) {
             throw new FachlicheException("Bitte wählen Sie eine Einheit.");
         }
-        BigDecimal einkaufspreis = preis(daten.einkaufspreis(), "den Einkaufspreis");
-        BigDecimal verkaufspreis = preis(daten.verkaufspreis(), "den Verkaufspreis");
+        BigDecimal einkaufspreis = Betraege.pruefePreis(daten.einkaufspreis(), "den Einkaufspreis");
+        BigDecimal verkaufspreis = Betraege.pruefePreis(daten.verkaufspreis(), "den Verkaufspreis");
         return new MaterialDaten(artikelnummer, bezeichnung, kategorie, daten.einheit(), einkaufspreis, verkaufspreis);
     }
 
@@ -159,30 +162,5 @@ public class MaterialService implements MaterialAuskunft {
             throw new FachlicheException("Bitte kürzen Sie " + feld + " auf höchstens " + maxLaenge + " Zeichen.");
         }
         return bereinigt;
-    }
-
-    private static String kategorie(String kategorie) {
-        if (kategorie == null || kategorie.isBlank()) {
-            return null;
-        }
-        String bereinigt = kategorie.strip();
-        if (bereinigt.length() > 50) {
-            throw new FachlicheException("Bitte kürzen Sie die Kategorie auf höchstens 50 Zeichen.");
-        }
-        return bereinigt;
-    }
-
-    private static BigDecimal preis(BigDecimal preis, String feld) {
-        if (preis == null) {
-            throw new FachlicheException("Bitte geben Sie " + feld + " ein.");
-        }
-        BigDecimal gerundet = Betraege.runden(preis);
-        if (gerundet.signum() < 0) {
-            throw new FachlicheException("Bitte geben Sie " + feld + " ohne Minuszeichen ein.");
-        }
-        if (gerundet.compareTo(Betraege.HOECHSTWERT) > 0) {
-            throw new FachlicheException("Bitte geben Sie " + feld + " kleiner als 100.000.000 € ein.");
-        }
-        return gerundet;
     }
 }

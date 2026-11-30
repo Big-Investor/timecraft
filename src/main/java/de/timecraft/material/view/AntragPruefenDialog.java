@@ -1,5 +1,6 @@
 package de.timecraft.material.view;
 
+import de.timecraft.material.service.AnpassungsantragService;
 import de.timecraft.material.service.AntragZurPruefung;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -45,7 +46,7 @@ class AntragPruefenDialog extends Dialog {
                 + Formate.datum(antrag.eingereichtAm()));
         TextArea kommentar = new TextArea("Kommentar (Pflicht bei Ablehnung)");
         kommentar.setWidthFull();
-        kommentar.setMaxLength(255);
+        kommentar.setMaxLength(AnpassungsantragService.MAX_KOMMENTAR);
 
         Button freigabe = new Button("Freigeben", ereignis -> {
             if (freigeben.test(antrag.antragId())) {

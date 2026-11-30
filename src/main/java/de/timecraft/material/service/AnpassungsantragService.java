@@ -36,9 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AnpassungsantragService {
 
     /** Spalte begruendung hat 255 Zeichen; davon braucht der laengste Grund "Kundenänderung: " 16. */
-    static final int MAX_FREITEXT = 239;
+    public static final int MAX_FREITEXT = 239;
     /** Spalte entscheidungshinweis. */
-    static final int MAX_KOMMENTAR = 255;
+    public static final int MAX_KOMMENTAR = 255;
 
     private final AnpassungsantragRepository antragRepository;
     private final MaterialpositionRepository positionRepository;
@@ -102,7 +102,7 @@ public class AnpassungsantragService {
         Materialposition position = position(positionId);
         ProjektInfo projekt = projektZugriff.pruefeTeilnahme(mitarbeiterId, rolle, position.getProjektId());
         ProjektZugriff.pruefeAktiv(projekt);
-        BigDecimal zusatz = Mengen.pruefe(zusatzmenge, "die zusätzliche Menge");
+        BigDecimal zusatz = Betraege.pruefeMenge(zusatzmenge, "die zusätzliche Menge");
         String begruendung = begruendung(grund, text);
         Instant jetzt = clock.instant();
         Materialanpassungsantrag antrag = new Materialanpassungsantrag(position, zusatz);
@@ -210,8 +210,8 @@ public class AnpassungsantragService {
         Map<String, List<Materialprotokoll>> gruppen = new LinkedHashMap<>();
         for (Materialprotokoll protokoll : protokollRepository.findByMaterialpositionProjektIdOrderByZeitpunktAscIdAsc(projektId)) {
             if (protokoll.getAktion() == Protokollaktion.GEBUCHT) {
-                gruppen.computeIfAbsent(protokoll.getZeitpunkt().toLocalDate() + "/" + protokoll.getGeaendertVonId(),
-                        schluessel -> new ArrayList<>()).add(protokoll);
+                String tagUndPerson = protokoll.getZeitpunkt().toLocalDate() + "/" + protokoll.getGeaendertVonId();
+                gruppen.computeIfAbsent(tagUndPerson, neu -> new ArrayList<>()).add(protokoll);
             }
         }
         List<HistorienEintrag> eintraege = new ArrayList<>();

@@ -26,8 +26,6 @@ final class Formate {
     }
 
     /**
-     * z. B. "1.074,00 €"
-     *
      * @param betrag Betrag
      * @return z. B. "1.074,00 €"
      */
@@ -36,8 +34,6 @@ final class Formate {
     }
 
     /**
-     * Mit Vorzeichen, z. B. "+3.228,70 €"
-     *
      * @param betrag Betrag
      * @return z. B. "+3.228,70 €"
      */
@@ -46,26 +42,14 @@ final class Formate {
     }
 
     /**
-     * z. B. "12,0 m²" oder "36 Stk."
-     *
      * @param menge Menge
      * @param einheit Einheit
      * @return z. B. "12,0 m²" oder "36 Stk."
      */
     static String menge(BigDecimal menge, Einheit einheit) {
-        return zahl(menge, einheit) + " " + einheit.kuerzel();
-    }
-
-    /**
-     * Menge ohne Einheit: Stueck ganzzahlig, sonst mindestens eine Nachkommastelle.
-     *
-     * @param menge Menge
-     * @param einheit Einheit (Stueck ganzzahlig, sonst mindestens eine Nachkommastelle)
-     * @return Menge ohne Einheit
-     */
-    static String zahl(BigDecimal menge, Einheit einheit) {
+        // Stueck ganzzahlig, sonst mindestens eine Nachkommastelle
         String muster = einheit == Einheit.STUECK ? "#,##0.##" : "#,##0.0#";
-        return new DecimalFormat(muster, DEUTSCH).format(menge);
+        return new DecimalFormat(muster, DEUTSCH).format(menge) + " " + einheit.kuerzel();
     }
 
     /**
@@ -85,8 +69,6 @@ final class Formate {
     }
 
     /**
-     * Minuten als Stunden, z. B. "147:15 h"
-     *
      * @param minuten Minuten
      * @return Stunden, z. B. "147:15 h"
      */

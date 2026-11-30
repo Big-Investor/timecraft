@@ -62,7 +62,7 @@ public class VorkalkulationService {
     public Materialposition positionHinzufuegen(long mitarbeiterId, Rolle rolle, long projektId, long materialId,
             BigDecimal sollMenge) {
         ProjektZugriff.pruefeAktiv(projektZugriff.pruefeVerantwortlich(mitarbeiterId, rolle, projektId));
-        BigDecimal menge = Mengen.pruefe(sollMenge, "die Soll-Menge");
+        BigDecimal menge = Betraege.pruefeMenge(sollMenge, "die Soll-Menge");
         Material material = materialRepository.findById(materialId)
                 .orElseThrow(() -> new NichtGefundenException("Das Material wurde nicht gefunden."));
         if (!material.isAktiv()) {

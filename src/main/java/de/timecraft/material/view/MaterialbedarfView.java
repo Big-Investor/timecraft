@@ -29,6 +29,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.BigDecimalField;
+import com.vaadin.flow.function.ValueProvider;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -141,25 +142,15 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
         Grid<Kalkulationszeile> tabelle = new Grid<>();
         Grid.Column<Kalkulationszeile> material = tabelle.addComponentColumn(this::materialzelle)
                 .setHeader("Material").setFlexGrow(1).setWidth("9rem");
-        tabelle.addColumn(z -> Formate.menge(z.sollMenge(), z.einheit())).setHeader(kopf("Soll-Menge"))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("5.5rem").setFlexGrow(0);
-        tabelle.addColumn(z -> Formate.euro(z.einkaufspreis())).setHeader(kopf("EK / Einh."))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("5.3rem").setFlexGrow(0);
-        tabelle.addColumn(z -> Formate.euro(z.verkaufspreis())).setHeader(kopf("VK / Einh."))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("5.6rem").setFlexGrow(0);
-        Grid.Column<Kalkulationszeile> kosten = tabelle.addColumn(z -> Formate.euro(z.kosten())).setHeader(kopf("Kosten (EK)"))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("6rem").setFlexGrow(0);
-        Grid.Column<Kalkulationszeile> verkauf = tabelle.addColumn(z -> Formate.euro(z.verkauf()))
-                .setHeader(kopf("Verkauf (VK)"))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("6rem").setFlexGrow(0);
-        Grid.Column<Kalkulationszeile> db = tabelle.addColumn(z -> Formate.euro(z.deckungsbeitrag())).setHeader(kopf("DB"))
-                .setTextAlign(ColumnTextAlign.END)
-                .setWidth("5.9rem").setFlexGrow(0);
+        zahlenspalte(tabelle, "Soll-Menge", "5.5rem", z -> Formate.menge(z.sollMenge(), z.einheit()));
+        zahlenspalte(tabelle, "EK / Einh.", "5.3rem", z -> Formate.euro(z.einkaufspreis()));
+        zahlenspalte(tabelle, "VK / Einh.", "5.6rem", z -> Formate.euro(z.verkaufspreis()));
+        Grid.Column<Kalkulationszeile> kosten = zahlenspalte(tabelle, "Kosten (EK)", "6rem",
+                z -> Formate.euro(z.kosten()));
+        Grid.Column<Kalkulationszeile> verkauf = zahlenspalte(tabelle, "Verkauf (VK)", "6rem",
+                z -> Formate.euro(z.verkauf()));
+        Grid.Column<Kalkulationszeile> db = zahlenspalte(tabelle, "DB", "5.9rem",
+                z -> Formate.euro(z.deckungsbeitrag()));
         tabelle.setItems(kalkulation.zeilen());
         tabelle.setAllRowsVisible(true);
         FooterRow summe = tabelle.appendFooterRow();
@@ -182,11 +173,13 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
         return karte;
     }
 
-    /** Spaltenkopf, der wie im Mockup umbrechen darf. */
-    private static Span kopf(String text) {
-        Span kopf = new Span(text);
+    /** Rechtsbuendige Spalte; der Kopf darf wie im Mockup umbrechen. */
+    private static Grid.Column<Kalkulationszeile> zahlenspalte(Grid<Kalkulationszeile> tabelle, String titel,
+            String breite, ValueProvider<Kalkulationszeile, String> wert) {
+        Span kopf = new Span(titel);
         kopf.getStyle().set("white-space", "normal").set("line-height", "1.2");
-        return kopf;
+        return tabelle.addColumn(wert).setHeader(kopf).setTextAlign(ColumnTextAlign.END).setWidth(breite)
+                .setFlexGrow(0);
     }
 
     private Component materialzelle(Kalkulationszeile zeile) {
@@ -207,20 +200,14 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
         katalog.setWidth("22rem");
         BigDecimalField menge = new BigDecimalField("Soll-Menge");
         Button hinzufuegen = new Button("Position hinzufügen", ereignis -> {
-            try {
-                Material gewaehlt = katalog.getValue();
-                if (gewaehlt == null) {
-                    katalog.setInvalid(true);
-                    katalog.setErrorMessage("Bitte wählen Sie ein Material.");
-                    return;
-                }
-                vorkalkulationService.positionHinzufuegen(id(), sitzung.rolle(), projektId, gewaehlt.getId(),
-                        menge.getValue());
-                Meldungen.erfolg("Position hinzugefügt.");
-                laden();
-            } catch (RuntimeException fehler) {
-                Meldungen.fehler(fehler);
+            Material gewaehlt = katalog.getValue();
+            if (gewaehlt == null) {
+                katalog.setInvalid(true);
+                katalog.setErrorMessage("Bitte wählen Sie ein Material.");
+                return;
             }
+            ausfuehren(() -> vorkalkulationService.positionHinzufuegen(id(), sitzung.rolle(), projektId,
+                    gewaehlt.getId(), menge.getValue()), "Position hinzugefügt.");
         });
         hinzufuegen.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         HorizontalLayout zeile = new HorizontalLayout(katalog, menge, hinzufuegen);
@@ -256,15 +243,8 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
         BigDecimalField feld = new BigDecimalField("Angebotspreis (netto)");
         feld.setValue(angebotspreis);
         feld.getStyle().set("flex", "1").set("min-width", "0");
-        Button speichern = new Button("Übernehmen", ereignis -> {
-            try {
-                kostenService.setzeAngebotspreis(id(), sitzung.rolle(), projektId, feld.getValue());
-                Meldungen.erfolg("Angebotspreis gespeichert.");
-                laden();
-            } catch (RuntimeException fehler) {
-                Meldungen.fehler(fehler);
-            }
-        });
+        Button speichern = new Button("Übernehmen", ereignis -> ausfuehren(() -> kostenService.setzeAngebotspreis(id(),
+                sitzung.rolle(), projektId, feld.getValue()), "Angebotspreis gespeichert."));
         HorizontalLayout zeile = new HorizontalLayout(feld, speichern);
         zeile.setAlignItems(FlexComponent.Alignment.BASELINE);
         zeile.setWidthFull();
@@ -335,17 +315,17 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
     }
 
     private boolean freigeben(long antragId) {
-        return entscheiden(() -> antragService.freigeben(id(), sitzung.rolle(), antragId), "Mehrbedarf freigegeben.");
+        return ausfuehren(() -> antragService.freigeben(id(), sitzung.rolle(), antragId), "Mehrbedarf freigegeben.");
     }
 
     private boolean ablehnen(long antragId, String kommentar) {
-        return entscheiden(() -> antragService.ablehnen(id(), sitzung.rolle(), antragId, kommentar),
+        return ausfuehren(() -> antragService.ablehnen(id(), sitzung.rolle(), antragId, kommentar),
                 "Mehrbedarf abgelehnt.");
     }
 
-    private boolean entscheiden(Runnable entscheidung, String erfolg) {
+    private boolean ausfuehren(Runnable aktion, String erfolg) {
         try {
-            entscheidung.run();
+            aktion.run();
             Meldungen.erfolg(erfolg);
             laden();
             return true;

@@ -6,15 +6,13 @@ import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.api.ProjektAuskunft;
 import de.timecraft.projekte.api.ProjektInfo;
-import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import org.springframework.context.annotation.Lazy;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
  * Liest Projekte ueber die api von M3 und prueft die projektbezogenen Rechte der M4-Services.
- * {@code @Lazy}: Im M4-Branch gibt es M3 noch nicht; der Kontext startet trotzdem (wie bei M2, M3, M6).
  *
  * @author Tharsan Arumuganathar
  */
@@ -26,7 +24,7 @@ class ProjektZugriff {
     /**
      * @param projektAuskunft Projekte aus M3
      */
-    ProjektZugriff(@Lazy ProjektAuskunft projektAuskunft) {
+    ProjektZugriff(ProjektAuskunft projektAuskunft) {
         this.projektAuskunft = projektAuskunft;
     }
 
@@ -123,13 +121,15 @@ class ProjektZugriff {
         if (rolle == Rolle.ADMIN) {
             throw new ZugriffVerweigertException("Administratoren stellen keinen Mehrbedarf.");
         }
-        Map<Long, ProjektInfo> projekte = new LinkedHashMap<>();
-        projektAuskunft.aktiveProjekteVon(mitarbeiterId).forEach(p -> projekte.put(p.projektId(), p));
+        Set<ProjektInfo> projekte = new LinkedHashSet<>(projektAuskunft.aktiveProjekteVon(mitarbeiterId));
         if (rolle.istLeitung()) {
-            projekteMitKostensicht(mitarbeiterId, rolle).stream().filter(ProjektInfo::aktiv)
-                    .forEach(p -> projekte.putIfAbsent(p.projektId(), p));
+            for (ProjektInfo projekt : projekteMitKostensicht(mitarbeiterId, rolle)) {
+                if (projekt.aktiv()) {
+                    projekte.add(projekt);
+                }
+            }
         }
-        return List.copyOf(projekte.values());
+        return List.copyOf(projekte);
     }
 
     /**
