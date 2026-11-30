@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Die ganze Anwendung startet im Profil "fake", und jede Auskunft hat genau einen Anbieter. Die Services
  * injizieren sie mit {@code @Lazy}, ein doppelter Anbieter fiele sonst erst beim Aufruf einer Seite auf.
- * Eigene Datenbank, weil die Demodaten sonst die gemeinsame Testdatenbank fuellen.
+ * Eigene Datenbank, damit der zweite Anwendungskontext die gemeinsame Testdatenbank nicht neu aufbaut.
  *
  * @author Tim Stukenbröker
  */
