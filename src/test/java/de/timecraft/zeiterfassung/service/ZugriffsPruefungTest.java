@@ -83,4 +83,12 @@ class ZugriffsPruefungTest {
                 .isInstanceOf(NichtAngemeldetException.class);
         assertThatThrownBy(() -> pruefung.pruefeAngemeldet(null)).isInstanceOf(NichtAngemeldetException.class);
     }
+
+    @Test
+    void geschaeftsfuehrungLiestMitarbeiterAllerProjekte() {
+        assertThatCode(() -> pruefung.pruefeLesen(999, Rolle.GF, JONAS_BECKER)).doesNotThrowAnyException();
+        assertThatCode(() -> pruefung.pruefeLesen(999, Rolle.GF, ANNA_VOGT)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> pruefung.pruefeLesen(999, Rolle.GF, 12345))
+                .isInstanceOf(ZugriffVerweigertException.class);
+    }
 }

@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Route(value = "antraege", layout = HauptLayout.class)
 @PageTitle("Neuer Antrag")
-@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG"})
+@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG", "GF"})
 public class AntragListeView extends HorizontalLayout {
 
     private final AntragService service;

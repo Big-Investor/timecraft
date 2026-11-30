@@ -8,7 +8,7 @@ import de.timecraft.benutzer.model.Mitarbeiter;
 import de.timecraft.benutzer.repository.BenutzerRepository;
 import de.timecraft.benutzer.repository.MitarbeiterRepository;
 import de.timecraft.benutzer.service.TestDaten;
-import de.timecraft.geruest.layout.StartView;
+import de.timecraft.zeiterfassung.view.StempelView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,16 +48,16 @@ class PasswortPflichtTest {
         Mitarbeiter paul = person("p.hartmann", Rolle.ADMIN, "1001", true);
 
         ViewTestHilfe.anmelden(jonas);
-        assertThat(passwortPflicht.mussUmleiten(StartView.class)).isTrue();
+        assertThat(passwortPflicht.mussUmleiten(StempelView.class)).isTrue();
         assertThat(passwortPflicht.mussUmleiten(PasswortAendernView.class)).isTrue();
         // Die Seiten „Passwort festlegen“ und „Anmelden“ bleiben erreichbar
         assertThat(passwortPflicht.mussUmleiten(PasswortFestlegenView.class)).isFalse();
         assertThat(passwortPflicht.mussUmleiten(AnmeldeView.class)).isFalse();
 
         ViewTestHilfe.anmelden(lena);
-        assertThat(passwortPflicht.mussUmleiten(StartView.class)).isTrue();
+        assertThat(passwortPflicht.mussUmleiten(StempelView.class)).isTrue();
         ViewTestHilfe.anmelden(paul);
-        assertThat(passwortPflicht.mussUmleiten(StartView.class)).isTrue();
+        assertThat(passwortPflicht.mussUmleiten(StempelView.class)).isTrue();
     }
 
     @Test
@@ -65,10 +65,10 @@ class PasswortPflichtTest {
         Mitarbeiter paul = person("p.hartmann", Rolle.ADMIN, "1001", false);
 
         // Ohne Anmeldung entscheidet Spring Security, nicht die Passwortpflicht
-        assertThat(passwortPflicht.mussUmleiten(StartView.class)).isFalse();
+        assertThat(passwortPflicht.mussUmleiten(StempelView.class)).isFalse();
 
         ViewTestHilfe.anmelden(paul);
-        assertThat(passwortPflicht.mussUmleiten(StartView.class)).isFalse();
+        assertThat(passwortPflicht.mussUmleiten(StempelView.class)).isFalse();
     }
 
     private Mitarbeiter person(String benutzername, Rolle rolle, String personalnummer, boolean aenderungNoetig) {

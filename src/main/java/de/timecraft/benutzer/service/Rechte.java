@@ -17,8 +17,6 @@ final class Rechte {
     static final String NUR_ADMIN = "Diese Funktion ist nur für die Verwaltung (Admin) freigegeben.";
     static final String NUR_LEITUNG_UND_ADMIN =
             "Diese Funktion ist nur für Projektleitung und Verwaltung (Admin) freigegeben.";
-    static final String NUR_ROLLE_MITARBEITER =
-            "Die Projektleitung darf nur Personen mit der Rolle „Mitarbeiter“ bearbeiten.";
 
     private Rechte() {
     }
@@ -37,18 +35,6 @@ final class Rechte {
         if (rolle == Rolle.MITARBEITER) {
             throw new ZugriffVerweigertException(NUR_LEITUNG_UND_ADMIN);
         }
-    }
-
-    /**
-     * Darf die angemeldete Person diesen Mitarbeiter bearbeiten? Der Admin darf alle. Die Projektleitung
-     * darf nur Personen mit der Rolle Mitarbeiter bearbeiten, also weder den Admin noch andere
-     * Projektleitungen noch sich selbst.
-     */
-    static boolean darfBearbeiten(Rolle angemeldeteRolle, Rolle rolleDesMitarbeiters) {
-        if (angemeldeteRolle == Rolle.ADMIN) {
-            return true;
-        }
-        return angemeldeteRolle == Rolle.PROJEKTLEITUNG && rolleDesMitarbeiters == Rolle.MITARBEITER;
     }
 
     private static void angemeldet(Rolle rolle) {

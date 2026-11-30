@@ -154,6 +154,37 @@ class MitarbeiterPruefungTest {
                 .isEqualTo("Ein Admin-Konto hat keine Vorgesetzte und keinen Vorgesetzten.");
     }
 
+    @Test
+    void projektleitungBrauchtDieGeschaeftsfuehrungUndDieHatKeineVorgesetzten() {
+        Mitarbeiter chefin = TestDaten.personAnlegen(benutzerRepository, mitarbeiterRepository, "k.hartmann",
+                Rolle.GF, "1002");
+
+        MitarbeiterDaten leitung = formular();
+        leitung.setRolle(Rolle.PROJEKTLEITUNG);
+        leitung.setVorgesetzterId(chefin.getMitarbeiterId());
+        assertThatCode(() -> pruefung.pruefeNeuenMitarbeiter(leitung)).doesNotThrowAnyException();
+
+        leitung.setVorgesetzterId(null);
+        assertThat(fehlerVon(leitung).meldungZu(MitarbeiterDaten.VORGESETZTER))
+                .isEqualTo("Bitte wählen Sie eine Vorgesetzte oder einen Vorgesetzten.");
+        leitung.setVorgesetzterId(lena.getMitarbeiterId());
+        assertThat(fehlerVon(leitung).meldungZu(MitarbeiterDaten.VORGESETZTER))
+                .isEqualTo("Als Vorgesetzte/r einer Projektleitung ist nur die Geschäftsführung wählbar.");
+
+        MitarbeiterDaten mitarbeiter = formular();
+        mitarbeiter.setVorgesetzterId(chefin.getMitarbeiterId());
+        assertThat(fehlerVon(mitarbeiter).meldungZu(MitarbeiterDaten.VORGESETZTER))
+                .isEqualTo("Als Vorgesetzte/r ist nur eine Projektleitung wählbar.");
+
+        MitarbeiterDaten geschaeftsfuehrung = formular();
+        geschaeftsfuehrung.setRolle(Rolle.GF);
+        geschaeftsfuehrung.setVorgesetzterId(chefin.getMitarbeiterId());
+        assertThat(fehlerVon(geschaeftsfuehrung).meldungZu(MitarbeiterDaten.VORGESETZTER))
+                .isEqualTo("Die Geschäftsführung hat keine Vorgesetzte und keinen Vorgesetzten.");
+        geschaeftsfuehrung.setVorgesetzterId(null);
+        assertThatCode(() -> pruefung.pruefeNeuenMitarbeiter(geschaeftsfuehrung)).doesNotThrowAnyException();
+    }
+
     private MitarbeiterDaten formular() {
         return TestDaten.formular("1024", "l.meyer", Rolle.MITARBEITER, lena.getMitarbeiterId());
     }

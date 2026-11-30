@@ -81,7 +81,7 @@ public class FakeMitarbeiterAuskunft implements MitarbeiterAuskunft {
         }
         return switch (angemeldeteRolle) {
             case MITARBEITER -> finde(JONAS_BECKER).orElseThrow();
-            case PROJEKTLEITUNG -> finde(PAUL_HARTMANN).orElseThrow();
+            case PROJEKTLEITUNG, GF -> finde(PAUL_HARTMANN).orElseThrow();
             case ADMIN -> finde(PETRA_KRUEGER).orElseThrow();
         };
     }

@@ -57,6 +57,7 @@ class SeitenMenueTest {
         assertThat(Rollenanzeige.text(Rolle.MITARBEITER)).isEqualTo("Mitarbeiter");
         assertThat(Rollenanzeige.text(Rolle.PROJEKTLEITUNG)).isEqualTo("Projektleitung");
         assertThat(Rollenanzeige.text(Rolle.ADMIN)).isEqualTo("Admin");
+        assertThat(Rollenanzeige.text(Rolle.GF)).isEqualTo("Geschäftsführung");
     }
 
     @Test

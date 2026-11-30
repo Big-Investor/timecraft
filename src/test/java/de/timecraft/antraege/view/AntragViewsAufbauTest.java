@@ -88,10 +88,10 @@ class AntragViewsAufbauTest {
     @Test
     void seitenSindNurFuerPassendeRollenFreigegeben() {
         assertThat(AntragListeView.class.getAnnotation(RolesAllowed.class).value())
-                .containsExactlyInAnyOrder("MITARBEITER", "PROJEKTLEITUNG");
-        assertThat(AntragPruefungView.class.getAnnotation(RolesAllowed.class).value()).containsExactly("PROJEKTLEITUNG");
+                .containsExactlyInAnyOrder("MITARBEITER", "PROJEKTLEITUNG", "GF");
+        assertThat(AntragPruefungView.class.getAnnotation(RolesAllowed.class).value()).containsExactly("PROJEKTLEITUNG", "GF");
         assertThat(new AntragMenuEintrag().erlaubteRollen()).containsExactlyInAnyOrder(Rolle.MITARBEITER,
-                Rolle.PROJEKTLEITUNG);
-        assertThat(new AntragPruefungMenuEintrag().erlaubteRollen()).containsExactly(Rolle.PROJEKTLEITUNG);
+                Rolle.PROJEKTLEITUNG, Rolle.GF);
+        assertThat(new AntragPruefungMenuEintrag().erlaubteRollen()).containsExactlyInAnyOrder(Rolle.PROJEKTLEITUNG, Rolle.GF);
     }
 }

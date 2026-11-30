@@ -25,7 +25,7 @@ public class AntragMenuEintrag implements MenuEintrag {
 
     @Override
     public Set<Rolle> erlaubteRollen() {
-        return Set.of(Rolle.MITARBEITER, Rolle.PROJEKTLEITUNG);
+        return Set.of(Rolle.MITARBEITER, Rolle.PROJEKTLEITUNG, Rolle.GF);
     }
 
     @Override

@@ -88,7 +88,7 @@ class AntragRegelnServiceTest {
         @Test
         void antragstellerOhneVorgesetztenWirdAbgewiesen() {
             fehler(urlaub(PETER, Urlaubsart.ERHOLUNGSURLAUB, MO, FR),
-                    "Ihnen ist keine zuständige Projektleitung zugeordnet. Bitte wenden Sie sich an die Verwaltung.");
+                    "Ihnen ist keine zuständige Geschäftsführung zugeordnet. Bitte wenden Sie sich an die Verwaltung.");
         }
 
         @Test

@@ -30,19 +30,24 @@ DB_PORT=5433 SERVER_PORT=8081 mvn spring-boot:run
 
 In PowerShell: `$env:DB_PORT=5433; $env:SERVER_PORT=8081; mvn spring-boot:run`.
 
+**Rolle Geschäftsführung (30.11.2026):** Eine ältere Datenbank kennt die Rolle `GF` nicht. Einmal mit `docker compose down -v` zurücksetzen.
+
 **Datenbank beenden oder zurücksetzen:** `docker compose down` beendet sie, die Daten bleiben erhalten. `docker compose down -v` löscht zusätzlich alle Daten.
 
 ## Testbenutzer
 
-Die Anmeldung kommt aus M1 (Benutzerverwaltung, Tabelle `benutzer`). Beim ersten Start mit leerer Datenbank legt M1 Demo-Daten an (sieben erfundene Personen der Tischlerei Hartmann), darunter diese drei:
+Die Anmeldung kommt aus M1 (Benutzerverwaltung, Tabelle `benutzer`). Beim ersten Start mit leerer Datenbank legt M1 Demo-Daten an (acht erfundene Personen der Tischlerei Hartmann), darunter diese vier:
 
 | Benutzername     | Rolle          | Mitarbeiter-ID |
 |------------------|----------------|----------------|
 | `mitarbeiter`    | Mitarbeiter    | 1 (Jonas Becker)   |
 | `projektleitung` | Projektleitung | 2 (Lena Schröder)  |
 | `admin`          | Admin          | 3 (Paul Hartmann)  |
+| `geschaeftsfuehrung` | Geschäftsführung | 8 (Katharina Hartmann) |
 
-Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs 1 bis 3 gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
+Gibt es noch kein Projekt, legt M3 nach dem Start außerdem fünf Demo-Projekte mit Zuordnungen an.
+
+Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
 
 ## E-Mail-Versand (Einmalpasswörter, M1)
 

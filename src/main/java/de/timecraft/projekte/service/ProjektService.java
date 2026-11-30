@@ -166,7 +166,7 @@ public class ProjektService {
      * (alle gesetzten Filter wirken gemeinsam), danach bleibt nur stehen, was die Rolle sehen darf:
      * <ul>
      *   <li>Admin: alle Projekte, auch archivierte.</li>
-     *   <li>Projektleitung: alle aktiven Projekte, nicht nur die eigenen.</li>
+     *   <li>Projektleitung und Geschäftsführung: alle aktiven Projekte, nicht nur die eigenen.</li>
      *   <li>Mitarbeiter: nur die aktiven Projekte, denen er zugeordnet ist.</li>
      * </ul>
      * Die Sichtbarkeit gilt immer zusätzlich zum Filter. Der Filter kann also nie mehr zeigen, als die
@@ -185,7 +185,7 @@ public class ProjektService {
         List<Projekt> aktive = treffer.stream()
                 .filter(projekt -> projekt.getStatus() == ProjektStatus.AKTIV)
                 .toList();
-        if (rolle == Rolle.PROJEKTLEITUNG) {
+        if (rolle.istLeitung()) {
             return aktive;
         }
         Set<Long> eigeneProjekte = zuordnungRepository.findByMitarbeiterId(mitarbeiterId).stream()
@@ -252,7 +252,7 @@ public class ProjektService {
 
         boolean darfSehen = switch (rolle) {
             case ADMIN -> true;
-            case PROJEKTLEITUNG -> aktiv;
+            case PROJEKTLEITUNG, GF -> aktiv;
             case MITARBEITER -> aktiv && zugeordnet;
         };
         if (!darfSehen) {

@@ -30,7 +30,7 @@ import java.util.List;
  */
 @Route(value = MitarbeiterListeView.ROUTE, layout = HauptLayout.class)
 @PageTitle("Mitarbeiter")
-@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})
+@RolesAllowed({"PROJEKTLEITUNG", "GF", "ADMIN"})
 public class MitarbeiterListeView extends Div {
 
     static final String ROUTE = "mitarbeiter";
