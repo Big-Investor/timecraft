@@ -33,7 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       werden für ihn gar nicht erst abgefragt.</li>
  *   <li>Die verantwortliche Projektleitung sieht je Person zusätzlich, ob sie eingestempelt ist, und bei
  *       eingestempelten Personen Standort und Beginn der laufenden Buchung auf dieses Projekt.
- *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie.</li>
+ *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie. Dieselbe Ansicht hat die
+ *       Geschäftsführung bei jedem Projekt.</li>
  *   <li>Der Admin, nicht zugeordnete Personen und die Projektleitung anderer Projekte bekommen
  *       keinen Zugriff (auch nicht bei direktem Aufruf, z. B. über einen Link).</li>
  * </ul>
@@ -53,8 +54,8 @@ public class TeamService {
 
     /**
      * "@Lazy" heißt: Spring besorgt sich MitarbeiterAuskunft (M1) und BuchungsAuskunft (M2) erst, wenn sie
-     * zum ersten Mal gebraucht werden. Solange diese Module in diesem Branch noch fehlen, startet die
-     * Anwendung so trotzdem.
+     * zum ersten Mal gebraucht werden. Nötig war das, solange diese Module in diesem Branch fehlten. Heute
+     * startet die Anwendung auch ohne (siehe ProjektService); es bleibt als Vorsicht stehen.
      */
     public TeamService(ProjektRepository repository, ProjektzuordnungRepository zuordnungRepository,
             ProjektBerechtigung berechtigung, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft,

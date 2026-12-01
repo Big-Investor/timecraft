@@ -193,6 +193,11 @@ public class ProjektListeView extends Div {
         return filter;
     }
 
+    /**
+     * Lädt die Liste neu: Der Service liefert die erlaubten Projekte passend zu den Filterfeldern, danach
+     * werden die Namen der Projektleitungen für die Spalte geholt. Wird bei jeder Filteränderung aufgerufen.
+     * Ohne Treffer erscheint statt der Tabelle der Hinweis "Keine Projekte gefunden".
+     */
     private void aktualisieren() {
         try {
             List<Projekt> projekte = service.projekteSehen(sitzung.mitarbeiterId(), sitzung.rolle(), aktuellerFilter());
