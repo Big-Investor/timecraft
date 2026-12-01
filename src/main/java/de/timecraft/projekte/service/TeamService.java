@@ -4,7 +4,6 @@ import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.MitarbeiterInfo;
 import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.FachlicheException;
-import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektStatus;
@@ -81,7 +80,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public List<TeamEintrag> teamAnsehen(long mitarbeiterId, Rolle rolle, long projektId, TeamFilter filter) {
         berechtigung.pruefeAngemeldet(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         // Hier sind zwei Personengruppen erlaubt (Projektleitung und zugeordneter Mitarbeiter, mit
         // unterschiedlicher Sicht). Deshalb prüft diese Methode selbst und nutzt nicht
         // ProjektBerechtigung.pruefeVerantwortlicheProjektleitung, das nur eine Gruppe zulässt.
@@ -111,7 +110,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public boolean istEingestempelt(long mitarbeiterId, Rolle rolle, long projektId, long gefragteMitarbeiterId) {
         berechtigung.pruefeAngemeldet(rolle);
-        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, ladeProjekt(projektId));
+        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, ProjektSuche.lade(repository, projektId));
 
         return buchungsAuskunft.laufendeBuchungenAufProjekt(projektId).stream()
                 .anyMatch(buchung -> buchung.mitarbeiterId() == gefragteMitarbeiterId);
@@ -167,10 +166,5 @@ public class TeamService {
             return false;
         }
         return filter.standort() == null || filter.standort() == eintrag.standort();
-    }
-
-    private Projekt ladeProjekt(long projektId) {
-        return repository.findById(projektId)
-                .orElseThrow(() -> new NichtGefundenException("Das Projekt wurde nicht gefunden."));
     }
 }

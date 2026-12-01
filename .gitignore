@@ -22,6 +22,7 @@ Thumbs.db
 
 # Lokale Claude-Code-Einstellungen
 .claude/settings.local.json
+.claude/worktrees/
 claude.md
 Claude.md
 CLAUDE.md

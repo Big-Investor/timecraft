@@ -59,12 +59,12 @@ class ProjektServiceIntegrationTest {
 
     @Test
     void geaendertesProjektIstInDerDatenbankUndDieIdBleibtGleich() {
-        Long id = service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("Website", null, START, ZIEL, PROJEKTLEITUNG_ID))
+        Long id = service.anlegen(Rolle.ADMIN, new ProjektDaten("Website", null, START, ZIEL, PROJEKTLEITUNG_ID))
                 .getProjektId();
         entityManager.flush();
         entityManager.clear();
 
-        service.aendern(ADMIN_ID, Rolle.ADMIN, id,
+        service.aendern(Rolle.ADMIN, id,
                 new ProjektDaten("Shop", "neu", START, LocalDate.of(2027, 3, 31), PROJEKTLEITUNG_ID));
         Projekt gelesen = neuLaden(id);
 
@@ -76,7 +76,7 @@ class ProjektServiceIntegrationTest {
 
     @Test
     void beschreibungAendernUndArchivierenUndReaktivierenSindInDerDatenbank() {
-        Long id = service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("Website", "alt", START, ZIEL, PROJEKTLEITUNG_ID))
+        Long id = service.anlegen(Rolle.ADMIN, new ProjektDaten("Website", "alt", START, ZIEL, PROJEKTLEITUNG_ID))
                 .getProjektId();
         entityManager.flush();
         entityManager.clear();
@@ -84,10 +84,10 @@ class ProjektServiceIntegrationTest {
         service.beschreibungAendern(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, id, "neuer Text");
         assertThat(neuLaden(id).getBeschreibung()).isEqualTo("neuer Text");
 
-        service.archivieren(ADMIN_ID, Rolle.ADMIN, id);
+        service.archivieren(Rolle.ADMIN, id);
         assertThat(neuLaden(id).getStatus()).isEqualTo(ProjektStatus.ARCHIVIERT);
 
-        service.reaktivieren(ADMIN_ID, Rolle.ADMIN, id);
+        service.reaktivieren(Rolle.ADMIN, id);
         assertThat(neuLaden(id).getStatus()).isEqualTo(ProjektStatus.AKTIV);
     }
 

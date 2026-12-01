@@ -61,14 +61,14 @@ class ProjektServiceOberflaechenHilfenTest {
                 person(2, "Lena", "Schröder", Rolle.PROJEKTLEITUNG, false),
                 person(3, "Paul", "Hartmann", Rolle.ADMIN, true)));
 
-        Map<Long, String> namen = service.namenDerPersonen(MITARBEITER_ID, Rolle.MITARBEITER, List.of(2L, 3L, 99L));
+        Map<Long, String> namen = service.namenDerPersonen(Rolle.MITARBEITER, List.of(2L, 3L, 99L));
 
         assertThat(namen).containsOnly(Map.entry(2L, "Lena Schröder"), Map.entry(3L, "Paul Hartmann"));
     }
 
     @Test
     void namenDerPersonenOhneAnmeldungWirdAbgelehnt() {
-        assertThatThrownBy(() -> service.namenDerPersonen(MITARBEITER_ID, null, List.of(2L)))
+        assertThatThrownBy(() -> service.namenDerPersonen(null, List.of(2L)))
                 .isInstanceOf(NichtAngemeldetException.class);
         verifyNoInteractions(mitarbeiterAuskunft);
     }
@@ -83,23 +83,23 @@ class ProjektServiceOberflaechenHilfenTest {
                 person(3, "Paul", "Hartmann", Rolle.ADMIN, true),
                 person(4, "Anna", "Keller", Rolle.PROJEKTLEITUNG, true)));
 
-        List<MitarbeiterInfo> auswahl = service.projektleitungenZurAuswahl(ADMIN_ID, Rolle.ADMIN);
+        List<MitarbeiterInfo> auswahl = service.projektleitungenZurAuswahl(Rolle.ADMIN);
 
         assertThat(auswahl).extracting(MitarbeiterInfo::name).containsExactly("Anna Keller", "Lena Schröder");
     }
 
     @Test
     void mitarbeiterUndProjektleitungDuerfenDieAuswahlNichtLaden() {
-        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(MITARBEITER_ID, Rolle.MITARBEITER))
+        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(Rolle.MITARBEITER))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG))
+        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(Rolle.PROJEKTLEITUNG))
                 .isInstanceOf(ZugriffVerweigertException.class);
         verifyNoInteractions(mitarbeiterAuskunft);
     }
 
     @Test
     void projektleitungenZurAuswahlOhneAnmeldungWirdAbgelehnt() {
-        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(ADMIN_ID, null))
+        assertThatThrownBy(() -> service.projektleitungenZurAuswahl(null))
                 .isInstanceOf(NichtAngemeldetException.class);
     }
 
@@ -121,23 +121,23 @@ class ProjektServiceOberflaechenHilfenTest {
         when(buchungsAuskunft.laufendeBuchungenAufProjekt(PROJEKT_ID))
                 .thenReturn(List.of(laufendeBuchung(1, 1), laufendeBuchung(2, 4)));
 
-        assertThat(service.laufendeBuchungenAnzahl(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID)).isEqualTo(2);
+        assertThat(service.laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID)).isEqualTo(2);
     }
 
     @Test
     void laufendeBuchungenAnzahlIstFuerAndereRollenVerboten() {
         projektVorbereiten();
 
-        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(MITARBEITER_ID, Rolle.MITARBEITER, PROJEKT_ID))
+        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(Rolle.MITARBEITER, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, PROJEKT_ID))
+        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(Rolle.PROJEKTLEITUNG, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
         verifyNoInteractions(buchungsAuskunft);
     }
 
     @Test
     void laufendeBuchungenAnzahlOhneAnmeldungWirdAbgelehnt() {
-        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(ADMIN_ID, null, PROJEKT_ID))
+        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(null, PROJEKT_ID))
                 .isInstanceOf(NichtAngemeldetException.class);
     }
 
@@ -145,7 +145,7 @@ class ProjektServiceOberflaechenHilfenTest {
     void laufendeBuchungenAnzahlBeiUnbekanntemProjektMeldetNichtGefunden() {
         when(repository.findById(PROJEKT_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID))
+        assertThatThrownBy(() -> service.laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID))
                 .isInstanceOf(NichtGefundenException.class);
         verifyNoInteractions(buchungsAuskunft);
     }

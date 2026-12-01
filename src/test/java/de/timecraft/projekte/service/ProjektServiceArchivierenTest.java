@@ -55,7 +55,7 @@ class ProjektServiceArchivierenTest {
 
     @Test
     void adminArchiviertEinAktivesProjektUndAendertNurDenStatus() {
-        Projekt ergebnis = service.archivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID);
+        Projekt ergebnis = service.archivieren(Rolle.ADMIN, PROJEKT_ID);
 
         assertThat(ergebnis.getStatus()).isEqualTo(ProjektStatus.ARCHIVIERT);
         assertThat(ergebnis.getName()).isEqualTo("Website");
@@ -67,7 +67,7 @@ class ProjektServiceArchivierenTest {
     void adminReaktiviertEinArchiviertesProjekt() {
         projekt.setStatus(ProjektStatus.ARCHIVIERT);
 
-        Projekt ergebnis = service.reaktivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID);
+        Projekt ergebnis = service.reaktivieren(Rolle.ADMIN, PROJEKT_ID);
 
         assertThat(ergebnis.getStatus()).isEqualTo(ProjektStatus.AKTIV);
         verify(repository).save(projekt);
@@ -75,8 +75,8 @@ class ProjektServiceArchivierenTest {
 
     @Test
     void esWirdNieEinProjektGeloescht() {
-        service.archivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID);
-        service.reaktivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID);
+        service.archivieren(Rolle.ADMIN, PROJEKT_ID);
+        service.reaktivieren(Rolle.ADMIN, PROJEKT_ID);
 
         // Das Repository wurde nur zum Suchen und Speichern benutzt, delete wurde nie aufgerufen.
         verify(repository, never()).delete(any());
@@ -88,7 +88,7 @@ class ProjektServiceArchivierenTest {
     void schonArchiviertesProjektKannNichtNochmalArchiviertWerden() {
         projekt.setStatus(ProjektStatus.ARCHIVIERT);
 
-        assertThatThrownBy(() -> service.archivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID))
+        assertThatThrownBy(() -> service.archivieren(Rolle.ADMIN, PROJEKT_ID))
                 .isInstanceOf(FachlicheException.class)
                 .hasMessage("Das Projekt ist bereits archiviert.");
         verify(repository, never()).save(any());
@@ -96,7 +96,7 @@ class ProjektServiceArchivierenTest {
 
     @Test
     void schonAktivesProjektKannNichtNochmalReaktiviertWerden() {
-        assertThatThrownBy(() -> service.reaktivieren(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID))
+        assertThatThrownBy(() -> service.reaktivieren(Rolle.ADMIN, PROJEKT_ID))
                 .isInstanceOf(FachlicheException.class)
                 .hasMessage("Das Projekt ist bereits aktiv.");
         verify(repository, never()).save(any());
@@ -106,9 +106,9 @@ class ProjektServiceArchivierenTest {
     void unbekanntesProjektWirdGemeldet() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.archivieren(ADMIN_ID, Rolle.ADMIN, 99L))
+        assertThatThrownBy(() -> service.archivieren(Rolle.ADMIN, 99L))
                 .isInstanceOf(NichtGefundenException.class);
-        assertThatThrownBy(() -> service.reaktivieren(ADMIN_ID, Rolle.ADMIN, 99L))
+        assertThatThrownBy(() -> service.reaktivieren(Rolle.ADMIN, 99L))
                 .isInstanceOf(NichtGefundenException.class);
         verify(repository, never()).save(any());
     }
@@ -118,13 +118,13 @@ class ProjektServiceArchivierenTest {
     @Test
     void nurDerAdminDarfArchivierenUndReaktivieren() {
         // Auch die verantwortliche Projektleitung des Projekts darf es nicht.
-        assertThatThrownBy(() -> service.archivieren(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, PROJEKT_ID))
+        assertThatThrownBy(() -> service.archivieren(Rolle.PROJEKTLEITUNG, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.archivieren(1L, Rolle.MITARBEITER, PROJEKT_ID))
+        assertThatThrownBy(() -> service.archivieren(Rolle.MITARBEITER, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.reaktivieren(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, PROJEKT_ID))
+        assertThatThrownBy(() -> service.reaktivieren(Rolle.PROJEKTLEITUNG, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.reaktivieren(1L, Rolle.MITARBEITER, PROJEKT_ID))
+        assertThatThrownBy(() -> service.reaktivieren(Rolle.MITARBEITER, PROJEKT_ID))
                 .isInstanceOf(ZugriffVerweigertException.class);
 
         assertThat(projekt.getStatus()).isEqualTo(ProjektStatus.AKTIV);
@@ -133,9 +133,9 @@ class ProjektServiceArchivierenTest {
 
     @Test
     void ohneAnmeldungDarfNiemandArchivierenOderReaktivieren() {
-        assertThatThrownBy(() -> service.archivieren(ADMIN_ID, null, PROJEKT_ID))
+        assertThatThrownBy(() -> service.archivieren(null, PROJEKT_ID))
                 .isInstanceOf(NichtAngemeldetException.class);
-        assertThatThrownBy(() -> service.reaktivieren(ADMIN_ID, null, PROJEKT_ID))
+        assertThatThrownBy(() -> service.reaktivieren(null, PROJEKT_ID))
                 .isInstanceOf(NichtAngemeldetException.class);
 
         verifyNoMoreInteractions(repository);

@@ -73,7 +73,7 @@ class ProjektServiceAendernTest {
         ProjektDaten neu = new ProjektDaten("  Shop  ", "neu", LocalDate.of(2027, 1, 1), LocalDate.of(2027, 6, 30),
                 ANDERE_PROJEKTLEITUNG_ID);
 
-        Projekt ergebnis = service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, neu);
+        Projekt ergebnis = service.aendern(Rolle.ADMIN, PROJEKT_ID, neu);
 
         assertThat(ergebnis.getName()).isEqualTo("Shop");
         assertThat(ergebnis.getBeschreibung()).isEqualTo("neu");
@@ -89,7 +89,7 @@ class ProjektServiceAendernTest {
     void adminDarfAuchEinArchiviertesProjektAendern() {
         projekt.setStatus(ProjektStatus.ARCHIVIERT);
 
-        service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(PROJEKTLEITUNG_ID, "Neuer Name"));
+        service.aendern(Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(PROJEKTLEITUNG_ID, "Neuer Name"));
 
         assertThat(projekt.getName()).isEqualTo("Neuer Name");
         assertThat(projekt.getStatus()).isEqualTo(ProjektStatus.ARCHIVIERT);
@@ -100,7 +100,7 @@ class ProjektServiceAendernTest {
         when(mitarbeiterAuskunft.finde(PROJEKTLEITUNG_ID))
                 .thenReturn(Optional.of(person(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, false)));
 
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID,
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID,
                 datenMitProjektleitung(PROJEKTLEITUNG_ID, "Neuer Name")))
                 .isInstanceOf(FachlicheException.class).hasMessage("Die gewählte Projektleitung ist nicht mehr aktiv.");
 
@@ -113,11 +113,11 @@ class ProjektServiceAendernTest {
         when(mitarbeiterAuskunft.finde(5L)).thenReturn(Optional.of(person(5L, Rolle.PROJEKTLEITUNG, false)));
         when(mitarbeiterAuskunft.finde(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(1L, "X")))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(1L, "X")))
                 .isInstanceOf(FachlicheException.class).hasMessage("Die gewählte Person ist keine Projektleitung.");
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(5L, "X")))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(5L, "X")))
                 .isInstanceOf(FachlicheException.class).hasMessage("Die gewählte Projektleitung ist nicht mehr aktiv.");
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(99L, "X")))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, datenMitProjektleitung(99L, "X")))
                 .isInstanceOf(FachlicheException.class).hasMessage("Die gewählte Projektleitung wurde nicht gefunden.");
 
         assertProjektUnveraendert();
@@ -129,11 +129,11 @@ class ProjektServiceAendernTest {
         ProjektDaten ohneName = new ProjektDaten("  ", "neu", START, ZIEL, PROJEKTLEITUNG_ID);
         ProjektDaten ohneProjektleitung = new ProjektDaten("Neu", "neu", START, ZIEL, null);
 
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, zielVorStart))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, zielVorStart))
                 .isInstanceOf(FachlicheException.class).hasMessage("Das Zieldatum darf nicht vor dem Startdatum liegen.");
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, ohneName))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, ohneName))
                 .isInstanceOf(FachlicheException.class).hasMessage("Bitte geben Sie einen Projektnamen ein.");
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, PROJEKT_ID, ohneProjektleitung))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, PROJEKT_ID, ohneProjektleitung))
                 .isInstanceOf(FachlicheException.class)
                 .hasMessage("Bitte wählen Sie eine verantwortliche Projektleitung aus.");
 
@@ -144,7 +144,7 @@ class ProjektServiceAendernTest {
     void unbekanntesProjektWirdGemeldet() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, Rolle.ADMIN, 99L, datenMitProjektleitung(PROJEKTLEITUNG_ID, "X")))
+        assertThatThrownBy(() -> service.aendern(Rolle.ADMIN, 99L, datenMitProjektleitung(PROJEKTLEITUNG_ID, "X")))
                 .isInstanceOf(NichtGefundenException.class)
                 .hasMessage("Das Projekt wurde nicht gefunden.");
         verify(repository, never()).save(any());
@@ -157,11 +157,11 @@ class ProjektServiceAendernTest {
         ProjektDaten daten = datenMitProjektleitung(PROJEKTLEITUNG_ID, "Neuer Name");
 
         // Auch die verantwortliche Projektleitung darf hier nichts ändern (nur die Beschreibung, aber über eine andere Methode).
-        assertThatThrownBy(() -> service.aendern(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, PROJEKT_ID, daten))
+        assertThatThrownBy(() -> service.aendern(Rolle.PROJEKTLEITUNG, PROJEKT_ID, daten))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.aendern(1L, Rolle.MITARBEITER, PROJEKT_ID, daten))
+        assertThatThrownBy(() -> service.aendern(Rolle.MITARBEITER, PROJEKT_ID, daten))
                 .isInstanceOf(ZugriffVerweigertException.class);
-        assertThatThrownBy(() -> service.aendern(ADMIN_ID, null, PROJEKT_ID, daten))
+        assertThatThrownBy(() -> service.aendern(null, PROJEKT_ID, daten))
                 .isInstanceOf(NichtAngemeldetException.class);
 
         assertProjektUnveraendert();

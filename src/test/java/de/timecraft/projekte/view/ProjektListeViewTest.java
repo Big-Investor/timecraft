@@ -50,7 +50,7 @@ class ProjektListeViewTest {
     @BeforeEach
     void meldeProjektleitungAn() {
         anmelden(2, Rolle.PROJEKTLEITUNG);
-        when(service.namenDerPersonen(anyLong(), any(), anyCollection())).thenReturn(Map.of(2L, "Lena Schröder"));
+        when(service.namenDerPersonen(any(), anyCollection())).thenReturn(Map.of(2L, "Lena Schröder"));
     }
 
     @AfterEach
@@ -196,7 +196,7 @@ class ProjektListeViewTest {
 
         knopf(view, "+ Neues Projekt").click();
 
-        verify(service).projektleitungenZurAuswahl(3L, Rolle.ADMIN);
+        verify(service).projektleitungenZurAuswahl(Rolle.ADMIN);
     }
 
     private List<String> knoepfe(ProjektListeView view) {

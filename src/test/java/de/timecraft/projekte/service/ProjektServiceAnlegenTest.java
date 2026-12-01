@@ -63,7 +63,7 @@ class ProjektServiceAnlegenTest {
     void adminLegtProjektAn_esIstAktivUndHatAlleDaten() {
         ProjektDaten daten = new ProjektDaten("Website", "Neuer Auftritt", START, ZIEL, PROJEKTLEITUNG_ID);
 
-        Projekt ergebnis = service.anlegen(ADMIN_ID, Rolle.ADMIN, daten);
+        Projekt ergebnis = service.anlegen(Rolle.ADMIN, daten);
 
         Projekt gespeichert = gespeichertesProjekt();
         assertThat(gespeichert.getName()).isEqualTo("Website");
@@ -77,7 +77,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void leerzeichenAmNamenUndAnDerBeschreibungWerdenEntfernt() {
-        service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("  Website  ", "  Text  ", START, ZIEL, PROJEKTLEITUNG_ID));
+        service.anlegen(Rolle.ADMIN, new ProjektDaten("  Website  ", "  Text  ", START, ZIEL, PROJEKTLEITUNG_ID));
 
         assertThat(gespeichertesProjekt().getName()).isEqualTo("Website");
         assertThat(gespeichertesProjekt().getBeschreibung()).isEqualTo("Text");
@@ -85,8 +85,8 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void beschreibungDarfLeerSein() {
-        service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("A", null, START, ZIEL, PROJEKTLEITUNG_ID));
-        service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("B", "   ", START, ZIEL, PROJEKTLEITUNG_ID));
+        service.anlegen(Rolle.ADMIN, new ProjektDaten("A", null, START, ZIEL, PROJEKTLEITUNG_ID));
+        service.anlegen(Rolle.ADMIN, new ProjektDaten("B", "   ", START, ZIEL, PROJEKTLEITUNG_ID));
 
         ArgumentCaptor<Projekt> captor = ArgumentCaptor.forClass(Projekt.class);
         verify(repository, times(2)).save(captor.capture());
@@ -97,7 +97,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void nameMitGenau100ZeichenIstErlaubt() {
-        service.anlegen(ADMIN_ID, Rolle.ADMIN, mitName("x".repeat(ProjektService.MAX_NAME_LAENGE)));
+        service.anlegen(Rolle.ADMIN, mitName("x".repeat(ProjektService.MAX_NAME_LAENGE)));
 
         verify(repository).save(any(Projekt.class));
     }
@@ -110,7 +110,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void zieldatumAmGleichenTagWieDasStartdatumIstErlaubt() {
-        service.anlegen(ADMIN_ID, Rolle.ADMIN, new ProjektDaten("A", null, START, START, PROJEKTLEITUNG_ID));
+        service.anlegen(Rolle.ADMIN, new ProjektDaten("A", null, START, START, PROJEKTLEITUNG_ID));
 
         verify(repository).save(any(Projekt.class));
     }
@@ -175,7 +175,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void mitarbeiterDarfNichtAnlegen() {
-        assertThatThrownBy(() -> service.anlegen(1L, Rolle.MITARBEITER, gueltigeDaten()))
+        assertThatThrownBy(() -> service.anlegen(Rolle.MITARBEITER, gueltigeDaten()))
                 .isInstanceOf(ZugriffVerweigertException.class);
 
         verifyNichtsPassiert();
@@ -183,7 +183,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void projektleitungDarfNichtAnlegen() {
-        assertThatThrownBy(() -> service.anlegen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, gueltigeDaten()))
+        assertThatThrownBy(() -> service.anlegen(Rolle.PROJEKTLEITUNG, gueltigeDaten()))
                 .isInstanceOf(ZugriffVerweigertException.class);
 
         verifyNichtsPassiert();
@@ -191,7 +191,7 @@ class ProjektServiceAnlegenTest {
 
     @Test
     void ohneAnmeldungDarfNiemandAnlegen() {
-        assertThatThrownBy(() -> service.anlegen(ADMIN_ID, null, gueltigeDaten()))
+        assertThatThrownBy(() -> service.anlegen(null, gueltigeDaten()))
                 .isInstanceOf(NichtAngemeldetException.class);
 
         verifyNichtsPassiert();
@@ -209,7 +209,7 @@ class ProjektServiceAnlegenTest {
 
     /** Der Admin legt mit diesen Daten an: Es kommt genau diese Meldung und nichts wird gespeichert. */
     private void assertAbgelehnt(ProjektDaten daten, String meldung) {
-        assertThatThrownBy(() -> service.anlegen(ADMIN_ID, Rolle.ADMIN, daten))
+        assertThatThrownBy(() -> service.anlegen(Rolle.ADMIN, daten))
                 .isInstanceOf(FachlicheException.class)
                 .hasMessage(meldung);
         verify(repository, never()).save(any());
