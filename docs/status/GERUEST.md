@@ -38,7 +38,7 @@ Stand: 2026-11-10, letztes AP: G6 Abschluss, Tests: grün (34)
 ## Offene Fragen
 - Remote-Repository für das Team: Wo liegt es (GitHub/GitLab HSBI)? Vorschlag: Tim legt es an, `geruest` wird dorthin gepusht, `main` bleibt per Pull Request geschützt.
 - Menü-Gruppen: Passen die Zahlenbereiche 100er (Zeit), 200er (Betrieb), 300er (Verwaltung) für `MenuEintrag.reihenfolge()` für alle sieben Module? Vorschlag: ja, M2/M5/M6/M7 nehmen 1xx, M3/M4 2xx, M1 und „Anträge prüfen“ 3xx. Sonst bräuchte `MenuEintrag` eine Methode `gruppe()` (Änderung am Gerüst und in allen Modul-Dateien).
-- Beispielmodul: Bleibt `beispiel` nach dem Start der Module im Projekt oder wird es entfernt? Vorschlag: bleibt bis alle Module ihr erstes Arbeitspaket haben (als Nachschlagevorlage), dann Entfernen per eigenem Pull Request (Paket `beispiel`, die Tabelle `notiz` fällt dann weg).
+- Beispielmodul: **Erledigt am 01.12.2026 (Tim):** Das Paket `beispiel` (Notizen, Menüpunkt „Notizen“, zwei Testklassen) ist entfernt, das README nennt jetzt Projekte (M3) als Vorlage. Die Tabelle `notiz` bleibt in bestehenden Datenbanken liegen, Hibernate löscht sie nicht (harmlos; bei Bedarf `docker compose down -v`). Frühere Frage: Bleibt `beispiel` nach dem Start der Module im Projekt oder wird es entfernt?
 - Klarname in der Kopfzeile: `AktuelleSitzung` liefert nur den Benutzernamen. Soll M1 später Vor- und Nachname in `TimeCraftBenutzer` ergänzen? Vorschlag: ja.
 
 ## Hinweise aus Reviews

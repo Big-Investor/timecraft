@@ -18,7 +18,7 @@ public interface MenuEintrag {
 
     String bezeichnung();
 
-    /** Route der View ohne fuehrenden Schraegstrich, z. B. "notizen". */
+    /** Route der View ohne fuehrenden Schraegstrich, z. B. "projekte". */
     String route();
 
     Set<Rolle> erlaubteRollen();
