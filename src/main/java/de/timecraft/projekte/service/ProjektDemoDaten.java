@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Profile("!test")
 public class ProjektDemoDaten {
 
+    // Personalnummern der Demo-Personen, die M1 beim ersten Start anlegt (Vorname im Namen der Konstante).
     private static final String LENA = "1004";
     private static final String JONAS = "1012";
     private static final String MEHMET = "1015";
@@ -49,6 +50,11 @@ public class ProjektDemoDaten {
         this.clock = clock;
     }
 
+    /**
+     * Legt vier aktive Projekte und ein archiviertes an, alle unter der Projektleitung Lena, und ordnet
+     * ihnen die Demo-Mitarbeiter zu. Tut nichts, wenn es schon Projekte gibt oder eine der fünf
+     * Demo-Personen bei M1 fehlt (z. B. in einer eigenen, schon befüllten Datenbank).
+     */
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void anlegenFallsLeer() {

@@ -38,6 +38,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>
  * Ein Projekt wird nie gelöscht: Es gibt dafür absichtlich keine Methode. Abgeschlossene
  * Projekte werden archiviert, ihre Buchungen bleiben erhalten.
+ * <p>
+ * Wo unten "verantwortliche Projektleitung" steht, gilt auch die Geschäftsführung: Sie hat bei jedem
+ * Projekt dieselben Rechte (siehe {@link ProjektBerechtigung#istVerantwortlicheProjektleitung}).
  *
  * @author Tim Stukenbröker
  */
@@ -56,8 +59,9 @@ public class ProjektService {
 
     /**
      * "@Lazy" heißt: Spring besorgt sich die MitarbeiterAuskunft (Modul M1) und die BuchungsAuskunft
-     * (Modul M2) erst, wenn sie zum ersten Mal gebraucht werden. Solange diese Module in diesem Branch
-     * noch fehlen, kann die Anwendung so trotzdem starten.
+     * (Modul M2) erst, wenn sie zum ersten Mal gebraucht werden. Das war nötig, solange M1 und M2 in
+     * diesem Branch fehlten. Heute gibt es beide Module, und der Start klappt auch ohne "@Lazy"
+     * (ausprobiert am 01.12.2026). Es ist also nur noch Vorsicht, keine Notwendigkeit mehr.
      * Die Uhr (Europe/Berlin) kommt aus dem Gerüst, damit Tests die Zeit festlegen können.
      */
     public ProjektService(ProjektRepository repository, ProjektzuordnungRepository zuordnungRepository,

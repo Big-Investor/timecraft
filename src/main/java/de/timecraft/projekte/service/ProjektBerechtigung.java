@@ -36,17 +36,20 @@ public class ProjektBerechtigung {
     }
 
     /**
-     * Ist die Person die verantwortliche Projektleitung genau dieses Projekts?
-     * Dafür müssen zwei Dinge stimmen: Sie hat die Rolle PROJEKTLEITUNG (ein Admin ist nie
-     * verantwortliche Projektleitung) und sie steht im Projekt als Projektleitung eingetragen.
-     * Eine Projektleitung eines anderen Projekts ist also genauso ausgeschlossen wie ein Mitarbeiter.
+     * Hat die Person die Rechte der verantwortlichen Projektleitung für dieses Projekt? Das ist der
+     * Schlüssel für Zuordnen, Entfernen, Beschreibung ändern und die volle Team-Ansicht. Es gibt zwei Wege:
+     * <ul>
+     *   <li>Die Geschäftsführung (GF) hat diese Rechte bei jedem Projekt.</li>
+     *   <li>Eine Projektleitung hat sie nur, wenn sie im Projekt als Projektleitung eingetragen ist.</li>
+     * </ul>
+     * Ein Admin, ein Mitarbeiter und die Projektleitung eines anderen Projekts haben sie nie.
      */
     public boolean istVerantwortlicheProjektleitung(long mitarbeiterId, Rolle rolle, Projekt projekt) {
         return rolle == Rolle.GF
                 || rolle == Rolle.PROJEKTLEITUNG && projekt.getProjektleitungId() == mitarbeiterId;
     }
 
-    /** Verlangt die verantwortliche Projektleitung dieses Projekts, siehe {@link #istVerantwortlicheProjektleitung}. */
+    /** Wie {@link #istVerantwortlicheProjektleitung}, wirft aber eine Ausnahme, wenn die Person die Rechte nicht hat. */
     public void pruefeVerantwortlicheProjektleitung(long mitarbeiterId, Rolle rolle, Projekt projekt) {
         pruefeAngemeldet(rolle);
         if (!istVerantwortlicheProjektleitung(mitarbeiterId, rolle, projekt)) {
