@@ -202,7 +202,7 @@ public class ProjektListeView extends Div {
         try {
             List<Projekt> projekte = service.projekteSehen(sitzung.mitarbeiterId(), sitzung.rolle(), aktuellerFilter());
             Set<Long> leitungIds = projekte.stream().map(Projekt::getProjektleitungId).collect(Collectors.toSet());
-            projektleitungen = service.namenDerPersonen(sitzung.mitarbeiterId(), sitzung.rolle(), leitungIds);
+            projektleitungen = service.namenDerPersonen(sitzung.rolle(), leitungIds);
             liste.setItems(projekte);
             anzahl.setText(projekte.size() == 1 ? "1 Projekt" : projekte.size() + " Projekte");
             liste.setVisible(!projekte.isEmpty());

@@ -212,7 +212,7 @@ class ProjektDetailViewTest {
 
         knopf(view, "Projekt reaktivieren").click();
 
-        verify(projektService).reaktivieren(3, Rolle.ADMIN, PROJEKT_ID);
+        verify(projektService).reaktivieren(Rolle.ADMIN, PROJEKT_ID);
         verify(projektService, times(2)).projektSehen(3, Rolle.ADMIN, PROJEKT_ID);
     }
 
@@ -224,15 +224,15 @@ class ProjektDetailViewTest {
 
         knopf(view, "Projekt archivieren").click();
 
-        verify(projektService).laufendeBuchungenAnzahl(3, Rolle.ADMIN, PROJEKT_ID);
-        verify(projektService, never()).archivieren(anyLong(), any(), anyLong());
+        verify(projektService).laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID);
+        verify(projektService, never()).archivieren(any(), anyLong());
     }
 
     @Test
     void ohneLaufendeBuchungenStehtKeinAchtungImArchivHinweis() {
         anmelden(3, Rolle.ADMIN);
         sicht(false, false, false, true, true);
-        when(projektService.laufendeBuchungenAnzahl(3, Rolle.ADMIN, PROJEKT_ID)).thenReturn(0);
+        when(projektService.laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID)).thenReturn(0);
 
         ConfirmDialog dialog = oeffnen().archivierenDialog();
 
@@ -245,7 +245,7 @@ class ProjektDetailViewTest {
     void eineLaufendeBuchungWirdImSingularGemeldet() {
         anmelden(3, Rolle.ADMIN);
         sicht(false, false, false, true, true);
-        when(projektService.laufendeBuchungenAnzahl(3, Rolle.ADMIN, PROJEKT_ID)).thenReturn(1);
+        when(projektService.laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID)).thenReturn(1);
 
         assertThat(oeffnen().archivierenDialog().getElement().getProperty("message"))
                 .startsWith("Achtung: Auf dieses Projekt läuft gerade 1 Buchung.");
@@ -255,7 +255,7 @@ class ProjektDetailViewTest {
     void mehrereLaufendeBuchungenWerdenImPluralGemeldet() {
         anmelden(3, Rolle.ADMIN);
         sicht(false, false, false, true, true);
-        when(projektService.laufendeBuchungenAnzahl(3, Rolle.ADMIN, PROJEKT_ID)).thenReturn(2);
+        when(projektService.laufendeBuchungenAnzahl(Rolle.ADMIN, PROJEKT_ID)).thenReturn(2);
 
         assertThat(oeffnen().archivierenDialog().getElement().getProperty("message"))
                 .startsWith("Achtung: Auf dieses Projekt laufen gerade 2 Buchungen.");
@@ -266,11 +266,11 @@ class ProjektDetailViewTest {
         anmelden(3, Rolle.ADMIN);
         sicht(false, false, false, true, true);
         ConfirmDialog dialog = oeffnen().archivierenDialog();
-        verify(projektService, never()).archivieren(anyLong(), any(), anyLong());
+        verify(projektService, never()).archivieren(any(), anyLong());
 
         ComponentUtil.fireEvent(dialog, new ConfirmDialog.ConfirmEvent(dialog, false));
 
-        verify(projektService).archivieren(3, Rolle.ADMIN, PROJEKT_ID);
+        verify(projektService).archivieren(Rolle.ADMIN, PROJEKT_ID);
     }
 
     @Test

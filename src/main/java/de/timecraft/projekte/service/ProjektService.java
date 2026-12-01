@@ -4,7 +4,6 @@ import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.MitarbeiterInfo;
 import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.FachlicheException;
-import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektDaten;
@@ -33,8 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
  * die Zuordnung von Mitarbeitern zu Projekten (zuordnen und entfernen).
  * <p>
  * Hier liegen alle Regeln und Rechteprüfungen. Die Oberfläche ruft nur diesen Service auf.
- * Die angemeldete Person kommt als Parameter (Mitarbeiter-ID und Rolle), damit der Service auch
- * ohne Browser getestet werden kann. Eine Rolle null bedeutet: Es ist niemand angemeldet.
+ * Die angemeldete Person kommt als Parameter, damit der Service auch ohne Browser getestet werden kann:
+ * die Rolle immer, die Mitarbeiter-ID nur dort, wo sie gebraucht wird (zum Beispiel für "eigene Projekte").
+ * Eine Rolle null bedeutet: Es ist niemand angemeldet.
  * <p>
  * Ein Projekt wird nie gelöscht: Es gibt dafür absichtlich keine Methode. Abgeschlossene
  * Projekte werden archiviert, ihre Buchungen bleiben erhalten.
@@ -79,12 +79,9 @@ public class ProjektService {
      * Legt ein neues Projekt an. Nur der Admin darf das. Ist etwas ungültig, gibt es eine
      * verständliche Meldung und es wird nichts gespeichert.
      * Das neue Projekt ist AKTIV, die Projekt-ID vergibt die Datenbank.
-     * <p>
-     * Die Mitarbeiter-ID des Admins wird hier nicht gebraucht. Sie steht trotzdem in der
-     * Parameterliste, damit alle Methoden des Service dieselbe Form haben (wie im Gerüst vorgegeben).
      */
     @Transactional
-    public Projekt anlegen(long mitarbeiterId, Rolle rolle, ProjektDaten daten) {
+    public Projekt anlegen(Rolle rolle, ProjektDaten daten) {
         berechtigung.pruefeAdmin(rolle);
         pruefeDaten(daten);
         pruefeProjektleitung(daten.projektleitungId());
@@ -103,9 +100,9 @@ public class ProjektService {
      * ganz wie es war.
      */
     @Transactional
-    public Projekt aendern(long mitarbeiterId, Rolle rolle, long projektId, ProjektDaten daten) {
+    public Projekt aendern(Rolle rolle, long projektId, ProjektDaten daten) {
         berechtigung.pruefeAdmin(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         pruefeDaten(daten);
         pruefeProjektleitung(daten.projektleitungId());
 
@@ -125,7 +122,7 @@ public class ProjektService {
     @Transactional
     public Projekt beschreibungAendern(long mitarbeiterId, Rolle rolle, long projektId, String beschreibung) {
         berechtigung.pruefeAngemeldet(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, projekt);
         if (projekt.getStatus() != ProjektStatus.AKTIV) {
             throw new FachlicheException("Die Beschreibung eines archivierten Projekts kann nicht geändert werden.");
@@ -141,9 +138,9 @@ public class ProjektService {
      * Ist das Projekt schon archiviert, gibt es eine Meldung und nichts ändert sich.
      */
     @Transactional
-    public Projekt archivieren(long mitarbeiterId, Rolle rolle, long projektId) {
+    public Projekt archivieren(Rolle rolle, long projektId) {
         berechtigung.pruefeAdmin(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         if (projekt.getStatus() == ProjektStatus.ARCHIVIERT) {
             throw new FachlicheException("Das Projekt ist bereits archiviert.");
         }
@@ -154,9 +151,9 @@ public class ProjektService {
 
     /** Macht ein archiviertes Projekt wieder aktiv. Nur der Admin darf das. Ist es schon aktiv, gibt es eine Meldung. */
     @Transactional
-    public Projekt reaktivieren(long mitarbeiterId, Rolle rolle, long projektId) {
+    public Projekt reaktivieren(Rolle rolle, long projektId) {
         berechtigung.pruefeAdmin(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         if (projekt.getStatus() == ProjektStatus.AKTIV) {
             throw new FachlicheException("Das Projekt ist bereits aktiv.");
         }
@@ -204,7 +201,7 @@ public class ProjektService {
      * Jede angemeldete Person darf das, weil die Projektleitung ohnehin in der Liste steht.
      */
     @Transactional(readOnly = true)
-    public Map<Long, String> namenDerPersonen(long mitarbeiterId, Rolle rolle, Collection<Long> ids) {
+    public Map<Long, String> namenDerPersonen(Rolle rolle, Collection<Long> ids) {
         berechtigung.pruefeAngemeldet(rolle);
         return mitarbeiterAuskunft.alle().stream()
                 .filter(person -> ids.contains(person.mitarbeiterId()))
@@ -216,7 +213,7 @@ public class ProjektService {
      * PROJEKTLEITUNG, sortiert nach Nachname und Vorname. Nur der Admin darf das.
      */
     @Transactional(readOnly = true)
-    public List<MitarbeiterInfo> projektleitungenZurAuswahl(long mitarbeiterId, Rolle rolle) {
+    public List<MitarbeiterInfo> projektleitungenZurAuswahl(Rolle rolle) {
         berechtigung.pruefeAdmin(rolle);
         return mitarbeiterAuskunft.aktive().stream()
                 .filter(person -> person.rolle() == Rolle.PROJEKTLEITUNG)
@@ -230,9 +227,9 @@ public class ProjektService {
      * Nur der Admin darf das.
      */
     @Transactional(readOnly = true)
-    public int laufendeBuchungenAnzahl(long mitarbeiterId, Rolle rolle, long projektId) {
+    public int laufendeBuchungenAnzahl(Rolle rolle, long projektId) {
         berechtigung.pruefeAdmin(rolle);
-        ladeProjekt(projektId);
+        ProjektSuche.lade(repository, projektId);
         return buchungsAuskunft.laufendeBuchungenAufProjekt(projektId).size();
     }
 
@@ -248,7 +245,7 @@ public class ProjektService {
     @Transactional(readOnly = true)
     public ProjektSicht projektSehen(long mitarbeiterId, Rolle rolle, long projektId) {
         berechtigung.pruefeAngemeldet(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         boolean aktiv = projekt.getStatus() == ProjektStatus.AKTIV;
         boolean verantwortlich = berechtigung.istVerantwortlicheProjektleitung(mitarbeiterId, rolle, projekt);
         boolean zugeordnet = rolle == Rolle.MITARBEITER
@@ -347,7 +344,7 @@ public class ProjektService {
      */
     private Projekt ladeProjektFuerZuordnung(long mitarbeiterId, Rolle rolle, long projektId) {
         berechtigung.pruefeAngemeldet(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, projekt);
         if (projekt.getStatus() != ProjektStatus.AKTIV) {
             throw new FachlicheException("Das Projekt ist archiviert. Zuordnungen können nur bei aktiven Projekten geändert werden.");
@@ -377,12 +374,6 @@ public class ProjektService {
             throw new FachlicheException(person.name() + " ist nicht mehr aktiv und kann nicht zugeordnet werden.");
         }
         return person;
-    }
-
-    /** Holt das Projekt aus der Datenbank. Gibt es die ID nicht, kommt eine verständliche Meldung. */
-    private Projekt ladeProjekt(long projektId) {
-        return repository.findById(projektId)
-                .orElseThrow(() -> new NichtGefundenException("Das Projekt wurde nicht gefunden."));
     }
 
     /**

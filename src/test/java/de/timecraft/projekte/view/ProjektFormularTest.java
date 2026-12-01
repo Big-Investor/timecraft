@@ -58,7 +58,7 @@ class ProjektFormularTest {
         anmelden(3, Rolle.ADMIN);
         ui = new UI();
         UI.setCurrent(ui);
-        when(service.projektleitungenZurAuswahl(3, Rolle.ADMIN)).thenReturn(List.of(sabine, lena));
+        when(service.projektleitungenZurAuswahl(Rolle.ADMIN)).thenReturn(List.of(sabine, lena));
     }
 
     @AfterEach
@@ -99,14 +99,14 @@ class ProjektFormularTest {
     @Test
     void speichernLegtMitDenEingabenAnUndMeldetDasProjektZurueck() {
         Projekt neu = new Projekt(2, "Neubau Halle", "Stahlhalle", LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30));
-        when(service.anlegen(anyLong(), any(), any())).thenReturn(neu);
+        when(service.anlegen(any(), any())).thenReturn(neu);
         ProjektFormular formular = formular(null);
         fuelle(formular);
 
         knopf(formular, "Speichern").click();
 
         ArgumentCaptor<ProjektDaten> daten = ArgumentCaptor.forClass(ProjektDaten.class);
-        verify(service).anlegen(org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.eq(Rolle.ADMIN),
+        verify(service).anlegen(org.mockito.ArgumentMatchers.eq(Rolle.ADMIN),
                 daten.capture());
         assertThat(daten.getValue()).isEqualTo(new ProjektDaten("Neubau Halle", "Stahlhalle",
                 LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30), 2L));
@@ -116,7 +116,7 @@ class ProjektFormularTest {
 
     @Test
     void ohneProjektleitungGehtNullAnDenService() {
-        when(service.anlegen(anyLong(), any(), any())).thenThrow(new FachlicheException("Bitte wählen Sie eine Projektleitung."));
+        when(service.anlegen(any(), any())).thenThrow(new FachlicheException("Bitte wählen Sie eine Projektleitung."));
         ProjektFormular formular = formular(null);
         fuelle(formular);
         projektleitung(formular).clear();
@@ -124,13 +124,13 @@ class ProjektFormularTest {
         knopf(formular, "Speichern").click();
 
         ArgumentCaptor<ProjektDaten> daten = ArgumentCaptor.forClass(ProjektDaten.class);
-        verify(service).anlegen(anyLong(), any(), daten.capture());
+        verify(service).anlegen(any(), daten.capture());
         assertThat(daten.getValue().projektleitungId()).isNull();
     }
 
     @Test
     void beiEinemFehlerBleibtDasFormularOffenUndNichtsWirdZurueckgemeldet() {
-        when(service.anlegen(anyLong(), any(), any()))
+        when(service.anlegen(any(), any()))
                 .thenThrow(new FachlicheException("Das Zieldatum darf nicht vor dem Startdatum liegen."));
         ProjektFormular formular = formular(null);
         fuelle(formular);
@@ -146,7 +146,7 @@ class ProjektFormularTest {
         // Ein noch nicht gespeichertes Projekt hat keine ID; hier bekommt es die ID 5.
         Projekt vorhanden = spy(new Projekt(7, "Website", null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)));
         doReturn(5L).when(vorhanden).getProjektId();
-        when(service.aendern(anyLong(), any(), anyLong(), any())).thenReturn(vorhanden);
+        when(service.aendern(any(), anyLong(), any())).thenReturn(vorhanden);
         ProjektFormular formular = formular(vorhanden);
 
         assertThat(formular.getHeaderTitle()).isEqualTo("Projekt bearbeiten");
@@ -160,12 +160,12 @@ class ProjektFormularTest {
         knopf(formular, "Speichern").click();
 
         ArgumentCaptor<ProjektDaten> daten = ArgumentCaptor.forClass(ProjektDaten.class);
-        verify(service).aendern(org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.eq(Rolle.ADMIN),
+        verify(service).aendern(org.mockito.ArgumentMatchers.eq(Rolle.ADMIN),
                 org.mockito.ArgumentMatchers.eq(5L),
                 daten.capture());
         assertThat(daten.getValue().name()).isEqualTo("Website Relaunch");
         assertThat(daten.getValue().projektleitungId()).isEqualTo(7L);
-        verify(service, never()).anlegen(anyLong(), any(), any());
+        verify(service, never()).anlegen(any(), any());
     }
 
     @Test
@@ -175,7 +175,7 @@ class ProjektFormularTest {
 
         knopf(formular, "Abbrechen").click();
 
-        verify(service, never()).anlegen(anyLong(), any(), any());
+        verify(service, never()).anlegen(any(), any());
         assertThat(formular.isOpened()).isFalse();
     }
 }

@@ -256,7 +256,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
      * dabei (US-M3-04). Erst "Archivieren" im Dialog archiviert wirklich.
      */
     ConfirmDialog archivierenDialog() {
-        int laufend = projektService.laufendeBuchungenAnzahl(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+        int laufend = projektService.laufendeBuchungenAnzahl(sitzung.rolle(), projektId);
         String text = "Auf ein archiviertes Projekt kann nicht mehr eingestempelt werden. "
                 + "Zuordnungen und bisherige Buchungen bleiben erhalten.";
         if (laufend == 1) {
@@ -277,10 +277,10 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
     private void statusWechseln(boolean archivieren) {
         try {
             if (archivieren) {
-                projektService.archivieren(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+                projektService.archivieren(sitzung.rolle(), projektId);
                 Meldungen.erfolg("Das Projekt wurde archiviert.");
             } else {
-                projektService.reaktivieren(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+                projektService.reaktivieren(sitzung.rolle(), projektId);
                 Meldungen.erfolg("Das Projekt ist wieder aktiv.");
             }
             neuLaden();
