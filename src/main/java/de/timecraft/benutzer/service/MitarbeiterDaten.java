@@ -29,6 +29,7 @@ public class MitarbeiterDaten {
     public static final String GEBURTSDATUM = "geburtsdatum";
     public static final String EINTRITTSDATUM = "eintrittsdatum";
     public static final String QUALIFIKATION = "qualifikation";
+    public static final String STUNDENSATZ = "stundensatz";
     public static final String WOCHENSTUNDEN = "wochenstunden";
     public static final String ARBEITSTAGE = "arbeitstage";
     public static final String URLAUBSANSPRUCH = "urlaubsanspruch";
@@ -46,6 +47,8 @@ public class MitarbeiterDaten {
     private LocalDate geburtsdatum;
     private LocalDate eintrittsdatum;
     private Qualifikation qualifikation;
+    /** Interner Stundensatz in Euro (FA-M1-K4), freiwillig. Nur der Admin sieht und ändert ihn. */
+    private BigDecimal stundensatz;
 
     // Arbeitszeit, Urlaub, Vorgesetzte/r (FA-M1-16 bis FA-M1-19)
     private BigDecimal wochenstunden;
@@ -154,6 +157,14 @@ public class MitarbeiterDaten {
 
     public void setQualifikation(Qualifikation qualifikation) {
         this.qualifikation = qualifikation;
+    }
+
+    public BigDecimal getStundensatz() {
+        return stundensatz;
+    }
+
+    public void setStundensatz(BigDecimal stundensatz) {
+        this.stundensatz = stundensatz;
     }
 
     public BigDecimal getWochenstunden() {

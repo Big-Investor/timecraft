@@ -86,6 +86,7 @@ public class MitarbeiterService {
         Mitarbeiter mitarbeiter = new Mitarbeiter(benutzer, daten.getPersonalnummer(), daten.getVorname(),
                 daten.getNachname());
         stammdatenUebernehmen(daten, mitarbeiter);
+        mitarbeiter.setStundensatz(daten.getStundensatz());
         mitarbeiter.setVorgesetzter(vorgesetzterOderNull(daten.getVorgesetzterId()));
         mitarbeiterRepository.save(mitarbeiter);
 
@@ -134,6 +135,10 @@ public class MitarbeiterService {
         daten.setAustrittsdatum(mitarbeiter.getAustrittsdatum());
         daten.setGesperrt(benutzer.isGesperrt());
         daten.setBearbeitbar(angemeldeteRolle == Rolle.ADMIN);
+        if (angemeldeteRolle == Rolle.ADMIN) {
+            // Vertraulich: Nur der Admin sieht den Stundensatz (US-M1-17)
+            daten.setStundensatz(mitarbeiter.getStundensatz());
+        }
 
         Optional<Arbeitszeitmodell> modell = arbeitszeitmodellRepository.findByMitarbeiter(mitarbeiter);
         if (modell.isPresent()) {
@@ -310,8 +315,9 @@ public class MitarbeiterService {
         arbeitszeitmodellRepository.save(modell);
     }
 
-    /** Nur für den Admin: Vorgesetzte/r, Konto, Startsaldo und Urlaub. */
+    /** Nur für den Admin: Stundensatz, Vorgesetzte/r, Konto, Startsaldo und Urlaub. */
     private void alleWeiterenDatenUebernehmen(MitarbeiterDaten daten, Mitarbeiter mitarbeiter) {
+        mitarbeiter.setStundensatz(daten.getStundensatz());
         mitarbeiter.setVorgesetzter(vorgesetzterOderNull(daten.getVorgesetzterId()));
 
         Benutzer benutzer = mitarbeiter.getBenutzer();

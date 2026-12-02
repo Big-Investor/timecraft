@@ -92,6 +92,7 @@ class MitarbeiterServiceTest {
         neu.setVorname("  Lukas ");
         neu.setStartsaldoMinuten(-90);
         neu.setUrlaubsuebertrag(null);
+        neu.setStundensatz(new BigDecimal("28.50"));
         AnlegeErgebnis ergebnis = mitarbeiterService.anlegen(neu, Rolle.ADMIN);
 
         assertThat(ergebnis.mailVersendet()).isTrue();
@@ -99,6 +100,7 @@ class MitarbeiterServiceTest {
         Mitarbeiter lukas = mitarbeiterRepository.findById(ergebnis.mitarbeiterId()).orElseThrow();
         assertThat(lukas.getName()).isEqualTo("Lukas Meyer");
         assertThat(lukas.isAktiv()).isTrue();
+        assertThat(lukas.getStundensatz()).isEqualByComparingTo("28.50");
         assertThat(lukas.getVorgesetzter().getMitarbeiterId()).isEqualTo(lena.getMitarbeiterId());
         Benutzer konto = lukas.getBenutzer();
         assertThat(konto.getRolle()).isEqualTo(Rolle.MITARBEITER);
@@ -120,6 +122,8 @@ class MitarbeiterServiceTest {
         MitarbeiterDaten geladen = mitarbeiterService.laden(lukas.getMitarbeiterId(), Rolle.ADMIN);
         assertThat(geladen.getBenutzername()).isEqualTo("l.meyer");
         assertThat(geladen.getStartsaldoMinuten()).isEqualTo(-90);
+        assertThat(geladen.getStundensatz()).isEqualByComparingTo("28.50");
+        geladen.setStundensatz(null);
         geladen.setUrlaubsanspruch(28);
         geladen.setRolle(Rolle.PROJEKTLEITUNG);
         Mitarbeiter chefin = TestDaten.personAnlegen(benutzerRepository, mitarbeiterRepository, "k.hartmann",
@@ -128,6 +132,7 @@ class MitarbeiterServiceTest {
         geladen.setEintrittsdatum(LocalDate.of(2027, 3, 1));
         mitarbeiterService.bearbeiten(lukas.getMitarbeiterId(), geladen, paul.getMitarbeiterId(), Rolle.ADMIN);
         assertThat(benutzerRepository.findByBenutzername("l.meyer").orElseThrow().getRolle()).isEqualTo(Rolle.PROJEKTLEITUNG);
+        assertThat(mitarbeiterRepository.findById(lukas.getMitarbeiterId()).orElseThrow().getStundensatz()).isNull();
         // Startwerte gelten ab dem Anlegen: Ein geänderter Eintritt verschiebt weder Zeitkonto noch Urlaubsjahr
         assertThat(urlaubskontoRepository.findByMitarbeiterAndJahr(lukas, (short) 2026).orElseThrow().getAnspruchTage())
                 .isEqualTo(28);
@@ -140,6 +145,7 @@ class MitarbeiterServiceTest {
         for (Rolle nurAnsehen : new Rolle[] {Rolle.PROJEKTLEITUNG, Rolle.GF}) {
             MitarbeiterDaten angesehen = mitarbeiterService.laden(jonas.getMitarbeiterId(), nurAnsehen);
             assertThat(angesehen.isBearbeitbar()).isFalse();
+            assertThat(angesehen.getStundensatz()).isNull();
             angesehen.setNachname("Anders");
             assertThatThrownBy(() -> mitarbeiterService.bearbeiten(jonas.getMitarbeiterId(), angesehen,
                     lena.getMitarbeiterId(), nurAnsehen)).isInstanceOf(ZugriffVerweigertException.class);
