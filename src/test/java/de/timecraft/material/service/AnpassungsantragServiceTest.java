@@ -498,8 +498,9 @@ class AnpassungsantragServiceTest {
                 .containsExactly(KUECHE);
     }
 
-    // --- Schnittstelle MaterialantragPruefung fuer die Pruefansicht von M5 (Alper Sayar) ---
+    // --- Schnittstelle MaterialantragPruefung fuer die Pruefansicht von M5 (alle folgenden Tests: Alper Sayar) ---
 
+    /** @author Alper Sayar */
     @Test
     void pruefansichtZeigtAntraegeDerVerantwortetenProjekteMitAltUndNeuwert() {
         Materialanpassungsantrag offen = antragVonJonas();
@@ -529,6 +530,7 @@ class AnpassungsantragServiceTest {
         assertThat(genehmigt.entscheiderId()).isEqualTo(LENA_PL);
     }
 
+    /** @author Alper Sayar */
     @Test
     void pruefansichtZeigtBeiMehrerenGenehmigungenDenStandZumJeweiligenAntrag() {
         Materialanpassungsantrag erster = antragVonJonas();
@@ -551,10 +553,12 @@ class AnpassungsantragServiceTest {
         assertThat(info(liste, offen).neueMenge()).isEqualByComparingTo("23.50");
     }
 
+    /** @author Alper Sayar */
     private static MaterialantragInfo info(List<MaterialantragInfo> liste, Materialanpassungsantrag antrag) {
         return liste.stream().filter(i -> i.antragId() == antrag.getId()).findFirst().orElseThrow();
     }
 
+    /** @author Alper Sayar */
     @Test
     void pruefansichtNurFuerVerantwortlicheProjektleitungUndGeschaeftsfuehrung() {
         antragVonJonas();

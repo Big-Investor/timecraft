@@ -183,6 +183,8 @@ public class AnpassungsantragService implements MaterialantragPruefung {
      * Die Soll-Menge aendert sich nur durch Genehmigungen ({@code erhoeheSollMenge}). Deshalb ergibt sich der
      * Stand zu einem Antrag aus der heutigen Soll-Menge minus aller spaeter genehmigten Zusatzmengen derselben
      * Position. Offene Antraege zeigen den heutigen Stand, auf dem die Freigabe aufsetzt.
+     *
+     * @author Alper Sayar
      */
     private static MaterialantragInfo zurPruefung(Materialanpassungsantrag antrag, String projektname,
             List<Materialanpassungsantrag> alleAntraege) {
@@ -212,6 +214,8 @@ public class AnpassungsantragService implements MaterialantragPruefung {
      * Wurde {@code genehmigt} nach dem Bezugszeitpunkt von {@code antrag} genehmigt (Entscheidung, sonst
      * Einreichung, weil das Zurueckziehen keinen Zeitpunkt speichert: zurueckgezogene Antraege zeigen den Stand
      * bei der Einreichung)? Bei gleichem Zeitpunkt entscheidet die Reihenfolge der IDs.
+     *
+     * @author Alper Sayar
      */
     private static boolean spaeterGenehmigt(Materialanpassungsantrag genehmigt, Materialanpassungsantrag antrag) {
         if (genehmigt.getId().equals(antrag.getId())) {
