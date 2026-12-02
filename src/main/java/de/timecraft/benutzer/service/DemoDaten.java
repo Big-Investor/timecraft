@@ -128,6 +128,7 @@ public class DemoDaten implements ApplicationRunner {
         mitarbeiter.setEmail(mailName + MAIL_DOMAIN);
         mitarbeiter.setTelefon("0521 4711-" + personalnummer);
         mitarbeiter.setQualifikation(qualifikation);
+        mitarbeiter.setStundensatz(stundensatz(qualifikation));
         mitarbeiter.setGeburtsdatum(geburtsdatum);
         mitarbeiter.setEintrittsdatum(eintrittsdatum);
         mitarbeiterRepository.save(mitarbeiter);
@@ -140,5 +141,14 @@ public class DemoDaten implements ApplicationRunner {
         zeitkontoRepository.save(new Zeitkonto(mitarbeiter, LocalDate.of(jahr, 1, 1), 0));
         urlaubskontoRepository.save(new Urlaubskonto(mitarbeiter, jahr, URLAUBSANSPRUCH, 0));
         return mitarbeiter;
+    }
+
+    /** Erfundene Stundensätze je Qualifikation, damit M4 Personalkosten zeigen kann. */
+    private static BigDecimal stundensatz(Qualifikation qualifikation) {
+        return switch (qualifikation) {
+            case AZUBI -> new BigDecimal("18.00");
+            case GESELLE -> new BigDecimal("32.00");
+            case MEISTER -> new BigDecimal("45.00");
+        };
     }
 }

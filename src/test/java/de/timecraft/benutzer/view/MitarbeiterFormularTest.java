@@ -114,6 +114,9 @@ class MitarbeiterFormularTest {
         formular.geburtsdatum.setValue(LocalDate.of(2009, 3, 14));
         formular.eintrittsdatum.setValue(LocalDate.of(2026, 8, 1));
         formular.qualifikation.setValue(Qualifikation.AZUBI);
+        assertThat(formular.stundensatz.isVisible()).isTrue();
+        assertThat(formular.stundensatz.getLabel()).isEqualTo("Interner Stundensatz (€/h)");
+        formular.stundensatz.setValue(new BigDecimal("28.00"));
         formular.wochenstunden.setValue(new BigDecimal("40.0"));
         formular.arbeitstage.setValue(Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                 DayOfWeek.THURSDAY, DayOfWeek.FRIDAY));
@@ -134,6 +137,7 @@ class MitarbeiterFormularTest {
         assertThat(mailService.gesendeteMails().get(0).empfaenger()).isEqualTo("l.meyer@tischlerei-hartmann.example");
         Mitarbeiter lukas = mitarbeiterRepository.findByBenutzer(konto).orElseThrow();
         assertThat(zeitkontoRepository.findByMitarbeiter(lukas).orElseThrow().getAnfangssaldoMin()).isEqualTo(-90);
+        assertThat(lukas.getStundensatz()).isEqualByComparingTo("28.00");
 
         // Bearbeiten: gespeicherte Werte im Formular, Konto-Bereich mit allen Knöpfen
         MitarbeiterFormular bearbeiten = new MitarbeiterFormular(mitarbeiterService, new AktuelleSitzung());
@@ -142,6 +146,7 @@ class MitarbeiterFormularTest {
         assertThat(bearbeiten.speichern.getText()).isEqualTo("Speichern");
         assertThat(bearbeiten.wochenstunden.getValue()).isEqualTo(new BigDecimal("40.0"));
         assertThat(bearbeiten.startsaldo.getValue()).isEqualTo("-1:30");
+        assertThat(bearbeiten.stundensatz.getValue()).isEqualByComparingTo("28.00");
         assertThat(bearbeiten.vorgesetzter.getValue()).isEqualTo(lena.getMitarbeiterId());
         assertThat(bearbeiten.kontoAktionen.isVisible()).isTrue();
         assertThat(bearbeiten.kontoHinweis.getText()).isEqualTo("Konto aktiv.");
@@ -193,7 +198,12 @@ class MitarbeiterFormularTest {
         assertThat(formular.arbeitstage.getErrorMessage()).isEqualTo("Bitte wählen Sie mindestens einen Arbeitstag.");
         assertThat(formular.vorgesetzter.isInvalid()).isTrue();
         assertThat(formular.telefon.isInvalid()).isFalse();
+        assertThat(formular.stundensatz.isInvalid()).isFalse();
         assertThat(benutzerRepository.count()).isEqualTo(anzahlKonten);
+        formular.stundensatz.setValue(new BigDecimal("-5"));
+        formular.speichern();
+        assertThat(formular.stundensatz.getErrorMessage()).isEqualTo("Der Stundensatz muss zwischen 0 und 999,99 € liegen.");
+        formular.stundensatz.clear();
 
         // Falsche Form: Startsaldo und Datum werden schon im Formular abgewiesen
         formular.startsaldo.setValue("zwei Stunden");
@@ -255,6 +265,9 @@ class MitarbeiterFormularTest {
         assertThat(alleFelder).allMatch(HasValue::isReadOnly);
         assertThat(vonLeitung.speichern.isVisible()).isFalse();
         assertThat(vonLeitung.kontoAktionen.isVisible()).isFalse();
+        // Der Stundensatz ist vertraulich: Die Projektleitung sieht weder Feld noch Wert
+        assertThat(vonLeitung.stundensatz.isVisible()).isFalse();
+        assertThat(vonLeitung.stundensatz.getValue()).isNull();
         // Auch ein direkter Aufruf von „Speichern“ ändert nichts
         String telefonVorher = mitarbeiterRepository.findById(jonas.getMitarbeiterId()).orElseThrow().getTelefon();
         vonLeitung.telefon.setValue("0521 999");

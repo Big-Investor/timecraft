@@ -29,6 +29,8 @@ class MitarbeiterPruefung {
     static final int HOECHSTENS_URLAUBSTAGE = 365;
     /** Größter sinnvoller Wert; in die Spalte NUMERIC(4,2) passen höchstens 99,99 Stunden. */
     static final BigDecimal HOECHSTENS_WOCHENSTUNDEN = new BigDecimal("60");
+    /** Größter sinnvoller Stundensatz in Euro (Spalte NUMERIC(8,2) erlaubt mehr). */
+    static final BigDecimal HOECHSTENS_STUNDENSATZ = new BigDecimal("999.99");
 
     private final BenutzerRepository benutzerRepository;
     private final MitarbeiterRepository mitarbeiterRepository;
@@ -127,6 +129,11 @@ class MitarbeiterPruefung {
 
         if (daten.getQualifikation() == null) {
             fehler.put(MitarbeiterDaten.QUALIFIKATION, "Bitte wählen Sie eine Qualifikation.");
+        }
+
+        BigDecimal stundensatz = daten.getStundensatz();
+        if (stundensatz != null && (stundensatz.signum() < 0 || stundensatz.compareTo(HOECHSTENS_STUNDENSATZ) > 0)) {
+            fehler.put(MitarbeiterDaten.STUNDENSATZ, "Der Stundensatz muss zwischen 0 und 999,99 € liegen.");
         }
     }
 

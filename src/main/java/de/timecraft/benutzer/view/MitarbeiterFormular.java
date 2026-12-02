@@ -96,6 +96,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
     final Span jugendHinweis = new Span("Unter 18: Es gelten die Regeln des JArbSchG.");
     final DatePicker eintrittsdatum = Eingabefelder.datumFeld("Eintrittsdatum *");
     final Select<Qualifikation> qualifikation = new Select<>();
+    final BigDecimalField stundensatz = new BigDecimalField("Interner Stundensatz (€/h)");
 
     final BigDecimalField wochenstunden = new BigDecimalField("Wochenstunden *");
     final TextField startsaldo = textFeld("Überstunden-Startsaldo");
@@ -140,7 +141,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
         add(kopf,
                 karte("Stammdaten", personalnummer, vorname, nachname, email, telefon, geburtsdatum,
-                        eintrittsdatum, qualifikation),
+                        eintrittsdatum, qualifikation, stundensatz),
                 karte("Arbeitszeit, Urlaub & Vorgesetzte/r", wochenstunden, startsaldo, vorgesetzter,
                         urlaubsanspruch, urlaubsuebertrag, ganzeBreite(arbeitstage), ganzeBreite(tagesSoll)),
                 karte("Benutzerkonto", benutzername, rolle, ganzeBreite(kontoHinweis), ganzeBreite(kontoAktionen)),
@@ -212,6 +213,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         geburtsdatum.setValue(daten.getGeburtsdatum());
         eintrittsdatum.setValue(daten.getEintrittsdatum());
         qualifikation.setValue(daten.getQualifikation());
+        stundensatz.setValue(daten.getStundensatz());
 
         wochenstunden.setValue(mitEinerNachkommastelle(daten.getWochenstunden()));
         arbeitstage.setValue(daten.getArbeitstage());
@@ -324,6 +326,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         daten.setGeburtsdatum(geburtsdatum.getValue());
         daten.setEintrittsdatum(eintrittsdatum.getValue());
         daten.setQualifikation(qualifikation.getValue());
+        daten.setStundensatz(stundensatz.getValue());
         daten.setWochenstunden(wochenstunden.getValue());
         daten.setArbeitstage(arbeitstage.getValue());
         daten.setStartsaldoMinuten(startsaldoMinuten);
@@ -400,6 +403,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         arbeitstage.setItemLabelGenerator(tag -> TAGESKUERZEL[tag.getValue() - 1]);
         arbeitstage.addValueChangeListener(ereignis -> tagesSollAktualisieren());
         wochenstunden.setLocale(Locale.GERMANY);
+        stundensatz.setLocale(Locale.GERMANY);
         wochenstunden.addValueChangeListener(ereignis -> tagesSollAktualisieren());
         tagesSoll.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
 
@@ -423,6 +427,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         vorgesetzter.setWidthFull();
         rolle.setWidthFull();
         wochenstunden.setWidthFull();
+        stundensatz.setWidthFull();
         urlaubsanspruch.setWidthFull();
         urlaubsuebertrag.setWidthFull();
         qualifikation.setManualValidation(true);
@@ -430,11 +435,14 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         rolle.setManualValidation(true);
         arbeitstage.setManualValidation(true);
         wochenstunden.setManualValidation(true);
+        stundensatz.setManualValidation(true);
         urlaubsanspruch.setManualValidation(true);
         urlaubsuebertrag.setManualValidation(true);
 
         // Ohne Adminrechte nur lesen; Stammdaten und Arbeitszeit sperrt nurAnzeigen(...)
         boolean nurLesen = !istAdmin;
+        // Der Stundensatz ist vertraulich: nur der Admin sieht ihn (US-M1-17)
+        stundensatz.setVisible(istAdmin);
         startsaldo.setReadOnly(nurLesen);
         vorgesetzter.setReadOnly(nurLesen);
         urlaubsanspruch.setReadOnly(nurLesen);
@@ -453,6 +461,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         felder.put(MitarbeiterDaten.GEBURTSDATUM, geburtsdatum);
         felder.put(MitarbeiterDaten.EINTRITTSDATUM, eintrittsdatum);
         felder.put(MitarbeiterDaten.QUALIFIKATION, qualifikation);
+        felder.put(MitarbeiterDaten.STUNDENSATZ, stundensatz);
         felder.put(MitarbeiterDaten.WOCHENSTUNDEN, wochenstunden);
         felder.put(MitarbeiterDaten.ARBEITSTAGE, arbeitstage);
         felder.put(MitarbeiterDaten.URLAUBSANSPRUCH, urlaubsanspruch);
@@ -465,7 +474,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
     /** Leert alle Eingabefelder und entfernt alle Meldungen. */
     private void alleFelderLeeren() {
         List<HasValue<?, ?>> eingabefelder = List.of(personalnummer, vorname, nachname, email, telefon,
-                geburtsdatum, eintrittsdatum, qualifikation, wochenstunden, startsaldo, vorgesetzter,
+                geburtsdatum, eintrittsdatum, qualifikation, stundensatz, wochenstunden, startsaldo, vorgesetzter,
                 urlaubsanspruch, urlaubsuebertrag, arbeitstage, benutzername, rolle);
         for (HasValue<?, ?> feld : eingabefelder) {
             feld.clear();

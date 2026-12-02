@@ -64,6 +64,8 @@ class DemoDatenTest {
         assertThat(zeitkontoRepository.count()).isEqualTo(8);
         assertThat(urlaubskontoRepository.count()).isEqualTo(8);
         assertThat(mitarbeiterRepository.findByAktivTrueOrderByPersonalnummerAsc()).hasSize(7);
+        // Jeder hat einen Stundensatz, damit M4 Personalkosten rechnen kann (Azubi 18, Geselle 32, Meister 45 €)
+        assertThat(mitarbeiterRepository.findAll()).allMatch(mitarbeiter -> mitarbeiter.getStundensatz() != null);
 
         pruefe("admin", Rolle.ADMIN, "Paul Hartmann");
         pruefe("geschaeftsfuehrung", Rolle.GF, "Katharina Hartmann");

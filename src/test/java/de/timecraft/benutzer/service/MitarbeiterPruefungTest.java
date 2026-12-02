@@ -68,6 +68,7 @@ class MitarbeiterPruefungTest {
         MitarbeiterDaten grenzwerte = formular();
         grenzwerte.setUrlaubsanspruch(20);
         grenzwerte.setWochenstunden(new BigDecimal("60"));
+        grenzwerte.setStundensatz(new BigDecimal("999.99"));
         assertThatCode(() -> pruefung.pruefeNeuenMitarbeiter(grenzwerte)).doesNotThrowAnyException();
 
         MitarbeiterDaten falsch = formular();
@@ -78,6 +79,7 @@ class MitarbeiterPruefungTest {
         falsch.setEmail("keine-adresse");
         falsch.setPersonalnummer("1004");
         falsch.setBenutzername("l.schroeder");
+        falsch.setStundensatz(new BigDecimal("-0.01"));
         EingabeFehlerException fehler = fehlerVon(falsch);
         assertThat(fehler.meldungZu(MitarbeiterDaten.URLAUBSANSPRUCH))
                 .isEqualTo("Der Urlaubsanspruch muss mindestens 20 Tage betragen (gesetzlicher Mindesturlaub).");
@@ -86,6 +88,8 @@ class MitarbeiterPruefungTest {
         assertThat(fehler.meldungZu(MitarbeiterDaten.WOCHENSTUNDEN))
                 .isEqualTo("Die Wochenstunden müssen größer als 0 und höchstens 60 sein.");
         assertThat(fehler.meldungZu(MitarbeiterDaten.ARBEITSTAGE)).isNotNull();
+        assertThat(fehler.meldungZu(MitarbeiterDaten.STUNDENSATZ))
+                .isEqualTo("Der Stundensatz muss zwischen 0 und 999,99 € liegen.");
         assertThat(fehler.meldungZu(MitarbeiterDaten.EMAIL)).startsWith("Bitte geben Sie eine gültige E-Mail-Adresse ein");
         assertThat(fehler.meldungZu(MitarbeiterDaten.PERSONALNUMMER)).isEqualTo("Die Personalnummer 1004 ist bereits vergeben.");
         assertThat(fehler.meldungZu(MitarbeiterDaten.BENUTZERNAME)).isEqualTo("Der Benutzername l.schroeder ist bereits vergeben.");
@@ -99,10 +103,12 @@ class MitarbeiterPruefungTest {
         zuLang.setEmail("x".repeat(90) + "@test.example");
         zuLang.setTelefon("0".repeat(31));
         zuLang.setBenutzername("x".repeat(51));
+        zuLang.setStundensatz(new BigDecimal("1000"));
         EingabeFehlerException laengen = fehlerVon(zuLang);
         assertThat(laengen.getFehlerJeFeld()).containsOnlyKeys(MitarbeiterDaten.WOCHENSTUNDEN,
                 MitarbeiterDaten.PERSONALNUMMER, MitarbeiterDaten.VORNAME, MitarbeiterDaten.NACHNAME,
-                MitarbeiterDaten.EMAIL, MitarbeiterDaten.TELEFON, MitarbeiterDaten.BENUTZERNAME);
+                MitarbeiterDaten.EMAIL, MitarbeiterDaten.TELEFON, MitarbeiterDaten.BENUTZERNAME,
+                MitarbeiterDaten.STUNDENSATZ);
         assertThat(laengen.meldungZu(MitarbeiterDaten.PERSONALNUMMER))
                 .isEqualTo("Die Personalnummer darf höchstens 10 Zeichen haben.");
 
