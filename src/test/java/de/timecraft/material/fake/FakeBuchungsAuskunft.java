@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Test-Fake fuer die BuchungsAuskunft von M2. M4 braucht nur {@code segmenteProjekt};
+ * Test-Fake fuer die BuchungsAuskunft von M2. M4 braucht {@code segmenteProjekt} und {@code buchung};
  * die uebrigen Methoden liefern leere Ergebnisse wie bei einem Mitarbeiter ohne Buchungen.
  *
  * @author Tharsan Arumuganathar
@@ -22,6 +22,7 @@ import java.util.Optional;
 public class FakeBuchungsAuskunft implements BuchungsAuskunft {
 
     private final List<ZeitSegment> segmente = new ArrayList<>();
+    private final List<BuchungInfo> buchungen = new ArrayList<>();
     private long naechsteId = 1;
 
     /**
@@ -54,9 +55,18 @@ public class FakeBuchungsAuskunft implements BuchungsAuskunft {
                 .toList();
     }
 
+    /**
+     * Legt eine einzelne Buchung an (fuer die Materialrueckmeldung).
+     *
+     * @param buchung Buchung, laufend wenn ende null ist
+     */
+    public void buchung(BuchungInfo buchung) {
+        buchungen.add(buchung);
+    }
+
     @Override
     public Optional<BuchungInfo> buchung(long zeiteintragId) {
-        return Optional.empty();
+        return buchungen.stream().filter(b -> b.zeiteintragId() == zeiteintragId).findFirst();
     }
 
     @Override
