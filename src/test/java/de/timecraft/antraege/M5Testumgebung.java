@@ -1,5 +1,6 @@
 package de.timecraft.antraege;
 
+import de.timecraft.antraege.fake.FakeMaterialantragPruefung;
 import de.timecraft.antraege.fake.FakeMitarbeiterAuskunft;
 import de.timecraft.antraege.fake.FakeProjektAuskunft;
 import de.timecraft.antraege.fake.FakeZeiterfassung;
@@ -10,7 +11,7 @@ import org.springframework.context.annotation.Primary;
 
 /**
  * Testumgebung fuer die Spring-Tests von M5, nur per {@code @Import(M5Testumgebung.class)} eingebunden:
- * feste Uhr ({@link Beispiele#FESTE_UHR}) und aufzeichnende Fakes fuer M1, M2 und M3. Sie stehen mit
+ * feste Uhr ({@link Beispiele#FESTE_UHR}) und aufzeichnende Fakes fuer M1, M2, M3 und M4. Sie stehen mit
  * {@code @Primary} vor den echten Modulen, damit die Tests eigene Beispieldaten und den Fehlermodus
  * nutzen koennen. Ausserhalb dieser Tests sind die Fakes keine Beans.
  *
@@ -35,6 +36,13 @@ public class M5Testumgebung {
     @Primary
     public FakeProjektAuskunft m5FakeProjektAuskunft() {
         return FakeProjektAuskunft.beispiel();
+    }
+
+    /** Materialantraege aus M4 fuer die gemeinsame Pruefansicht. */
+    @Bean
+    @Primary
+    public FakeMaterialantragPruefung m5FakeMaterialantragPruefung() {
+        return new FakeMaterialantragPruefung();
     }
 
     /** Ein Fake fuer BuchungsAuskunft, AbwesenheitsUebernahme und BuchungsAenderung (gemeinsamer Speicher). */

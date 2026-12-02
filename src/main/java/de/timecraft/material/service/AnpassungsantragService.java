@@ -5,6 +5,8 @@ import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
+import de.timecraft.material.api.MaterialantragInfo;
+import de.timecraft.material.api.MaterialantragPruefung;
 import de.timecraft.material.model.Materialanpassungsantrag;
 import de.timecraft.material.model.Materialposition;
 import de.timecraft.material.model.Materialprotokoll;
@@ -33,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Tharsan Arumuganathar
  */
 @Service
-public class AnpassungsantragService {
+public class AnpassungsantragService implements MaterialantragPruefung {
 
     /** Spalte begruendung hat 255 Zeichen; davon braucht der laengste Grund "Kundenänderung: " 16. */
     public static final int MAX_FREITEXT = 239;
@@ -150,6 +152,77 @@ public class AnpassungsantragService {
     }
 
     /**
+     * Fuer die gemeinsame Seite "Anträge prüfen" (M5): alle Antraege der Projekte, fuer die die Person
+     * entscheiden darf (verantwortete Projekte der Projektleitung, bei der Geschaeftsfuehrung alle),
+     * neueste zuerst. Nur Projektleitung und Geschaeftsfuehrung.
+     *
+     * @author Alper Sayar
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaterialantragInfo> antraegeZurPruefung(long mitarbeiterId, Rolle rolle) {
+        Rechte.pruefeAngemeldet(rolle);
+        if (!rolle.istLeitung()) {
+            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung oder die Geschäftsführung.");
+        }
+        Map<Long, String> projektnamen = new LinkedHashMap<>();
+        for (ProjektInfo projekt : projektZugriff.projekteMitKostensicht(mitarbeiterId, rolle)) {
+            projektnamen.put(projekt.projektId(), projekt.name());
+        }
+        if (projektnamen.isEmpty()) {
+            return List.of();
+        }
+        List<Materialanpassungsantrag> antraege = antragRepository
+                .findByMaterialpositionProjektIdInOrderByEingereichtAmDesc(projektnamen.keySet());
+        return antraege.stream()
+                .map(a -> zurPruefung(a, projektnamen.get(a.getMaterialposition().getProjektId()), antraege))
+                .toList();
+    }
+
+    /**
+     * Die Soll-Menge aendert sich nur durch Genehmigungen ({@code erhoeheSollMenge}). Deshalb ergibt sich der
+     * Stand zu einem Antrag aus der heutigen Soll-Menge minus aller spaeter genehmigten Zusatzmengen derselben
+     * Position. Offene Antraege zeigen den heutigen Stand, auf dem die Freigabe aufsetzt.
+     */
+    private static MaterialantragInfo zurPruefung(Materialanpassungsantrag antrag, String projektname,
+            List<Materialanpassungsantrag> alleAntraege) {
+        Materialposition position = antrag.getMaterialposition();
+        BigDecimal zusatz = antrag.getZusatzmenge();
+        BigDecimal alt = position.getSollMenge();
+        if (antrag.getStatus() != Antragsstatus.OFFEN) {
+            for (Materialanpassungsantrag anderer : alleAntraege) {
+                if (anderer.getMaterialposition().getId().equals(position.getId())
+                        && anderer.getStatus() == Antragsstatus.GENEHMIGT && spaeterGenehmigt(anderer, antrag)) {
+                    alt = alt.subtract(anderer.getZusatzmenge());
+                }
+            }
+        }
+        if (antrag.getStatus() == Antragsstatus.GENEHMIGT) {
+            alt = alt.subtract(zusatz);
+        }
+        return new MaterialantragInfo(antrag.getId(), antrag.getAntragstellerId(), position.getProjektId(),
+                projektname, position.getMaterial().getBezeichnung(), position.getMaterial().getEinheit().kuerzel(),
+                alt, zusatz, alt.add(zusatz),
+                Betraege.runden(zusatz.multiply(position.getMaterial().getEinkaufspreis())),
+                antrag.getBegruendung(), antrag.getStatus(), antrag.getEingereichtAm(), antrag.getEntscheiderId(),
+                antrag.getEntschiedenAm(), antrag.getEntscheidungshinweis());
+    }
+
+    /**
+     * Wurde {@code genehmigt} nach dem Bezugszeitpunkt von {@code antrag} genehmigt (Entscheidung, sonst
+     * Einreichung, weil das Zurueckziehen keinen Zeitpunkt speichert: zurueckgezogene Antraege zeigen den Stand
+     * bei der Einreichung)? Bei gleichem Zeitpunkt entscheidet die Reihenfolge der IDs.
+     */
+    private static boolean spaeterGenehmigt(Materialanpassungsantrag genehmigt, Materialanpassungsantrag antrag) {
+        if (genehmigt.getId().equals(antrag.getId())) {
+            return false;
+        }
+        Instant bezug = antrag.getEntschiedenAm() != null ? antrag.getEntschiedenAm() : antrag.getEingereichtAm();
+        return genehmigt.getEntschiedenAm().isAfter(bezug)
+                || genehmigt.getEntschiedenAm().equals(bezug) && genehmigt.getId() > antrag.getId();
+    }
+
+    /**
      * Eigene Antraege, neueste zuerst.
      *
      * @param mitarbeiterId angemeldete Person
@@ -234,6 +307,7 @@ public class AnpassungsantragService {
      * @param antragId offener Antrag
      */
     @Transactional
+    @Override
     public void freigeben(long mitarbeiterId, Rolle rolle, long antragId) {
         Rechte.pruefeAngemeldet(rolle);
         Materialanpassungsantrag antrag = gesperrt(antragId);
@@ -253,6 +327,7 @@ public class AnpassungsantragService {
      * @param kommentar Pflichtbegruendung der Ablehnung
      */
     @Transactional
+    @Override
     public void ablehnen(long mitarbeiterId, Rolle rolle, long antragId, String kommentar) {
         Rechte.pruefeAngemeldet(rolle);
         Materialanpassungsantrag antrag = gesperrt(antragId);

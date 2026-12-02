@@ -4,6 +4,7 @@ package de.timecraft.antraege.model;
  * Antragstyp aus Sicht der Person (FA-M5-01). In der Datenbank steht der Typ als Diskriminator
  * (ZEITKORREKTUR, ABWESENHEIT, STORNO); Urlaub, Krankheit und sonstige Abwesenheit unterscheidet
  * abwesenheitsantrag.art. Eine Aenderung ist ein Antrag dieser Typen mit Bezugsantrag.
+ * MATERIALANPASSUNG stellt M4 bereit (Schnittstelle MaterialantragPruefung); {@link #von} liefert dafuer null.
  *
  * @author Alper Sayar
  */
@@ -12,7 +13,9 @@ public enum Antragstyp {
     URLAUB("Urlaub"),
     KRANKHEIT("Krankheit"),
     SONSTIGE_ABWESENHEIT("Sonstige Abwesenheit"),
-    STORNO("Storno");
+    STORNO("Storno"),
+    /** Mehrbedarf aus M4: nur zum Anzeigen und Filtern in "Anträge prüfen", nicht im Formular waehlbar. */
+    MATERIALANPASSUNG("Materialanpassung");
 
     private final String bezeichnung;
 
@@ -24,7 +27,7 @@ public enum Antragstyp {
         return bezeichnung;
     }
 
-    /** Typ eines Antrags; null fuer Antraege anderer Module (z. B. Materialanpassung aus M4). */
+    /** Typ eines M5-Antrags; null fuer Antraege anderer Module (Materialanpassung kommt ueber die api von M4). */
     public static Antragstyp von(Antrag antrag) {
         if (antrag instanceof Zeitkorrekturantrag) {
             return ZEITKORREKTUR;
