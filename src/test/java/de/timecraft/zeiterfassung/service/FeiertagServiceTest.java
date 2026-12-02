@@ -27,7 +27,7 @@ import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.zeiterfassung.model.Feiertag;
 import de.timecraft.zeiterfassung.repository.FeiertagRepository;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 class FeiertagServiceTest {
 
     private static final Clock FESTE_UHR = Clock.fixed(Instant.parse("2026-10-22T07:30:00Z"), ZoneId.of("Europe/Berlin"));

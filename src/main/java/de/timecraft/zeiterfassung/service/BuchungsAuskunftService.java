@@ -22,7 +22,7 @@ import de.timecraft.zeiterfassung.repository.AenderungsprotokollRepository;
 import de.timecraft.zeiterfassung.repository.PauseRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Service
 public class BuchungsAuskunftService implements BuchungsAuskunft {
 

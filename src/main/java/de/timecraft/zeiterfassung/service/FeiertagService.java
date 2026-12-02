@@ -19,7 +19,7 @@ import de.timecraft.zeiterfassung.model.Feiertag;
 import de.timecraft.zeiterfassung.repository.FeiertagRepository;
 import de.timecraft.zeiterfassung.service.EingabeFehler.Feld;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Service
 public class FeiertagService {
 

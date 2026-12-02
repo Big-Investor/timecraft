@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import de.timecraft.zeiterfassung.model.Feiertag;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 public interface FeiertagRepository extends JpaRepository<Feiertag, Long> {
 
     boolean existsByDatum(LocalDate datum);

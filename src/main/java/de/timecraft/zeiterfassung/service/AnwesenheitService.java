@@ -23,7 +23,7 @@ import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.StempelStatus;
 import de.timecraft.zeiterfassung.model.Zeiteintrag;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Service
 public class AnwesenheitService {
 

@@ -6,7 +6,7 @@ import org.springframework.data.repository.Repository;
 
 import de.timecraft.zeiterfassung.model.Aenderungsprotokoll;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 public interface AenderungsprotokollRepository extends Repository<Aenderungsprotokoll, Long> {
 
     Aenderungsprotokoll save(Aenderungsprotokoll eintrag);

@@ -44,7 +44,7 @@ import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
  * BuchungsAenderung mit echter Datenbank: Buchung und Protokoll werden zusammen gespeichert oder gar nicht.
  * Ohne Testtransaktion, damit Commit und Rollback wirklich stattfinden. Gelesen wird ueber die api.
  *
- * @author Noah Cipa
+ * @author Bennet Antonio Brinkmeier
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

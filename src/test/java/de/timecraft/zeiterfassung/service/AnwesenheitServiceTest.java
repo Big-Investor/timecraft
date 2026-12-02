@@ -36,7 +36,7 @@ import de.timecraft.zeiterfassung.model.AnwesenheitsUebersicht;
 import de.timecraft.zeiterfassung.model.StempelStatus;
 import de.timecraft.zeiterfassung.model.Zeiteintrag;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 class AnwesenheitServiceTest {
 
     private static final Clock FESTE_UHR = Clock.fixed(Instant.parse("2026-10-22T07:30:00Z"), ZoneId.of("Europe/Berlin"));

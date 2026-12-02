@@ -4,7 +4,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Component
 public class FeiertagVorbelegung {
 

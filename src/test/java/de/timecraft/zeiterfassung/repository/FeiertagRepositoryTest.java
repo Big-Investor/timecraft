@@ -14,7 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import de.timecraft.zeiterfassung.model.Feiertag;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
