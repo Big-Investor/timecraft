@@ -29,6 +29,8 @@ import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.geruest.layout.HauptLayout;
 import de.timecraft.geruest.layout.Rollenanzeige;
+import de.timecraft.material.service.MaterialrueckmeldungService;
+import de.timecraft.material.view.MaterialrueckmeldungDialog;
 import de.timecraft.projekte.api.ProjektInfo;
 import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.StempelStatus;
@@ -51,6 +53,7 @@ public class StempelView extends Div {
 
     private final ZeiteintragService zeiteintragService;
     private final ZeitkontoService zeitkontoService;
+    private final MaterialrueckmeldungService materialrueckmeldung;
     private final AktuelleSitzung sitzung;
     private final DateTimeFormatter uhrzeitFormatter;
     private final DateTimeFormatter datumFormatter;
@@ -79,9 +82,13 @@ public class StempelView extends Div {
     private final Span wocheSollText = new Span();
     private final ProgressBar wocheBalken = new ProgressBar();
 
+    /**
+     * Mitautor: Tharsan Arumuganathar (Parameter materialrueckmeldung fuer FA-M4-K2).
+     */
     public StempelView(ZeiteintragService zeiteintragService, ZeitkontoService zeitkontoService, AktuelleSitzung sitzung,
-            Clock clock) {
+            Clock clock, MaterialrueckmeldungService materialrueckmeldung) {
         this.zeiteintragService = zeiteintragService;
+        this.materialrueckmeldung = materialrueckmeldung;
         this.zeitkontoService = zeitkontoService;
         this.sitzung = sitzung;
         this.uhrzeitFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(clock.getZone());
@@ -182,11 +189,17 @@ public class StempelView extends Div {
         });
     }
 
+    /**
+     * Mitautor: Tharsan Arumuganathar (Dialog Materialrueckmeldung nach dem Ausstempeln, FA-M4-K2).
+     */
     private void ausstempeln() {
         ausfuehren(() -> {
             Zeiteintrag eintrag = zeiteintragService.ausstempeln(sitzung.mitarbeiterId(), sitzung.rolle());
             Meldungen.erfolg("Ausgestempelt");
             Hinweis.zeigen(zeiteintragService.hinweis(sitzung.mitarbeiterId(), sitzung.rolle(), eintrag));
+            // M4: verbrauchtes Material zurueckmelden (FA-M4-K2), nur bei Projektbuchung mit Material
+            MaterialrueckmeldungDialog.oeffnen(materialrueckmeldung, sitzung.mitarbeiterId(), sitzung.rolle(),
+                    eintrag.getId());
         });
     }
 

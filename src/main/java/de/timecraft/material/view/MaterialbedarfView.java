@@ -1,5 +1,6 @@
 package de.timecraft.material.view;
 
+import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.geruest.layout.HauptLayout;
@@ -12,7 +13,9 @@ import de.timecraft.material.service.HistorienEintrag;
 import de.timecraft.material.service.Kalkulationszeile;
 import de.timecraft.material.service.KostenService;
 import de.timecraft.material.service.MaterialService;
+import de.timecraft.material.service.MaterialrueckmeldungService;
 import de.timecraft.material.service.Projektkopf;
+import de.timecraft.material.service.RechnungService;
 import de.timecraft.material.service.Vorkalkulation;
 import de.timecraft.material.service.VorkalkulationService;
 import com.vaadin.flow.component.Component;
@@ -22,6 +25,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.FooterRow;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -35,7 +39,10 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.streams.DownloadHandler;
+import com.vaadin.flow.server.streams.DownloadResponse;
 import jakarta.annotation.security.RolesAllowed;
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -58,6 +65,8 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
     private final KostenService kostenService;
     private final AnpassungsantragService antragService;
     private final MaterialService materialService;
+    private final RechnungService rechnungService;
+    private final MaterialrueckmeldungService rueckmeldungService;
     private final AktuelleSitzung sitzung;
     private long projektId;
 
@@ -67,10 +76,15 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
      * @param antragService Mehrbedarfe und Historie
      * @param materialService Katalog fuer neue Positionen
      * @param sitzung angemeldete Person
+     * @param rechnungService PDF-Rechnung
+     * @param rueckmeldungService zurueckgemeldeter Materialverbrauch
      */
     public MaterialbedarfView(VorkalkulationService vorkalkulationService, KostenService kostenService,
-            AnpassungsantragService antragService, MaterialService materialService, AktuelleSitzung sitzung) {
+            AnpassungsantragService antragService, MaterialService materialService, AktuelleSitzung sitzung,
+            RechnungService rechnungService, MaterialrueckmeldungService rueckmeldungService) {
         this.vorkalkulationService = vorkalkulationService;
+        this.rechnungService = rechnungService;
+        this.rueckmeldungService = rueckmeldungService;
         this.kostenService = kostenService;
         this.antragService = antragService;
         this.materialService = materialService;
@@ -97,7 +111,7 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
             if (!offene.isEmpty()) {
                 add(banner(offene, projekt.verantwortlich()));
             }
-            Div rechts = new Div(auftragskosten(projekt), historie());
+            Div rechts = new Div(auftragskosten(projekt), verbrauch(), historie());
             rechts.getStyle().set("display", "flex").set("flex-direction", "column").set("gap", "1rem")
                     .set("flex", "0 0 18rem").set("min-width", "0");
             HorizontalLayout spalten = new HorizontalLayout(materialtabelle(projekt), rechts);
@@ -234,8 +248,39 @@ public class MaterialbedarfView extends Div implements BeforeEnterObserver {
             hinweis.getStyle().set("font-size", "var(--lumo-font-size-s)").set("color", "var(--tc-fehler-text)");
             karte.add(hinweis);
         }
+        karte.add(rechnungLink());
         karte.addClassName("karte");
         karte.getStyle().set("margin", "0");
+        return karte;
+    }
+
+    /** PDF wird erst beim Klick erzeugt (FA-M4-K1); die Rechte prueft der Service. */
+    private Component rechnungLink() {
+        long mitarbeiterId = id();
+        Rolle rolle = sitzung.rolle();
+        long projekt = projektId;
+        Anchor link = new Anchor(DownloadHandler.fromInputStream(ereignis -> {
+            byte[] pdf = rechnungService.pdf(mitarbeiterId, rolle, projekt);
+            return new DownloadResponse(new ByteArrayInputStream(pdf), "Rechnung-Projekt-" + projekt + ".pdf",
+                    "application/pdf", pdf.length);
+        }), "Rechnung als PDF");
+        link.getStyle().set("display", "block").set("margin-top", "0.75rem");
+        return link;
+    }
+
+    private Component verbrauch() {
+        Div karte = new Div(new H3("Rückgemeldeter Verbrauch"));
+        karte.addClassName("karte");
+        karte.getStyle().set("margin", "0");
+        List<MaterialrueckmeldungService.Verbrauch> verbrauch = rueckmeldungService.verbrauch(id(), sitzung.rolle(),
+                projektId);
+        if (verbrauch.isEmpty()) {
+            karte.add(new Paragraph("Noch keine Rückmeldungen."));
+        }
+        for (MaterialrueckmeldungService.Verbrauch eintrag : verbrauch) {
+            karte.add(zeile(eintrag.bezeichnung(), Formate.menge(eintrag.verbraucht(), eintrag.einheit())
+                    + " von " + Formate.menge(eintrag.sollMenge(), eintrag.einheit())));
+        }
         return karte;
     }
 
