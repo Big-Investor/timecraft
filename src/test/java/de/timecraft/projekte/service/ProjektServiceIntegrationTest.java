@@ -10,6 +10,7 @@ import de.timecraft.projekte.FesteUhr;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektDaten;
 import de.timecraft.projekte.model.ProjektStatus;
+import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +51,9 @@ class ProjektServiceIntegrationTest {
 
     @MockitoBean
     private MitarbeiterAuskunft mitarbeiterAuskunft;
+
+    @MockitoBean
+    private BuchungsAuskunft buchungsAuskunft;
 
     @BeforeEach
     void projektleitungExistiert() {

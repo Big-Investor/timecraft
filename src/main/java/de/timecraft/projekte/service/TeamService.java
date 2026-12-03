@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,14 +50,9 @@ public class TeamService {
     private final MitarbeiterAuskunft mitarbeiterAuskunft;
     private final BuchungsAuskunft buchungsAuskunft;
 
-    /**
-     * "@Lazy" heißt: Spring besorgt sich MitarbeiterAuskunft (M1) und BuchungsAuskunft (M2) erst, wenn sie
-     * zum ersten Mal gebraucht werden. Nötig war das, solange diese Module in diesem Branch fehlten. Heute
-     * startet die Anwendung auch ohne (siehe ProjektService); es bleibt als Vorsicht stehen.
-     */
     public TeamService(ProjektRepository repository, ProjektzuordnungRepository zuordnungRepository,
-            ProjektBerechtigung berechtigung, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft,
-            @Lazy BuchungsAuskunft buchungsAuskunft) {
+            ProjektBerechtigung berechtigung, MitarbeiterAuskunft mitarbeiterAuskunft,
+            BuchungsAuskunft buchungsAuskunft) {
         this.repository = repository;
         this.zuordnungRepository = zuordnungRepository;
         this.berechtigung = berechtigung;
