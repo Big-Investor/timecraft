@@ -1,5 +1,8 @@
 package de.timecraft.projekte.service;
 
+import static de.timecraft.projekte.Testdaten.ordneZu;
+import static de.timecraft.projekte.Testdaten.person;
+import static de.timecraft.projekte.Testdaten.speichereProjekt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
@@ -19,8 +22,6 @@ import de.timecraft.projekte.model.Projektzuordnung;
 import de.timecraft.projekte.repository.ProjektRepository;
 import de.timecraft.projekte.repository.ProjektzuordnungRepository;
 import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -98,10 +99,10 @@ class ProjektServiceZuordnungTest {
         }
         when(mitarbeiterAuskunft.aktive()).thenReturn(alle.stream().filter(MitarbeiterInfo::aktiv).toList());
 
-        websiteId = speichereProjekt("Website", ProjektStatus.AKTIV);
-        altprojektId = speichereProjekt("Altprojekt", ProjektStatus.ARCHIVIERT);
-        ordneZu(ANNA, websiteId);
-        ordneZu(ANNA, altprojektId);
+        websiteId = speichereProjekt(repository, "Website", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
+        altprojektId = speichereProjekt(repository, "Altprojekt", PROJEKTLEITUNG_ID, ProjektStatus.ARCHIVIERT);
+        ordneZu(zuordnungRepository, ANNA, websiteId);
+        ordneZu(zuordnungRepository, ANNA, altprojektId);
     }
 
     // ---------- Auswahlliste ----------
@@ -116,8 +117,8 @@ class ProjektServiceZuordnungTest {
 
     @Test
     void auswahllisteIstLeerWennAlleSchonZugeordnetSind() {
-        ordneZu(BERND, websiteId);
-        ordneZu(CLARA, websiteId);
+        ordneZu(zuordnungRepository, BERND, websiteId);
+        ordneZu(zuordnungRepository, CLARA, websiteId);
 
         assertThat(service.zuordenbareMitarbeiter(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, websiteId)).isEmpty();
     }
@@ -180,7 +181,7 @@ class ProjektServiceZuordnungTest {
 
     @Test
     void einMitarbeiterKannMehrerenProjektenZugeordnetSein() {
-        Long zweitesProjekt = speichereProjekt("Shop", ProjektStatus.AKTIV);
+        Long zweitesProjekt = speichereProjekt(repository, "Shop", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
 
         service.zuordnen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, websiteId, List.of(BERND));
         service.zuordnen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, zweitesProjekt, List.of(BERND));
@@ -323,7 +324,7 @@ class ProjektServiceZuordnungTest {
 
     @Test
     void projektleitungEntferntNurDieGewaehlteZuordnung() {
-        ordneZu(BERND, websiteId);
+        ordneZu(zuordnungRepository, BERND, websiteId);
 
         service.entfernen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, websiteId, ANNA);
 
@@ -378,20 +379,6 @@ class ProjektServiceZuordnungTest {
     }
 
     // ---------- Hilfsmethoden ----------
-
-    private MitarbeiterInfo person(long id, String vorname, String nachname, Rolle rolle, boolean aktiv) {
-        return new MitarbeiterInfo(id, "P" + id, vorname, nachname, rolle, aktiv, null, null, null, null, null, 0);
-    }
-
-    private long speichereProjekt(String name, ProjektStatus status) {
-        Projekt projekt = new Projekt(PROJEKTLEITUNG_ID, name, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
-        projekt.setStatus(status);
-        return repository.save(projekt).getProjektId();
-    }
-
-    private void ordneZu(long mitarbeiterId, long projektId) {
-        zuordnungRepository.save(new Projektzuordnung(mitarbeiterId, projektId, LocalDateTime.of(2026, 1, 1, 8, 0)));
-    }
 
     private List<Long> alleZugeordneten(long projektId) {
         return zuordnungRepository.findByProjektId(projektId).stream().map(Projektzuordnung::getMitarbeiterId).toList();

@@ -1,5 +1,6 @@
 package de.timecraft.projekte.service;
 
+import static de.timecraft.projekte.Testdaten.ordneZu;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -10,12 +11,10 @@ import de.timecraft.projekte.FesteUhr;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektFilter;
 import de.timecraft.projekte.model.ProjektStatus;
-import de.timecraft.projekte.model.Projektzuordnung;
 import de.timecraft.projekte.repository.ProjektRepository;
 import de.timecraft.projekte.repository.ProjektzuordnungRepository;
 import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -84,10 +83,10 @@ class ProjektServiceListeTest {
         altprojektId = speichere("Altprojekt WEBSITE 2020", "2020-01-01", "2020-12-31", ProjektStatus.ARCHIVIERT);
         rabattId = speichere("Rabatt-Aktion", "2026-07-01", "2026-09-30", ProjektStatus.AKTIV);
 
-        ordneZu(MITARBEITER_11, websiteId);
-        ordneZu(MITARBEITER_12, websiteId);
-        ordneZu(MITARBEITER_11, umbauId);
-        ordneZu(MITARBEITER_12, altprojektId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, umbauId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, altprojektId);
     }
 
     // ---------- Sichtbarkeit je Rolle (QA-M3-01) ----------
@@ -239,9 +238,5 @@ class ProjektServiceListeTest {
         Projekt projekt = new Projekt(EIGENTLICHE_PROJEKTLEITUNG_ID, name, null, LocalDate.parse(start), LocalDate.parse(ziel));
         projekt.setStatus(status);
         return repository.save(projekt).getProjektId();
-    }
-
-    private void ordneZu(long mitarbeiterId, long projektId) {
-        zuordnungRepository.save(new Projektzuordnung(mitarbeiterId, projektId, LocalDateTime.of(2026, 1, 1, 8, 0)));
     }
 }

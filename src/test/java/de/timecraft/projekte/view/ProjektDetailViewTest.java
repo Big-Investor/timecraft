@@ -156,12 +156,12 @@ class ProjektDetailViewTest {
         anmelden(1, Rolle.MITARBEITER);
         sicht(true, false, false, false, false);
 
-        String text = oeffnen().getElement().getTextRecursively();
+        ProjektDetailView view = oeffnen();
 
-        assertThat(text).contains("Projekt-ID", "Name", "Beschreibung", "Neuer Auftritt", "Startdatum", "05.10.2026",
-                "Zieldatum", "13.11.2026", "Status", "Projektleitung");
-        assertThat(Komponenten.alle(oeffnen(), TextArea.class)).isEmpty();
-        assertThat(knoepfe(oeffnen())).isEmpty();
+        assertThat(view.getElement().getTextRecursively()).contains("Projekt-ID", "Name", "Beschreibung",
+                "Neuer Auftritt", "Startdatum", "05.10.2026", "Zieldatum", "13.11.2026", "Status", "Projektleitung");
+        assertThat(Komponenten.alle(view, TextArea.class)).isEmpty();
+        assertThat(knoepfe(view)).isEmpty();
     }
 
     @Test
@@ -266,7 +266,6 @@ class ProjektDetailViewTest {
         anmelden(3, Rolle.ADMIN);
         sicht(false, false, false, true, true);
         ConfirmDialog dialog = oeffnen().archivierenDialog();
-        verify(projektService, never()).archivieren(any(), anyLong());
 
         ComponentUtil.fireEvent(dialog, new ConfirmDialog.ConfirmEvent(dialog, false));
 

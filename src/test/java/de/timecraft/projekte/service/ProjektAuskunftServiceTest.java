@@ -1,16 +1,15 @@
 package de.timecraft.projekte.service;
 
+import static de.timecraft.projekte.Testdaten.ordneZu;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.timecraft.projekte.api.ProjektInfo;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektStatus;
-import de.timecraft.projekte.model.Projektzuordnung;
 import de.timecraft.projekte.repository.ProjektRepository;
 import de.timecraft.projekte.repository.ProjektzuordnungRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,11 +75,11 @@ class ProjektAuskunftServiceTest {
         website.setAngebotspreis(new BigDecimal("1500.00"));
         repository.save(website);
 
-        ordneZu(MITARBEITER_11, websiteId);
-        ordneZu(MITARBEITER_12, websiteId);
-        ordneZu(MITARBEITER_11, umbauId);
-        ordneZu(MITARBEITER_11, altprojektId);
-        ordneZu(MITARBEITER_12, altprojektId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, umbauId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, altprojektId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, altprojektId);
     }
 
     // ---------- finde ----------
@@ -193,9 +192,5 @@ class ProjektAuskunftServiceTest {
         Projekt projekt = new Projekt(projektleitungId, name, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30));
         projekt.setStatus(status);
         return repository.save(projekt).getProjektId();
-    }
-
-    private void ordneZu(long mitarbeiterId, long projektId) {
-        zuordnungRepository.save(new Projektzuordnung(mitarbeiterId, projektId, LocalDateTime.of(2026, 1, 1, 8, 0)));
     }
 }
