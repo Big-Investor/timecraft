@@ -6,7 +6,11 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
-/** Keine Rechteprüfung hier: Die aufrufende Service-Schicht prüft die Rechte. */
+/**
+ * Keine Rechteprüfung hier: Die aufrufende Service-Schicht prüft die Rechte.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 public interface BuchungsAuskunft {
     Optional<BuchungInfo> buchung(long zeiteintragId);
     Optional<BuchungInfo> laufendeBuchung(long mitarbeiterId);
