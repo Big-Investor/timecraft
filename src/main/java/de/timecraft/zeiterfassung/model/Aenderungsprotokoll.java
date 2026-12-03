@@ -18,7 +18,7 @@ import jakarta.persistence.Table;
 /**
  * Unveraenderlich: keine Setter, das Repository bietet kein Update und kein Delete.
  *
- * @author Noah Cipa
+ * @author Bennet Antonio Brinkmeier
  */
 @Entity
 @Table(name = "aenderungsprotokoll")

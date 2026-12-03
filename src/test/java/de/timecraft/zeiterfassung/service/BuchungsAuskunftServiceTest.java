@@ -32,7 +32,7 @@ import de.timecraft.zeiterfassung.repository.AenderungsprotokollRepository;
 import de.timecraft.zeiterfassung.repository.PauseRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 class BuchungsAuskunftServiceTest {
 
     private static final Clock FESTE_UHR = Clock.fixed(Instant.parse("2026-11-15T08:30:00Z"), ZoneId.of("Europe/Berlin"));

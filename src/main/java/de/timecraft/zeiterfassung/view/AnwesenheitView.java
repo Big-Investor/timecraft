@@ -25,7 +25,7 @@ import de.timecraft.zeiterfassung.service.AnwesenheitService;
 import de.timecraft.zeiterfassung.view.Bausteine.Farbe;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "anwesenheit", layout = HauptLayout.class)
 @PageTitle("Wer ist da?")

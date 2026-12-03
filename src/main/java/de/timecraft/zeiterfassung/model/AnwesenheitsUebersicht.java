@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * Anzahl je Status ueber alle angezeigten Konten, die zum Filter passenden Personen und der Stand der Abfrage.
  *
- * @author Noah Cipa
+ * @author Bennet Antonio Brinkmeier
  */
 public record AnwesenheitsUebersicht(Map<StempelStatus, Integer> anzahlJeStatus, List<Anwesenheit> treffer,
         LocalTime stand) {

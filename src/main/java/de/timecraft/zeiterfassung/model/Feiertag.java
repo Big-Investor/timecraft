@@ -9,7 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Entity
 @Table(name = "feiertag")
 public class Feiertag {

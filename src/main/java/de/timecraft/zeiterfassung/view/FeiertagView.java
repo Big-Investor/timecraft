@@ -23,7 +23,7 @@ import de.timecraft.zeiterfassung.service.EingabeFehler;
 import de.timecraft.zeiterfassung.service.FeiertagService;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "feiertage", layout = HauptLayout.class)
 @PageTitle("Feiertage")

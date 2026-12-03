@@ -19,7 +19,7 @@ import de.timecraft.zeiterfassung.model.Zeiteintrag;
 import de.timecraft.zeiterfassung.repository.AenderungsprotokollRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Noah Cipa */
+/** @author Bennet Antonio Brinkmeier */
 @Service
 public class BuchungsAenderungService implements BuchungsAenderung {
 
