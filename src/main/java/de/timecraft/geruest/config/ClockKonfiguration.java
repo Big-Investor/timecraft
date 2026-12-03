@@ -5,6 +5,9 @@ import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * @author Tim Stukenbröker
+ */
 @Configuration
 public class ClockKonfiguration {
 

@@ -20,6 +20,8 @@ import java.util.Locale;
  * Rahmen aller Seiten: Seitenmenue links, Kopfzeile mit Seitentitel und angemeldeter Person.
  * Eine View benutzt ihn mit {@code @Route(value = "...", layout = HauptLayout.class)}.
  * Der Seitentitel der Kopfzeile kommt aus {@code @PageTitle} der View.
+ *
+ * @author Tim Stukenbröker
  */
 public class HauptLayout extends AppLayout implements AfterNavigationObserver {
 
