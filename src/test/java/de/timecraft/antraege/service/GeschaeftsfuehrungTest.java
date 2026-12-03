@@ -32,6 +32,8 @@ import org.springframework.test.context.ActiveProfiles;
 /**
  * Geschaeftsfuehrung in M5: Eigene Antraege sind sofort genehmigt, die Antraege der ihr unterstellten
  * Projektleitungen entscheidet sie selbst.
+ *
+ * @author Alper Sayar
  */
 @SpringBootTest
 @ActiveProfiles("test")
