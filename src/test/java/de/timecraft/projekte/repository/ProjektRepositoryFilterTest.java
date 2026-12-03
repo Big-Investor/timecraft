@@ -1,13 +1,12 @@
 package de.timecraft.projekte.repository;
 
+import static de.timecraft.projekte.Testdaten.ordneZu;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektFilter;
 import de.timecraft.projekte.model.ProjektStatus;
-import de.timecraft.projekte.model.Projektzuordnung;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,10 +55,10 @@ class ProjektRepositoryFilterTest {
         altprojektId = speichere("Altprojekt WEBSITE 2020", "2020-01-01", "2020-12-31", ProjektStatus.ARCHIVIERT);
         rabattId = speichere("50% Rabatt-Aktion", "2026-07-01", "2026-09-30", ProjektStatus.AKTIV);
 
-        ordneZu(MITARBEITER_11, websiteId);
-        ordneZu(MITARBEITER_12, websiteId);
-        ordneZu(MITARBEITER_11, umbauId);
-        ordneZu(MITARBEITER_12, altprojektId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, websiteId);
+        ordneZu(zuordnungRepository, MITARBEITER_11, umbauId);
+        ordneZu(zuordnungRepository, MITARBEITER_12, altprojektId);
         repository.flush();
     }
 
@@ -181,10 +180,6 @@ class ProjektRepositoryFilterTest {
         Projekt projekt = new Projekt(2L, name, null, LocalDate.parse(start), LocalDate.parse(ziel));
         projekt.setStatus(status);
         return repository.save(projekt).getProjektId();
-    }
-
-    private void ordneZu(long mitarbeiterId, long projektId) {
-        zuordnungRepository.save(new Projektzuordnung(mitarbeiterId, projektId, LocalDateTime.of(2026, 1, 1, 8, 0)));
     }
 
     private List<Projekt> mitarbeiter(long mitarbeiterId) {

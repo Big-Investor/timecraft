@@ -1,5 +1,8 @@
 package de.timecraft.projekte.service;
 
+import static de.timecraft.projekte.Testdaten.ordneZu;
+import static de.timecraft.projekte.Testdaten.person;
+import static de.timecraft.projekte.Testdaten.speichereProjekt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.times;
@@ -25,8 +28,6 @@ import de.timecraft.zeiterfassung.api.BuchungInfo;
 import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import de.timecraft.zeiterfassung.api.Standort;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,16 +102,16 @@ class TeamServiceTest {
         zeigeAn(person(CLARA, "Clara", "Zander", Rolle.MITARBEITER));
         zeigeAn(person(DIRK, "Dirk", "Draussen", Rolle.MITARBEITER));
 
-        websiteId = speichereProjekt("Website", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
-        altprojektId = speichereProjekt("Altprojekt", PROJEKTLEITUNG_ID, ProjektStatus.ARCHIVIERT);
-        shopId = speichereProjekt("Shop", FREMDE_PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
-        leerId = speichereProjekt("Leer", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
+        websiteId = speichereProjekt(repository, "Website", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
+        altprojektId = speichereProjekt(repository, "Altprojekt", PROJEKTLEITUNG_ID, ProjektStatus.ARCHIVIERT);
+        shopId = speichereProjekt(repository, "Shop", FREMDE_PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
+        leerId = speichereProjekt(repository, "Leer", PROJEKTLEITUNG_ID, ProjektStatus.AKTIV);
 
-        ordneZu(ANNA, websiteId);
-        ordneZu(BERND, websiteId);
-        ordneZu(CLARA, websiteId);
-        ordneZu(ANNA, altprojektId);
-        ordneZu(DIRK, shopId);
+        ordneZu(zuordnungRepository, ANNA, websiteId);
+        ordneZu(zuordnungRepository, BERND, websiteId);
+        ordneZu(zuordnungRepository, CLARA, websiteId);
+        ordneZu(zuordnungRepository, ANNA, altprojektId);
+        ordneZu(zuordnungRepository, DIRK, shopId);
 
         when(buchungsAuskunft.laufendeBuchungenAufProjekt(websiteId)).thenReturn(List.of(
                 buchung(ANNA, Standort.BUERO, ANNA_BEGINN),
@@ -338,25 +339,11 @@ class TeamServiceTest {
                 .map(TeamEintrag::name).toList();
     }
 
-    private MitarbeiterInfo person(long id, String vorname, String nachname, Rolle rolle) {
-        return new MitarbeiterInfo(id, "P" + id, vorname, nachname, rolle, true, null, null, null, null, null, 0);
-    }
-
     private void zeigeAn(MitarbeiterInfo info) {
         when(mitarbeiterAuskunft.finde(info.mitarbeiterId())).thenReturn(Optional.of(info));
     }
 
     private BuchungInfo buchung(long mitarbeiterId, Standort standort, Instant beginn) {
         return new BuchungInfo(mitarbeiterId * 100, mitarbeiterId, websiteId, standort, beginn, null, 0, 0, false);
-    }
-
-    private long speichereProjekt(String name, long projektleitungId, ProjektStatus status) {
-        Projekt projekt = new Projekt(projektleitungId, name, null, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
-        projekt.setStatus(status);
-        return repository.save(projekt).getProjektId();
-    }
-
-    private void ordneZu(long mitarbeiterId, long projektId) {
-        zuordnungRepository.save(new Projektzuordnung(mitarbeiterId, projektId, LocalDateTime.of(2026, 1, 1, 8, 0)));
     }
 }
