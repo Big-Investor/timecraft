@@ -150,7 +150,7 @@ class MitarbeiterPruefung {
         }
     }
 
-    private void urlaubPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
+    static void urlaubPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         Integer anspruch = daten.getUrlaubsanspruch();
         if (anspruch == null) {
             fehler.put(MitarbeiterDaten.URLAUBSANSPRUCH, "Bitte geben Sie den Urlaubsanspruch ein.");
