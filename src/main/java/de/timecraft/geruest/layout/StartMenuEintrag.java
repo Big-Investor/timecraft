@@ -4,7 +4,11 @@ import de.timecraft.benutzer.api.Rolle;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Menuepunkt "Start" fuer alle Rollen, immer der erste Punkt der Gruppe Zeit. */
+/**
+ * Menuepunkt "Start" fuer alle Rollen, immer der erste Punkt der Gruppe Zeit.
+ *
+ * @author Tim Stukenbröker
+ */
 @Component
 public class StartMenuEintrag implements MenuEintrag {
 

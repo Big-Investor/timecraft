@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Zeigt Benachrichtigungen in der Oberflaeche. Fehler erscheinen nur als verstaendlicher
  * deutscher Text, nie als Stacktrace.
+ *
+ * @author Tim Stukenbröker
  */
 public final class Meldungen {
 

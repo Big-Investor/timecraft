@@ -13,6 +13,8 @@ import java.util.Set;
  *
  * <p>Die Reihenfolge bestimmt auch die Gruppe im Menue: 100 bis 199 = ZEIT, 200 bis 299 = BETRIEB,
  * ab 300 = VERWALTUNG.
+ *
+ * @author Tim Stukenbröker
  */
 public interface MenuEintrag {
 

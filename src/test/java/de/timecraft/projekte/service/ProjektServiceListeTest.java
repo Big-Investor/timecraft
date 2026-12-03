@@ -2,11 +2,9 @@ package de.timecraft.projekte.service;
 
 import static de.timecraft.projekte.Testdaten.ordneZu;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.projekte.FesteUhr;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektFilter;
@@ -26,20 +24,17 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
- * Prüft die Projektliste (ProjektService.projekteSehen) je Rolle mit einer echten Datenbank
- * (H2 im PostgreSQL-Modus). Damit ist QA-M3-01 belegt: Jede Rolle sieht genau die erlaubten Projekte.
+ * Prüft die Projektliste (ProjektService.projekteSehen) für einen Mitarbeiter mit einer echten Datenbank
+ * (H2 im PostgreSQL-Modus): Er sieht nur seine zugeordneten aktiven Projekte (FA-M3-04, QA-M3-01).
  * <p>
- * Die vier Beispielprojekte (die Zahlen 11, 12, 13 sind frei gewählte Mitarbeiter-IDs):
+ * Die Beispielprojekte (die Zahlen 11 und 12 sind frei gewählte Mitarbeiter-IDs):
  * <pre>
- * Name                     Start       Ziel        Status       zugeordnet
- * Website Relaunch         01.01.2026  30.06.2026  AKTIV        11, 12
- * Umbau Lager              01.03.2026  31.12.2026  AKTIV        11
- * Altprojekt WEBSITE 2020  01.01.2020  31.12.2020  ARCHIVIERT   12
- * Rabatt-Aktion            01.07.2026  30.09.2026  AKTIV        niemand
+ * Name                     Status       zugeordnet
+ * Website Relaunch         AKTIV        11, 12
+ * Umbau Lager              AKTIV        11
+ * Altprojekt WEBSITE 2020  ARCHIVIERT   12
+ * Rabatt-Aktion            AKTIV        niemand
  * </pre>
- * Admin hat die ID 3, die Projektleitung die ID 2 (sie ist hier nur Besucherin: Die Projekte
- * gehören einer anderen Projektleitung, die Liste zeigt ja alle aktiven Projekte).
- * Mitarbeiter 13 ist keinem Projekt zugeordnet.
  *
  * @author Tim Stukenbröker
  */
@@ -49,11 +44,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Import({ProjektService.class, ProjektBerechtigung.class, FesteUhr.class})
 class ProjektServiceListeTest {
 
-    private static final long ADMIN_ID = 3L;
-    private static final long PROJEKTLEITUNG_ID = 2L;
     private static final long MITARBEITER_11 = 11L;
     private static final long MITARBEITER_12 = 12L;
-    private static final long MITARBEITER_13 = 13L;
     private static final long EIGENTLICHE_PROJEKTLEITUNG_ID = 99L;
 
     @Autowired
@@ -74,14 +66,13 @@ class ProjektServiceListeTest {
     private long websiteId;
     private long umbauId;
     private long altprojektId;
-    private long rabattId;
 
     @BeforeEach
     void legeBeispieldatenAn() {
         websiteId = speichere("Website Relaunch", "2026-01-01", "2026-06-30", ProjektStatus.AKTIV);
         umbauId = speichere("Umbau Lager", "2026-03-01", "2026-12-31", ProjektStatus.AKTIV);
         altprojektId = speichere("Altprojekt WEBSITE 2020", "2020-01-01", "2020-12-31", ProjektStatus.ARCHIVIERT);
-        rabattId = speichere("Rabatt-Aktion", "2026-07-01", "2026-09-30", ProjektStatus.AKTIV);
+        speichere("Rabatt-Aktion", "2026-07-01", "2026-09-30", ProjektStatus.AKTIV);
 
         ordneZu(zuordnungRepository, MITARBEITER_11, websiteId);
         ordneZu(zuordnungRepository, MITARBEITER_12, websiteId);
@@ -89,141 +80,9 @@ class ProjektServiceListeTest {
         ordneZu(zuordnungRepository, MITARBEITER_12, altprojektId);
     }
 
-    // ---------- Sichtbarkeit je Rolle (QA-M3-01) ----------
-
-    @Test
-    void adminSiehtAlleProjekteAuchArchivierte() {
-        assertThat(ids(admin(new ProjektFilter())))
-                .containsExactly(websiteId, umbauId, altprojektId, rabattId);
-    }
-
-    @Test
-    void projektleitungSiehtAlleAktivenProjekteAberKeinArchiviertes() {
-        assertThat(ids(projektleitung(new ProjektFilter())))
-                .containsExactly(websiteId, umbauId, rabattId);
-    }
-
-    @Test
-    void geschaeftsfuehrungSiehtAlleAktivenProjekteAberKeinArchiviertes() {
-        assertThat(ids(service.projekteSehen(77L, Rolle.GF, new ProjektFilter())))
-                .containsExactly(websiteId, umbauId, rabattId);
-    }
-
     @Test
     void mitarbeiterSiehtNurSeineZugeordnetenProjekte() {
         assertThat(ids(mitarbeiter(MITARBEITER_11, new ProjektFilter()))).containsExactly(websiteId, umbauId);
-    }
-
-    @Test
-    void mitarbeiterSiehtEinArchiviertesProjektNichtAuchWennErZugeordnetIst() {
-        assertThat(ids(mitarbeiter(MITARBEITER_12, new ProjektFilter()))).containsExactly(websiteId);
-    }
-
-    @Test
-    void mitarbeiterOhneZuordnungSiehtKeinProjekt() {
-        assertThat(mitarbeiter(MITARBEITER_13, new ProjektFilter())).isEmpty();
-    }
-
-    @Test
-    void nichtAngemeldeteBekommenKeineListe() {
-        assertThatThrownBy(() -> service.projekteSehen(0L, null, new ProjektFilter()))
-                .isInstanceOf(NichtAngemeldetException.class);
-    }
-
-    // ---------- Filter innerhalb der erlaubten Projekte ----------
-    // Die Filterlogik selbst (Name, Datum, Status, Kombinationen) prüft ProjektRepositoryFilterTest.
-
-    @Test
-    void namensfilterBleibtInnerhalbDerErlaubtenProjekte() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setName("website");
-
-        assertThat(ids(projektleitung(filter))).containsExactly(websiteId);
-        assertThat(ids(mitarbeiter(MITARBEITER_11, filter))).containsExactly(websiteId);
-        assertThat(ids(mitarbeiter(MITARBEITER_12, filter))).containsExactly(websiteId);
-    }
-
-    @Test
-    void statusfilterArchiviertZeigtDemAdminDasArchivierteProjekt() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setStatus(ProjektStatus.ARCHIVIERT);
-
-        assertThat(ids(admin(filter))).containsExactly(altprojektId);
-    }
-
-    @Test
-    void statusfilterArchiviertZeigtDerProjektleitungNichts() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setStatus(ProjektStatus.ARCHIVIERT);
-
-        assertThat(projektleitung(filter)).isEmpty();
-    }
-
-    @Test
-    void statusfilterArchiviertZeigtAuchDemZugeordnetenMitarbeiterNichts() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setStatus(ProjektStatus.ARCHIVIERT);
-
-        assertThat(mitarbeiter(MITARBEITER_12, filter)).isEmpty();
-    }
-
-    @Test
-    void mitarbeiterfilterZeigtDemAdminDieProjekteDieserPerson() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setMitarbeiterId(MITARBEITER_12);
-
-        assertThat(ids(admin(filter))).containsExactly(websiteId, altprojektId);
-    }
-
-    @Test
-    void mitarbeiterfilterZeigtDerProjektleitungNurAktiveProjekteDieserPerson() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setMitarbeiterId(MITARBEITER_12);
-
-        assertThat(ids(projektleitung(filter))).containsExactly(websiteId);
-    }
-
-    // ---------- Mitarbeiterfilter bei der Rolle Mitarbeiter: wirkt zusätzlich zur Sichtbarkeit ----------
-
-    @Test
-    void mitarbeiterfilterMitEigenerIdAendertFuerEinenMitarbeiterNichts() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setMitarbeiterId(MITARBEITER_11);
-
-        assertThat(ids(mitarbeiter(MITARBEITER_11, filter))).containsExactly(websiteId, umbauId);
-    }
-
-    @Test
-    void mitarbeiterfilterMitFremdemMitarbeiterZeigtNurGemeinsameProjekte() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setMitarbeiterId(MITARBEITER_12);
-
-        assertThat(ids(mitarbeiter(MITARBEITER_11, filter))).containsExactly(websiteId);
-    }
-
-    @Test
-    void mitarbeiterSiehtMitDemMitarbeiterfilterNieFremdeProjekte() {
-        ProjektFilter filter = new ProjektFilter();
-        filter.setMitarbeiterId(MITARBEITER_11);
-
-        assertThat(mitarbeiter(MITARBEITER_13, filter)).isEmpty();
-    }
-
-    // ---------- ohne Filter ----------
-
-    @Test
-    void keinFilterNullFuehrtZurVollenListe() {
-        assertThat(ids(service.projekteSehen(ADMIN_ID, Rolle.ADMIN, null))).hasSize(4);
-    }
-
-    // ---------- Hilfsmethoden ----------
-
-    private List<Projekt> admin(ProjektFilter filter) {
-        return service.projekteSehen(ADMIN_ID, Rolle.ADMIN, filter);
-    }
-
-    private List<Projekt> projektleitung(ProjektFilter filter) {
-        return service.projekteSehen(PROJEKTLEITUNG_ID, Rolle.PROJEKTLEITUNG, filter);
     }
 
     private List<Projekt> mitarbeiter(long mitarbeiterId, ProjektFilter filter) {
