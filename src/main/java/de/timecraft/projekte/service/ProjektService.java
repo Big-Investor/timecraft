@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,16 +56,10 @@ public class ProjektService {
     private final BuchungsAuskunft buchungsAuskunft;
     private final Clock clock;
 
-    /**
-     * "@Lazy" heißt: Spring besorgt sich die MitarbeiterAuskunft (Modul M1) und die BuchungsAuskunft
-     * (Modul M2) erst, wenn sie zum ersten Mal gebraucht werden. Das war nötig, solange M1 und M2 in
-     * diesem Branch fehlten. Heute gibt es beide Module, und der Start klappt auch ohne "@Lazy"
-     * (ausprobiert am 01.12.2026). Es ist also nur noch Vorsicht, keine Notwendigkeit mehr.
-     * Die Uhr (Europe/Berlin) kommt aus dem Gerüst, damit Tests die Zeit festlegen können.
-     */
+    /** Die Uhr (Europe/Berlin) kommt aus dem Gerüst, damit Tests die Zeit festlegen können. */
     public ProjektService(ProjektRepository repository, ProjektzuordnungRepository zuordnungRepository,
-            ProjektBerechtigung berechtigung, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft,
-            @Lazy BuchungsAuskunft buchungsAuskunft, Clock clock) {
+            ProjektBerechtigung berechtigung, MitarbeiterAuskunft mitarbeiterAuskunft,
+            BuchungsAuskunft buchungsAuskunft, Clock clock) {
         this.repository = repository;
         this.zuordnungRepository = zuordnungRepository;
         this.berechtigung = berechtigung;

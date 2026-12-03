@@ -13,6 +13,7 @@ import de.timecraft.projekte.model.ProjektStatus;
 import de.timecraft.projekte.model.Projektzuordnung;
 import de.timecraft.projekte.repository.ProjektRepository;
 import de.timecraft.projekte.repository.ProjektzuordnungRepository;
+import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -67,6 +68,9 @@ class ProjektServiceListeTest {
 
     @MockitoBean
     private MitarbeiterAuskunft mitarbeiterAuskunft;
+
+    @MockitoBean
+    private BuchungsAuskunft buchungsAuskunft;
 
     private long websiteId;
     private long umbauId;
