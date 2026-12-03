@@ -8,6 +8,8 @@ import java.time.Instant;
  * Buchung nicht laufend) und schreibt Buchung + Protokoll in EINER Transaktion.
  * Bei Fehlern: Fachausnahme mit verständlicher deutscher Meldung, nichts wird gespeichert.
  * Rechte und Projektregeln (wer darf ändern, Zielprojekt aktiv/zugeordnet) prüft der Aufrufer.
+ *
+ * @author Bennet Antonio Brinkmeier
  */
 public interface BuchungsAenderung {
     void aendern(long zeiteintragId, Instant beginn, Instant ende, Standort standort, Long projektId,

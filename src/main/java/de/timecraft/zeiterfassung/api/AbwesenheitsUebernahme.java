@@ -4,7 +4,11 @@ package de.timecraft.zeiterfassung.api;
 import java.time.LocalDate;
 import java.util.Optional;
 
-/** Wird von M5 innerhalb dessen Transaktion aufgerufen (Genehmigung muss atomar sein). */
+/**
+ * Wird von M5 innerhalb dessen Transaktion aufgerufen (Genehmigung muss atomar sein).
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 public interface AbwesenheitsUebernahme {
     /** Urlaubstage im Zeitraum ohne Feiertage und arbeitsfreie Tage laut Arbeitszeitmodell. */
     int urlaubstage(long mitarbeiterId, LocalDate von, LocalDate bis);
