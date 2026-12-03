@@ -116,7 +116,8 @@ public class AntragFormular extends Div {
     // ---------- Aufbau ----------
 
     private void felderEinrichten() {
-        typ.setItems(Antragstyp.values());
+        typ.setItems(Antragstyp.ZEITKORREKTUR, Antragstyp.URLAUB, Antragstyp.KRANKHEIT,
+                Antragstyp.SONSTIGE_ABWESENHEIT, Antragstyp.STORNO);
         typ.setItemLabelGenerator(AntragTexte::auswahlname);
         typ.addValueChangeListener(ereignis -> typGewechselt());
 
@@ -184,6 +185,7 @@ public class AntragFormular extends Div {
             case KRANKHEIT -> "zur Krankheit";
             case SONSTIGE_ABWESENHEIT -> "zur sonstigen Abwesenheit";
             case STORNO -> "zur Änderung / Storno";
+            case MATERIALANPASSUNG -> "zur Materialanpassung";
         });
         begruendung.setLabel("Begründung (optional)");
         absenden.setEnabled(gewaehlt != Antragstyp.STORNO || inBearbeitung != null || bezug.getValue() != null);

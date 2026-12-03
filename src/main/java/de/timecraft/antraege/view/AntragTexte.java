@@ -8,10 +8,13 @@ import de.timecraft.antraege.model.Antragstyp;
 import de.timecraft.antraege.model.Zeitkorrekturantrag;
 import de.timecraft.antraege.service.AntragAnsicht;
 import de.timecraft.zeiterfassung.api.Standort;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Deutsche Anzeigetexte und Status-Kennzeichen fuer die Views von M5 (nur Darstellung, keine Fachregeln).
@@ -23,7 +26,7 @@ final class AntragTexte {
     static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
     static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     static final DateTimeFormatter TAG_MONAT = DateTimeFormatter.ofPattern("dd.MM.");
-    static final DateTimeFormatter WOCHENTAG_DATUM = DateTimeFormatter.ofPattern("EE dd.MM.yyyy", java.util.Locale.GERMAN);
+    static final DateTimeFormatter WOCHENTAG_DATUM = DateTimeFormatter.ofPattern("EE dd.MM.yyyy", Locale.GERMAN);
     static final DateTimeFormatter UHRZEIT = DateTimeFormatter.ofPattern("HH:mm");
     static final DateTimeFormatter DATUM_UHRZEIT = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm");
 
@@ -81,8 +84,12 @@ final class AntragTexte {
 
     /** Status als farbiges Kennzeichen (Lumo-Badge). Fuer den Antragsteller heisst OFFEN "beantragt". */
     static Span statusKennzeichen(AntragAnsicht ansicht, boolean sichtDesAntragstellers) {
-        Antragsstatus status = ansicht.antrag().getStatus();
-        Span kennzeichen = new Span(statustext(ansicht, sichtDesAntragstellers));
+        return statusKennzeichen(ansicht.antrag().getStatus(), statustext(ansicht, sichtDesAntragstellers));
+    }
+
+    /** Kennzeichen mit eigenem Text, z. B. fuer Materialantraege aus M4 in der Pruefansicht. */
+    static Span statusKennzeichen(Antragsstatus status, String text) {
+        Span kennzeichen = new Span(text);
         kennzeichen.getElement().getThemeList().add("badge");
         switch (status) {
             case OFFEN -> kennzeichen.getElement().getThemeList().add("warning");
@@ -100,6 +107,21 @@ final class AntragTexte {
             case ABGELEHNT -> "abgelehnt";
             case ZURUECKGEZOGEN -> "zurückgezogen";
         };
+    }
+
+    /** Menge mit Einheit ohne unnoetige Nachkommastellen, z. B. "2,5 m²". */
+    static String menge(BigDecimal menge, String einheit) {
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.GERMANY);
+        format.setMaximumFractionDigits(2);
+        return format.format(menge) + " " + einheit;
+    }
+
+    /** Betrag in Euro, z. B. "1.105,00 €". */
+    static String euro(BigDecimal betrag) {
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.GERMANY);
+        format.setMinimumFractionDigits(2);
+        format.setMaximumFractionDigits(2);
+        return format.format(betrag) + " €";
     }
 
     static String standort(Standort standort) {

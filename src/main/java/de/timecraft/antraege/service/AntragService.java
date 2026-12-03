@@ -15,6 +15,8 @@ import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.api.ProjektAuskunft;
+import de.timecraft.material.api.MaterialantragInfo;
+import de.timecraft.material.api.MaterialantragPruefung;
 import de.timecraft.projekte.api.ProjektInfo;
 import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import de.timecraft.zeiterfassung.api.BuchungInfo;
@@ -24,7 +26,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -48,12 +52,13 @@ public class AntragService {
     private final ProjektAuskunft projektAuskunft;
     private final Clock clock;
     private final EntscheidungService entscheidung;
+    private final MaterialantragPruefung materialantraege;
 
-    /** "@Lazy": Spring holt die Schnittstellen von M2 erst beim ersten Aufruf (wie M3 und M6). */
+    /** "@Lazy": Spring holt die Schnittstellen von M2 und M4 erst beim ersten Aufruf (wie M3 und M6). */
     public AntragService(AntragRepository repository, AntragRegelnService regeln,
             MitarbeiterAuskunft mitarbeiterAuskunft, @Lazy BuchungsAuskunft buchungsAuskunft,
             @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, ProjektAuskunft projektAuskunft, Clock clock,
-            EntscheidungService entscheidung) {
+            EntscheidungService entscheidung, @Lazy MaterialantragPruefung materialantraege) {
         this.repository = repository;
         this.regeln = regeln;
         this.mitarbeiterAuskunft = mitarbeiterAuskunft;
@@ -62,6 +67,7 @@ public class AntragService {
         this.projektAuskunft = projektAuskunft;
         this.clock = clock;
         this.entscheidung = entscheidung;
+        this.materialantraege = materialantraege;
     }
 
     // ---------- Erstellen (UC-M5-02) ----------
@@ -217,10 +223,43 @@ public class AntragService {
 
     // ---------- Auswahllisten fuer das Formular ----------
 
-    /** Personen, fuer deren Antraege die Projektleitung zustaendig ist (Filter "Mitarbeiter"). */
+    /**
+     * Gemeinsame Liste der Seite "Anträge prüfen": die zustaendigen M5-Antraege und die Materialantraege
+     * aus M4, fuer die die Person entscheiden darf (verantwortete Projekte, Regel von M4), neueste zuerst.
+     * Bei Materialantraegen filtert der Zeitraum nach dem Tag der Einreichung.
+     */
+    @Transactional(readOnly = true)
+    public List<Pruefeintrag> pruefliste(long projektleitungId, Rolle rolle, AntragFilter filter) {
+        AntragRechte.pruefeProjektleitung(rolle);
+        List<Pruefeintrag> eintraege = new ArrayList<>();
+        for (AntragAnsicht ansicht : zustaendigeAntraege(projektleitungId, rolle, filter)) {
+            eintraege.add(new Pruefeintrag(ansicht, null, ansicht.antragstellerName(), ansicht.entscheiderName()));
+        }
+        for (MaterialantragInfo material : materialantraege.antraegeZurPruefung(projektleitungId, rolle)) {
+            if (passt(material, filter)) {
+                eintraege.add(new Pruefeintrag(null, material, name(material.antragstellerId()),
+                        material.entscheiderId() == null ? null : name(material.entscheiderId())));
+            }
+        }
+        eintraege.sort(Comparator.comparing(Pruefeintrag::eingereichtAm).reversed());
+        return eintraege;
+    }
+
+    /**
+     * Personen fuer den Filter "Mitarbeiter": das Team der Projektleitung und die Antragsteller der
+     * Materialantraege, die sie pruefen darf, nach Namen sortiert.
+     */
     public List<MitarbeiterInfo> zugeordneteMitarbeiter(long projektleitungId, Rolle rolle) {
         AntragRechte.pruefeProjektleitung(rolle);
-        return teamVon(projektleitungId);
+        Map<Long, MitarbeiterInfo> personen = new LinkedHashMap<>();
+        teamVon(projektleitungId).forEach(person -> personen.put(person.mitarbeiterId(), person));
+        for (MaterialantragInfo material : materialantraege.antraegeZurPruefung(projektleitungId, rolle)) {
+            mitarbeiterAuskunft.finde(material.antragstellerId())
+                    .ifPresent(person -> personen.putIfAbsent(person.mitarbeiterId(), person));
+        }
+        return personen.values().stream()
+                .sorted(Comparator.comparing(MitarbeiterInfo::nachname).thenComparing(MitarbeiterInfo::vorname))
+                .toList();
     }
 
     /** Eigene abgeschlossene Buchungen, die den Tag beruehren (Auswahl fuer die Zeitkorrektur). */
@@ -362,6 +401,16 @@ public class AntragService {
         return zeitraum != null
                 && (filter.von() == null || !zeitraum[1].isBefore(filter.von()))
                 && (filter.bis() == null || !zeitraum[0].isAfter(filter.bis()));
+    }
+
+    /** Filter fuer Materialantraege; als Zeitraum zaehlt der Tag der Einreichung. */
+    private boolean passt(MaterialantragInfo material, AntragFilter filter) {
+        LocalDate eingereicht = LocalDate.ofInstant(material.eingereichtAm(), clock.getZone());
+        return (filter.typ() == null || filter.typ() == Antragstyp.MATERIALANPASSUNG)
+                && (filter.status() == null || filter.status() == material.status())
+                && (filter.mitarbeiterId() == null || filter.mitarbeiterId() == material.antragstellerId())
+                && (filter.von() == null || !eingereicht.isBefore(filter.von()))
+                && (filter.bis() == null || !eingereicht.isAfter(filter.bis()));
     }
 
     /** Abwesenheit: von bis bis; Zeitkorrektur: Tag der Buchung; Storno: Zeitraum der stornierten Abwesenheit. */

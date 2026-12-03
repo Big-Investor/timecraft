@@ -24,10 +24,12 @@ import de.timecraft.antraege.service.AntragAnsicht;
 import de.timecraft.antraege.service.AntragFilter;
 import de.timecraft.antraege.service.AntragService;
 import de.timecraft.antraege.service.EntscheidungService;
+import de.timecraft.antraege.service.Pruefeintrag;
 import de.timecraft.benutzer.api.MitarbeiterInfo;
 import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.geruest.layout.HauptLayout;
+import de.timecraft.material.api.MaterialantragInfo;
 import de.timecraft.zeiterfassung.api.BuchungInfo;
 import jakarta.annotation.security.RolesAllowed;
 import java.util.ArrayList;
@@ -37,6 +39,8 @@ import java.util.List;
  * Seite "Anträge prüfen" nach Mockup "M5 · Anträge prüfen (Leitung)": Filter, Liste der
  * zustaendigen Antraege, Details mit allen Pruefdaten, Genehmigen oder Ablehnen
  * (FA-M5-10 bis FA-M5-12). Entscheidung aus der Liste: Antrag anklicken, Knopf druecken.
+ * Die Liste enthaelt auch die Materialanpassungsantraege aus M4 (Schnittstelle MaterialantragPruefung),
+ * damit die Projektleitung alle Antraege an einer Stelle entscheidet.
  *
  * @author Alper Sayar
  */
@@ -58,7 +62,7 @@ public class AntragPruefungView extends VerticalLayout {
     private final Select<MitarbeiterInfo> mitarbeiter = new Select<>();
     private final DatePicker von = Datumsfelder.datum("Zeitraum von");
     private final DatePicker bis = Datumsfelder.datum("bis");
-    private final Grid<AntragAnsicht> liste = new Grid<>();
+    private final Grid<Pruefeintrag> liste = new Grid<>();
     private final Div details = new Div();
 
     public AntragPruefungView(AntragService antragService, EntscheidungService entscheidungService,
@@ -114,18 +118,22 @@ public class AntragPruefungView extends VerticalLayout {
     private void aktualisieren(Long auswahl) {
         try {
             MitarbeiterInfo person = mitarbeiter.getValue();
-            List<AntragAnsicht> antraege = antragService.zustaendigeAntraege(sitzung.mitarbeiterId(), sitzung.rolle(),
+            List<Pruefeintrag> antraege = antragService.pruefliste(sitzung.mitarbeiterId(), sitzung.rolle(),
                     new AntragFilter(typ.getValue(), status.getValue(), person == null ? null : person.mitarbeiterId(),
                             von.getValue(), bis.getValue()));
             liste.setItems(antraege);
-            antraege.stream().filter(ansicht -> ansicht.antrag().getId().equals(auswahl)).findFirst()
+            antraege.stream().filter(eintrag -> auswahl != null && eintrag.antragId() == auswahl).findFirst()
                     .ifPresentOrElse(liste::select, () -> detailsZeigen(null));
         } catch (RuntimeException fehler) {
             Meldungen.fehler(fehler);
         }
     }
 
-    private Component listeneintrag(AntragAnsicht ansicht) {
+    private Component listeneintrag(Pruefeintrag eintrag) {
+        if (eintrag.istMaterial()) {
+            return materialListeneintrag(eintrag);
+        }
+        AntragAnsicht ansicht = eintrag.antrag();
         Span titel = new Span(ansicht.typ() == Antragstyp.KRANKHEIT ? "Krankmeldung" : ansicht.typ().bezeichnung());
         titel.getStyle().set("font-weight", "700");
         Span eingereicht = new Span(AntragTexte.tag(ansicht.antrag().getEingereichtAm()).format(AntragTexte.TAG_MONAT));
@@ -138,21 +146,26 @@ public class AntragPruefungView extends VerticalLayout {
         if (ansicht.urlaubstage() != null) {
             zeile += " (" + ansicht.urlaubstage() + " Tage)";
         }
-        Div eintrag = new Div(kopf, new Div(new Span(zeile)));
+        Div inhalt = new Div(kopf, new Div(new Span(zeile)));
         if (ansicht.abwesendImTeam() != null && ansicht.abwesendImTeam() > 0) {
             Span team = new Span(teamhinweis(ansicht));
             team.getElement().getThemeList().add("badge warning small");
-            eintrag.add(new Div(team));
+            inhalt.add(new Div(team));
         }
-        return eintrag;
+        return inhalt;
     }
 
-    private void detailsZeigen(AntragAnsicht ansicht) {
+    private void detailsZeigen(Pruefeintrag eintrag) {
         details.removeAll();
-        details.setVisible(ansicht != null);
-        if (ansicht == null) {
+        details.setVisible(eintrag != null);
+        if (eintrag == null) {
             return;
         }
+        if (eintrag.istMaterial()) {
+            materialDetailsZeigen(eintrag);
+            return;
+        }
+        AntragAnsicht ansicht = eintrag.antrag();
         H3 titel = new H3(ansicht.typ().bezeichnung() + " · " + ansicht.antragstellerName());
         HorizontalLayout kopf = new HorizontalLayout(titel, AntragTexte.statusKennzeichen(ansicht, false));
         kopf.setWidthFull();
@@ -256,6 +269,87 @@ public class AntragPruefungView extends VerticalLayout {
             } else {
                 entscheidungService.ablehnen(sitzung.mitarbeiterId(), sitzung.rolle(), antragId, hinweis);
                 Meldungen.erfolg("Der Antrag wurde abgelehnt.");
+            }
+            aktualisieren(antragId);
+        } catch (RuntimeException fehler) {
+            Meldungen.fehler(fehler);
+        }
+    }
+
+    // ---------- Materialanpassungsantraege aus M4 ----------
+
+    private Component materialListeneintrag(Pruefeintrag eintrag) {
+        MaterialantragInfo material = eintrag.material();
+        Span titel = new Span(Antragstyp.MATERIALANPASSUNG.bezeichnung());
+        titel.getStyle().set("font-weight", "700");
+        Span eingereicht = new Span(AntragTexte.tag(material.eingereichtAm()).format(AntragTexte.TAG_MONAT));
+        HorizontalLayout kopf = new HorizontalLayout(titel, eingereicht);
+        kopf.setWidthFull();
+        kopf.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        String zeile = eintrag.antragstellerName() + " · " + material.projektname() + " · +"
+                + AntragTexte.menge(material.zusatzmenge(), material.einheit()) + " " + material.material();
+        return new Div(kopf, new Div(new Span(zeile)));
+    }
+
+    private void materialDetailsZeigen(Pruefeintrag eintrag) {
+        MaterialantragInfo material = eintrag.material();
+        H3 titel = new H3(Antragstyp.MATERIALANPASSUNG.bezeichnung() + " · " + eintrag.antragstellerName());
+        HorizontalLayout kopf = new HorizontalLayout(titel,
+                AntragTexte.statusKennzeichen(material.status(), statusname(material.status())));
+        kopf.setWidthFull();
+        kopf.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        Span unterzeile = new Span("Antrag A-" + material.antragId() + " · eingereicht "
+                + AntragTexte.datumUhrzeit(material.eingereichtAm()));
+        List<Vergleich> zeilen = List.of(
+                new Vergleich("Projekt", material.projektname(), ""),
+                new Vergleich("Material", material.material(), ""),
+                new Vergleich("Soll-Menge bisher", AntragTexte.menge(material.alteMenge(), material.einheit()), ""),
+                new Vergleich("Zusätzlich", AntragTexte.menge(material.zusatzmenge(), material.einheit()), ""),
+                new Vergleich("Soll-Menge neu", AntragTexte.menge(material.neueMenge(), material.einheit()), ""),
+                new Vergleich("Kostendifferenz", AntragTexte.euro(material.kostendifferenz()), ""));
+        Grid<Vergleich> tabelle = new Grid<>();
+        tabelle.addColumn(Vergleich::feld).setHeader("Feld");
+        tabelle.addColumn(Vergleich::bisher).setHeader("Angabe").setFlexGrow(2);
+        tabelle.setItems(zeilen);
+        tabelle.setAllRowsVisible(true);
+        details.add(kopf, unterzeile, tabelle);
+        if (material.begruendung() != null) {
+            details.add(new Div(new Span("Begründung: " + material.begruendung())));
+        }
+        if (material.status() == Antragsstatus.OFFEN) {
+            details.add(materialEntscheidungsbereich(material.antragId()));
+        } else if (eintrag.entscheiderName() != null && material.entschiedenAm() != null) {
+            String text = "Entschieden von " + eintrag.entscheiderName() + " am "
+                    + AntragTexte.datumUhrzeit(material.entschiedenAm());
+            String hinweis = material.entscheidungshinweis();
+            details.add(new Div(new Span(hinweis == null ? text : text + ": „" + hinweis + "“")));
+        }
+    }
+
+    /** Bei Materialantraegen verlangt M4 fuer die Ablehnung einen Kommentar. */
+    private Component materialEntscheidungsbereich(long antragId) {
+        TextArea kommentar = new TextArea("Entscheidungshinweis (Pflicht bei Ablehnung)");
+        kommentar.setPlaceholder("z. B. Grund für eine Ablehnung");
+        kommentar.setMaxLength(255);
+        kommentar.setWidthFull();
+        Button ablehnen = new Button("Ablehnen", ereignis -> materialEntscheiden(antragId, false, kommentar.getValue()));
+        ablehnen.addThemeVariants(ButtonVariant.LUMO_ERROR);
+        Button genehmigen = new Button("Genehmigen", ereignis -> materialEntscheiden(antragId, true, null));
+        genehmigen.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+        HorizontalLayout knoepfe = new HorizontalLayout(ablehnen, genehmigen);
+        knoepfe.setWidthFull();
+        knoepfe.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        return new Div(kommentar, knoepfe);
+    }
+
+    private void materialEntscheiden(long antragId, boolean genehmigt, String kommentar) {
+        try {
+            if (genehmigt) {
+                entscheidungService.materialGenehmigen(sitzung.mitarbeiterId(), sitzung.rolle(), antragId);
+                Meldungen.erfolg("Der Materialantrag wurde genehmigt.");
+            } else {
+                entscheidungService.materialAblehnen(sitzung.mitarbeiterId(), sitzung.rolle(), antragId, kommentar);
+                Meldungen.erfolg("Der Materialantrag wurde abgelehnt.");
             }
             aktualisieren(antragId);
         } catch (RuntimeException fehler) {

@@ -9,6 +9,7 @@ import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
+import de.timecraft.material.api.MaterialantragInfo;
 import de.timecraft.material.fake.FakeMitarbeiterAuskunft;
 import de.timecraft.material.fake.FakeProjektAuskunft;
 import de.timecraft.material.model.Einheit;
@@ -495,5 +496,80 @@ class AnpassungsantragServiceTest {
         assertThat(neuGeladen(eigener.getId()).getStatus()).isEqualTo(Antragsstatus.GENEHMIGT);
         assertThat(service.projekteFuerMehrbedarf(8, Rolle.GF)).extracting(Projektauswahl::projektId)
                 .containsExactly(KUECHE);
+    }
+
+    // --- Schnittstelle MaterialantragPruefung fuer die Pruefansicht von M5 (alle folgenden Tests: Alper Sayar) ---
+
+    /** @author Alper Sayar */
+    @Test
+    void pruefansichtZeigtAntraegeDerVerantwortetenProjekteMitAltUndNeuwert() {
+        Materialanpassungsantrag offen = antragVonJonas();
+        Materialanpassungsantrag freigegeben = antragVonJonas();
+        service.freigeben(LENA_PL, Rolle.PROJEKTLEITUNG, freigegeben.getId());
+        entityManager.flush();
+
+        List<MaterialantragInfo> liste = service.antraegeZurPruefung(LENA_PL, Rolle.PROJEKTLEITUNG);
+
+        assertThat(liste).extracting(MaterialantragInfo::antragId)
+                .containsExactlyInAnyOrder(offen.getId(), freigegeben.getId());
+        MaterialantragInfo info = liste.stream().filter(i -> i.antragId() == offen.getId()).findFirst().orElseThrow();
+        assertThat(info.antragstellerId()).isEqualTo(JONAS);
+        assertThat(info.projektId()).isEqualTo(KUECHE);
+        assertThat(info.projektname()).isEqualTo("Projekt 1024");
+        assertThat(info.material()).isEqualTo("Multiplex Birke 18 mm");
+        assertThat(info.einheit()).isEqualTo("m²");
+        assertThat(info.alteMenge()).isEqualByComparingTo("18.50");
+        assertThat(info.neueMenge()).isEqualByComparingTo("21.00");
+        assertThat(info.kostendifferenz()).isEqualByComparingTo("105.00");
+        assertThat(info.status()).isEqualTo(Antragsstatus.OFFEN);
+        MaterialantragInfo genehmigt = liste.stream().filter(i -> i.antragId() == freigegeben.getId()).findFirst()
+                .orElseThrow();
+        assertThat(genehmigt.status()).isEqualTo(Antragsstatus.GENEHMIGT);
+        assertThat(genehmigt.alteMenge()).isEqualByComparingTo("16.00");
+        assertThat(genehmigt.neueMenge()).isEqualByComparingTo("18.50");
+        assertThat(genehmigt.entscheiderId()).isEqualTo(LENA_PL);
+    }
+
+    /** @author Alper Sayar */
+    @Test
+    void pruefansichtZeigtBeiMehrerenGenehmigungenDenStandZumJeweiligenAntrag() {
+        Materialanpassungsantrag erster = antragVonJonas();
+        Materialanpassungsantrag zweiter = antragVonJonas();
+        Materialanpassungsantrag offen = antragVonJonas();
+        Materialanpassungsantrag abgelehnt = antragVonJonas();
+        service.freigeben(LENA_PL, Rolle.PROJEKTLEITUNG, erster.getId());
+        service.freigeben(LENA_PL, Rolle.PROJEKTLEITUNG, zweiter.getId());
+        service.ablehnen(LENA_PL, Rolle.PROJEKTLEITUNG, abgelehnt.getId(), "Reicht so");
+        entityManager.flush();
+
+        List<MaterialantragInfo> liste = service.antraegeZurPruefung(LENA_PL, Rolle.PROJEKTLEITUNG);
+
+        assertThat(info(liste, erster).alteMenge()).isEqualByComparingTo("16.00");
+        assertThat(info(liste, erster).neueMenge()).isEqualByComparingTo("18.50");
+        assertThat(info(liste, zweiter).alteMenge()).isEqualByComparingTo("18.50");
+        assertThat(info(liste, zweiter).neueMenge()).isEqualByComparingTo("21.00");
+        assertThat(info(liste, abgelehnt).alteMenge()).isEqualByComparingTo("21.00");
+        assertThat(info(liste, offen).alteMenge()).isEqualByComparingTo("21.00");
+        assertThat(info(liste, offen).neueMenge()).isEqualByComparingTo("23.50");
+    }
+
+    /** @author Alper Sayar */
+    private static MaterialantragInfo info(List<MaterialantragInfo> liste, Materialanpassungsantrag antrag) {
+        return liste.stream().filter(i -> i.antragId() == antrag.getId()).findFirst().orElseThrow();
+    }
+
+    /** @author Alper Sayar */
+    @Test
+    void pruefansichtNurFuerVerantwortlicheProjektleitungUndGeschaeftsfuehrung() {
+        antragVonJonas();
+
+        assertThat(service.antraegeZurPruefung(8, Rolle.GF)).hasSize(1);
+        assertThat(service.antraegeZurPruefung(OTTO_PL, Rolle.PROJEKTLEITUNG)).isEmpty();
+        assertThatThrownBy(() -> service.antraegeZurPruefung(JONAS, Rolle.MITARBEITER))
+                .isInstanceOf(ZugriffVerweigertException.class);
+        assertThatThrownBy(() -> service.antraegeZurPruefung(ADMIN, Rolle.ADMIN))
+                .isInstanceOf(ZugriffVerweigertException.class);
+        assertThatThrownBy(() -> service.antraegeZurPruefung(JONAS, null))
+                .isInstanceOf(NichtAngemeldetException.class);
     }
 }

@@ -11,6 +11,7 @@ import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
+import de.timecraft.material.api.MaterialantragPruefung;
 import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import de.timecraft.zeiterfassung.api.AenderungsArt;
 import de.timecraft.zeiterfassung.api.BuchungsAenderung;
@@ -35,15 +36,18 @@ public class EntscheidungService {
     private final AbwesenheitsUebernahme abwesenheitsUebernahme;
     private final BuchungsAenderung buchungsAenderung;
     private final Clock clock;
+    private final MaterialantragPruefung materialantraege;
 
-    /** "@Lazy": Spring holt die Schnittstellen von M2 erst beim ersten Aufruf (wie M3 und M6). */
+    /** "@Lazy": Spring holt die Schnittstellen von M2 und M4 erst beim ersten Aufruf (wie M3 und M6). */
     public EntscheidungService(AntragRepository repository, AntragRegelnService regeln,
-            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, @Lazy BuchungsAenderung buchungsAenderung, Clock clock) {
+            @Lazy AbwesenheitsUebernahme abwesenheitsUebernahme, @Lazy BuchungsAenderung buchungsAenderung, Clock clock,
+            @Lazy MaterialantragPruefung materialantraege) {
         this.repository = repository;
         this.regeln = regeln;
         this.abwesenheitsUebernahme = abwesenheitsUebernahme;
         this.buchungsAenderung = buchungsAenderung;
         this.clock = clock;
+        this.materialantraege = materialantraege;
     }
 
     /** Prueft Zustaendigkeit, Status und Fachregeln erneut und uebernimmt die Fachdaten in M2. */
@@ -60,6 +64,21 @@ public class EntscheidungService {
     public void ablehnen(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         Antrag antrag = offenerZustaendigerAntrag(entscheiderId, rolle, antragId, hinweis);
         entscheiden(antrag, Antragsstatus.ABGELEHNT, entscheiderId, hinweis);
+    }
+
+    /**
+     * Genehmigt einen Materialanpassungsantrag aus der gemeinsamen Pruefansicht. Zustaendigkeit,
+     * Status und Mengenaenderung prueft und schreibt M4 (verantwortliche Projektleitung oder Geschaeftsfuehrung).
+     */
+    public void materialGenehmigen(long entscheiderId, Rolle rolle, long antragId) {
+        AntragRechte.pruefeProjektleitung(rolle);
+        materialantraege.freigeben(entscheiderId, rolle, antragId);
+    }
+
+    /** Lehnt einen Materialanpassungsantrag ab; bei M4 ist der Kommentar Pflicht, die Mengen bleiben gleich. */
+    public void materialAblehnen(long entscheiderId, Rolle rolle, long antragId, String kommentar) {
+        AntragRechte.pruefeProjektleitung(rolle);
+        materialantraege.ablehnen(entscheiderId, rolle, antragId, kommentar);
     }
 
     /**
