@@ -5,7 +5,7 @@ package de.timecraft.benutzer.service;
  * Es gibt zwei Varianten: {@link SmtpMailService} verschickt echte E-Mails über SMTP,
  * {@code LogMailService} (nur im Profil {@code fake}) schreibt die Mail ins Log.
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 public interface MailService {
 
