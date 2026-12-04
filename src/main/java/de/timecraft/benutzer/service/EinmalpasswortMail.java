@@ -6,7 +6,7 @@ import de.timecraft.geruest.common.FachlicheException;
  * Inhalt der E-Mail mit einem Einmalpasswort (FA-M1-08, FA-M1-09): Empfänger, Betreff und Text.
  * Mit {@link #erstellen} entsteht die Mail; dabei wird die E-Mail-Adresse grob geprüft (UC-M1-10, 3b).
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 public record EinmalpasswortMail(String empfaenger, String betreff, String text) {
 

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * Seitenwechsel an (auch für die Seiten anderer Module) und leiten bei Bedarf auf
  * {@link PasswortFestlegenView} um. Ob ein neues Passwort nötig ist, sagt der {@link BenutzerService}.
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 @Component
 public class PasswortPflicht implements VaadinServiceInitListener {

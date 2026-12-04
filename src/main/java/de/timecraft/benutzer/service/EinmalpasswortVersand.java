@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * Einmalpasswort im Konto gespeichert. Schlägt der Versand fehl, bleibt das Konto unverändert
  * und das bisherige Passwort gültig.
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 @Component
 class EinmalpasswortVersand {
