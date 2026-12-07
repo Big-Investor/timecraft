@@ -13,6 +13,7 @@ import de.timecraft.projekte.model.ProjektStatus;
 import de.timecraft.projekte.model.Projektzuordnung;
 import de.timecraft.projekte.repository.ProjektRepository;
 import de.timecraft.projekte.repository.ProjektzuordnungRepository;
+import de.timecraft.projekte.service.ProjektEingabeException.Feld;
 import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -38,8 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Ein Projekt wird nie gelöscht: Es gibt dafür absichtlich keine Methode. Abgeschlossene
  * Projekte werden archiviert, ihre Buchungen bleiben erhalten.
  * <p>
- * Wo unten "verantwortliche Projektleitung" steht, gilt auch die Geschäftsführung: Sie hat bei jedem
- * Projekt dieselben Rechte (siehe {@link ProjektBerechtigung#istVerantwortlicheProjektleitung}).
+ * Die Geschäftsführung sieht alle aktiven Projekte, aber nur lesend.
  *
  * @author Tim Stukenbröker
  */
@@ -189,15 +189,18 @@ public class ProjektService {
     }
 
     /**
-     * Die Namen der Personen zu den IDs, z. B. für die Spalte "Projektleitung" in der Projektliste.
-     * Das Ergebnis enthält auch ehemalige Mitarbeiter. IDs, die es nicht gibt, fehlen im Ergebnis.
-     * Jede angemeldete Person darf das, weil die Projektleitung ohnehin in der Liste steht.
+     * Die Namen der Projektleitungen zu den IDs, für die Spalte "Projektleitung" in der Projektliste.
+     * Jede angemeldete Person darf das, weil die Projektleitung ohnehin in der Liste steht. Deshalb gibt es
+     * nur Namen von Personen, die ein Projekt verantworten (auch ehemalige); andere IDs fehlen im Ergebnis.
      */
     @Transactional(readOnly = true)
     public Map<Long, String> namenDerPersonen(Rolle rolle, Collection<Long> ids) {
         berechtigung.pruefeAngemeldet(rolle);
+        Set<Long> leitungen = repository.findAll().stream()
+                .map(Projekt::getProjektleitungId)
+                .collect(Collectors.toSet());
         return mitarbeiterAuskunft.alle().stream()
-                .filter(person -> ids.contains(person.mitarbeiterId()))
+                .filter(person -> ids.contains(person.mitarbeiterId()) && leitungen.contains(person.mitarbeiterId()))
                 .collect(Collectors.toMap(MitarbeiterInfo::mitarbeiterId, MitarbeiterInfo::name));
     }
 
@@ -375,22 +378,22 @@ public class ProjektService {
      */
     private void pruefeDaten(ProjektDaten daten) {
         if (daten.name() == null || daten.name().isBlank()) {
-            throw new FachlicheException("Bitte geben Sie einen Projektnamen ein.");
+            throw new ProjektEingabeException(Feld.NAME, "Bitte geben Sie einen Projektnamen ein.");
         }
         if (daten.name().strip().length() > MAX_NAME_LAENGE) {
-            throw new FachlicheException("Der Projektname darf höchstens " + MAX_NAME_LAENGE + " Zeichen lang sein.");
+            throw new ProjektEingabeException(Feld.NAME, "Der Projektname darf höchstens " + MAX_NAME_LAENGE + " Zeichen lang sein.");
         }
         if (daten.startdatum() == null) {
-            throw new FachlicheException("Bitte geben Sie ein Startdatum ein.");
+            throw new ProjektEingabeException(Feld.STARTDATUM, "Bitte geben Sie ein Startdatum ein.");
         }
         if (daten.zieldatum() == null) {
-            throw new FachlicheException("Bitte geben Sie ein Zieldatum ein.");
+            throw new ProjektEingabeException(Feld.ZIELDATUM, "Bitte geben Sie ein Zieldatum ein.");
         }
         if (daten.zieldatum().isBefore(daten.startdatum())) {
-            throw new FachlicheException("Das Zieldatum darf nicht vor dem Startdatum liegen.");
+            throw new ProjektEingabeException(Feld.ZIELDATUM, "Das Zieldatum darf nicht vor dem Startdatum liegen.");
         }
         if (daten.projektleitungId() == null) {
-            throw new FachlicheException("Bitte wählen Sie eine verantwortliche Projektleitung aus.");
+            throw new ProjektEingabeException(Feld.PROJEKTLEITUNG, "Bitte wählen Sie eine verantwortliche Projektleitung aus.");
         }
     }
 
@@ -400,12 +403,12 @@ public class ProjektService {
      */
     private void pruefeProjektleitung(long projektleitungId) {
         MitarbeiterInfo person = mitarbeiterAuskunft.finde(projektleitungId)
-                .orElseThrow(() -> new FachlicheException("Die gewählte Projektleitung wurde nicht gefunden."));
+                .orElseThrow(() -> new ProjektEingabeException(Feld.PROJEKTLEITUNG, "Die gewählte Projektleitung wurde nicht gefunden."));
         if (person.rolle() != Rolle.PROJEKTLEITUNG) {
-            throw new FachlicheException("Die gewählte Person ist keine Projektleitung.");
+            throw new ProjektEingabeException(Feld.PROJEKTLEITUNG, "Die gewählte Person ist keine Projektleitung.");
         }
         if (!person.aktiv()) {
-            throw new FachlicheException("Die gewählte Projektleitung ist nicht mehr aktiv.");
+            throw new ProjektEingabeException(Feld.PROJEKTLEITUNG, "Die gewählte Projektleitung ist nicht mehr aktiv.");
         }
     }
 

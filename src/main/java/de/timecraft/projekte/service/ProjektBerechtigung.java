@@ -37,16 +37,12 @@ public class ProjektBerechtigung {
 
     /**
      * Hat die Person die Rechte der verantwortlichen Projektleitung für dieses Projekt? Das ist der
-     * Schlüssel für Zuordnen, Entfernen, Beschreibung ändern und die volle Team-Ansicht. Es gibt zwei Wege:
-     * <ul>
-     *   <li>Die Geschäftsführung (GF) hat diese Rechte bei jedem Projekt.</li>
-     *   <li>Eine Projektleitung hat sie nur, wenn sie im Projekt als Projektleitung eingetragen ist.</li>
-     * </ul>
-     * Ein Admin, ein Mitarbeiter und die Projektleitung eines anderen Projekts haben sie nie.
+     * Schlüssel für Zuordnen, Entfernen, Beschreibung ändern und die volle Team-Ansicht. Eine Projektleitung
+     * hat diese Rechte nur, wenn sie im Projekt als Projektleitung eingetragen ist. Admin, Geschäftsführung,
+     * Mitarbeiter und die Projektleitung eines anderen Projekts haben sie nie.
      */
     public boolean istVerantwortlicheProjektleitung(long mitarbeiterId, Rolle rolle, Projekt projekt) {
-        return rolle == Rolle.GF
-                || rolle == Rolle.PROJEKTLEITUNG && projekt.getProjektleitungId() == mitarbeiterId;
+        return rolle == Rolle.PROJEKTLEITUNG && projekt.getProjektleitungId() == mitarbeiterId;
     }
 
     /** Wie {@link #istVerantwortlicheProjektleitung}, wirft aber eine Ausnahme, wenn die Person die Rechte nicht hat. */
