@@ -222,7 +222,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         }
         urlaubsanspruch.setValue(daten.getUrlaubsanspruch());
         urlaubsuebertrag.setValue(daten.getUrlaubsuebertrag());
-        // Nur wählbare Vorgesetzte (aktive Projektleitungen) erscheinen in der Liste
+        // Nur wählbare Vorgesetzte (aktive Projektleitungen und Geschäftsführung) erscheinen in der Liste
         if (vorgesetzteNamen.containsKey(daten.getVorgesetzterId())) {
             vorgesetzter.setValue(daten.getVorgesetzterId());
         }
