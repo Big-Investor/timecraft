@@ -137,7 +137,7 @@ class MitarbeiterPruefung {
         }
     }
 
-    private void arbeitszeitPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
+    static void arbeitszeitPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         BigDecimal wochenstunden = daten.getWochenstunden();
         if (wochenstunden == null) {
             fehler.put(MitarbeiterDaten.WOCHENSTUNDEN, "Bitte geben Sie die Wochenstunden ein.");

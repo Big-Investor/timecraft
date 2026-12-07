@@ -16,7 +16,7 @@ final class Rechte {
     static final String NICHT_ANGEMELDET = "Bitte melden Sie sich an.";
     static final String NUR_ADMIN = "Diese Funktion ist nur für die Verwaltung (Admin) freigegeben.";
     static final String NUR_LEITUNG_UND_ADMIN =
-            "Diese Funktion ist nur für Projektleitung und Verwaltung (Admin) freigegeben.";
+            "Diese Funktion ist nur für Projektleitung, Geschäftsführung und Verwaltung (Admin) freigegeben.";
 
     private Rechte() {
     }
@@ -29,7 +29,7 @@ final class Rechte {
         }
     }
 
-    /** Projektleitung und Admin dürfen weiter, ein Mitarbeiter nicht. */
+    /** Projektleitung, Geschäftsführung und Admin dürfen weiter, ein Mitarbeiter nicht. */
     static void projektleitungOderAdmin(Rolle rolle) {
         angemeldet(rolle);
         if (rolle == Rolle.MITARBEITER) {
