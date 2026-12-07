@@ -31,10 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       werden für ihn gar nicht erst abgefragt.</li>
  *   <li>Die verantwortliche Projektleitung sieht je Person zusätzlich, ob sie eingestempelt ist, und bei
  *       eingestempelten Personen Standort und Beginn der laufenden Buchung auf dieses Projekt.
- *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie. Dieselbe Ansicht hat die
- *       Geschäftsführung bei jedem Projekt.</li>
- *   <li>Der Admin, nicht zugeordnete Personen und die Projektleitung anderer Projekte bekommen
- *       keinen Zugriff (auch nicht bei direktem Aufruf, z. B. über einen Link).</li>
+ *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie.</li>
+ *   <li>Der Admin, die Geschäftsführung, nicht zugeordnete Personen und die Projektleitung anderer Projekte
+ *       bekommen keinen Zugriff (auch nicht bei direktem Aufruf, z. B. über einen Link).</li>
  * </ul>
  * Die angemeldete Person kommt als Parameter (Mitarbeiter-ID und Rolle), eine Rolle null bedeutet:
  * Es ist niemand angemeldet.
@@ -84,9 +83,7 @@ public class TeamService {
         if (!istProjektleitung && !istZugeordnet) {
             throw new ZugriffVerweigertException("Sie haben keinen Zugriff auf das Team dieses Projekts.");
         }
-        if (projekt.getStatus() != ProjektStatus.AKTIV) {
-            throw new FachlicheException("Das Projekt ist archiviert. Die Team-Übersicht gibt es nur für aktive Projekte.");
-        }
+        pruefeAktiv(projekt);
 
         List<TeamEintrag> eintraege = istProjektleitung
                 ? eintraegeMitStatus(projektId, filter)
@@ -99,15 +96,23 @@ public class TeamService {
     /**
      * Ist dieser Mitarbeiter gerade auf dieses Projekt eingestempelt? Die Oberfläche nutzt das vor dem
      * Entfernen einer Zuordnung für den Hinweis (US-M3-11). Nur die verantwortliche Projektleitung des
-     * Projekts darf fragen, denn die Antwort ist eine Statusangabe.
+     * aktiven Projekts darf fragen, denn die Antwort ist eine Statusangabe.
      */
     @Transactional(readOnly = true)
     public boolean istEingestempelt(long mitarbeiterId, Rolle rolle, long projektId, long gefragteMitarbeiterId) {
         berechtigung.pruefeAngemeldet(rolle);
-        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, ProjektSuche.lade(repository, projektId));
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
+        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, projekt);
+        pruefeAktiv(projekt);
 
         return buchungsAuskunft.laufendeBuchungenAufProjekt(projektId).stream()
                 .anyMatch(buchung -> buchung.mitarbeiterId() == gefragteMitarbeiterId);
+    }
+
+    private void pruefeAktiv(Projekt projekt) {
+        if (projekt.getStatus() != ProjektStatus.AKTIV) {
+            throw new FachlicheException("Das Projekt ist archiviert. Die Team-Übersicht gibt es nur für aktive Projekte.");
+        }
     }
 
     /** Ansicht der Projektleitung: Name, Status und bei eingestempelten Personen Standort und Beginn. */

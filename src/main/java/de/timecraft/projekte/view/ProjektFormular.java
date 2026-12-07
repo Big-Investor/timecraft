@@ -1,5 +1,6 @@
 package de.timecraft.projekte.view;
 
+import com.vaadin.flow.component.HasValidation;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -13,6 +14,7 @@ import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektDaten;
+import de.timecraft.projekte.service.ProjektEingabeException;
 import de.timecraft.projekte.service.ProjektService;
 import java.util.List;
 import java.util.Locale;
@@ -22,7 +24,7 @@ import java.util.function.Consumer;
  * Formular zum Anlegen und Bearbeiten eines Projekts (nur für den Admin, der Service prüft das).
  * Mit {@code projekt == null} legt es ein neues Projekt an, sonst ändert es das übergebene.
  * Ungültige Eingaben (Pflichtfelder, Zieldatum vor Startdatum ...) prüft allein der Service: Das Formular
- * zeigt seine deutsche Meldung, bleibt offen und es wird nichts gespeichert.
+ * zeigt seine deutsche Meldung am betroffenen Feld, bleibt offen und es wird nichts gespeichert.
  *
  * @author Tim Stukenbröker
  */
@@ -69,6 +71,12 @@ public class ProjektFormular extends Dialog {
             datum.setLocale(Locale.GERMANY);
         }
 
+        // Ungültig wird ein Feld nur durch den Service; die eingebaute Prüfung würde die Meldung wieder löschen.
+        name.setManualValidation(true);
+        startdatum.setManualValidation(true);
+        zieldatum.setManualValidation(true);
+        projektleitung.setManualValidation(true);
+
         FormLayout formular = new FormLayout(name, beschreibung, startdatum, zieldatum, projektleitung);
         formular.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1), new FormLayout.ResponsiveStep("24rem", 2));
         formular.setColspan(name, 2);
@@ -110,6 +118,9 @@ public class ProjektFormular extends Dialog {
     }
 
     private void speichern(ProjektDaten daten) {
+        for (HasValidation feld : List.of(name, startdatum, zieldatum, projektleitung)) {
+            feld.setInvalid(false);
+        }
         try {
             Projekt gespeichert = projekt == null
                     ? service.anlegen(sitzung.rolle(), daten)
@@ -117,8 +128,21 @@ public class ProjektFormular extends Dialog {
             close();
             Meldungen.erfolg("Das Projekt wurde gespeichert.");
             nachDemSpeichern.accept(gespeichert);
+        } catch (ProjektEingabeException fehler) {
+            amFeldZeigen(fehler);
         } catch (RuntimeException fehler) {
             Meldungen.fehler(fehler);
         }
+    }
+
+    private void amFeldZeigen(ProjektEingabeException fehler) {
+        HasValidation feld = switch (fehler.feld()) {
+            case NAME -> name;
+            case STARTDATUM -> startdatum;
+            case ZIELDATUM -> zieldatum;
+            case PROJEKTLEITUNG -> projektleitung;
+        };
+        feld.setErrorMessage(fehler.getMessage());
+        feld.setInvalid(true);
     }
 }

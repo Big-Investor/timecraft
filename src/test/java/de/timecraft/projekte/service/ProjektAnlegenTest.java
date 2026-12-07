@@ -1,6 +1,7 @@
 package de.timecraft.projekte.service;
 
 import static de.timecraft.projekte.Testdaten.person;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -10,10 +11,10 @@ import static org.mockito.Mockito.when;
 
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.model.ProjektDaten;
 import de.timecraft.projekte.repository.ProjektRepository;
+import de.timecraft.projekte.service.ProjektEingabeException.Feld;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,7 +53,7 @@ class ProjektAnlegenTest {
     @ParameterizedTest
     @CsvSource({"0, false", "1, true", "100, true", "101, false"})
     void projektnameMussEinsBisHundertZeichenLangSein(int laenge, boolean gueltig) {
-        pruefeAnlegen(new ProjektDaten("a".repeat(laenge), null, START, START, PROJEKTLEITUNG_ID), gueltig);
+        pruefeAnlegen(new ProjektDaten("a".repeat(laenge), null, START, START, PROJEKTLEITUNG_ID), gueltig, Feld.NAME);
     }
 
     @ParameterizedTest
@@ -60,7 +61,7 @@ class ProjektAnlegenTest {
     void zieldatumDarfNichtVorDemStartdatumLiegen(int tageNachStart, boolean gueltig) {
         LocalDate ziel = START.plusDays(tageNachStart);
 
-        pruefeAnlegen(new ProjektDaten("Website", null, START, ziel, PROJEKTLEITUNG_ID), gueltig);
+        pruefeAnlegen(new ProjektDaten("Website", null, START, ziel, PROJEKTLEITUNG_ID), gueltig, Feld.ZIELDATUM);
     }
 
     @ParameterizedTest
@@ -72,13 +73,15 @@ class ProjektAnlegenTest {
         verifyNoInteractions(repository);
     }
 
-    /** Gültige Daten werden gespeichert, ungültige abgelehnt, ohne etwas zu speichern. */
-    private void pruefeAnlegen(ProjektDaten daten, boolean gueltig) {
+    /** Gültige Daten werden gespeichert, ungültige mit Meldung am Feld abgelehnt, ohne etwas zu speichern. */
+    private void pruefeAnlegen(ProjektDaten daten, boolean gueltig, Feld feld) {
         if (gueltig) {
             service.anlegen(Rolle.ADMIN, daten);
             verify(repository).save(any());
         } else {
-            assertThatThrownBy(() -> service.anlegen(Rolle.ADMIN, daten)).isInstanceOf(FachlicheException.class);
+            assertThatThrownBy(() -> service.anlegen(Rolle.ADMIN, daten))
+                    .isInstanceOfSatisfying(ProjektEingabeException.class,
+                            fehler -> assertThat(fehler.feld()).isEqualTo(feld));
             verifyNoInteractions(repository);
         }
     }
