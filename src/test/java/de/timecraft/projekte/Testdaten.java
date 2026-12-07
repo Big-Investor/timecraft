@@ -21,14 +21,9 @@ public final class Testdaten {
     private Testdaten() {
     }
 
-    /** Eine Person ohne Arbeitszeitmodell; die Personalnummer ist "P" plus ID. */
-    public static MitarbeiterInfo person(long id, String vorname, String nachname, Rolle rolle, boolean aktiv) {
-        return new MitarbeiterInfo(id, "P" + id, vorname, nachname, rolle, aktiv, null, null, null, null, null, 0);
-    }
-
-    /** Wie {@link #person(long, String, String, Rolle, boolean)}, aber immer aktiv. */
+    /** Eine aktive Person ohne Arbeitszeitmodell; die Personalnummer ist "P" plus ID. */
     public static MitarbeiterInfo person(long id, String vorname, String nachname, Rolle rolle) {
-        return person(id, vorname, nachname, rolle, true);
+        return new MitarbeiterInfo(id, "P" + id, vorname, nachname, rolle, true, null, null, null, null, null, 0);
     }
 
     /** Speichert ein Projekt für das ganze Jahr 2026 ohne Beschreibung und gibt die vergebene ID zurück. */

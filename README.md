@@ -98,7 +98,7 @@ Die Optik (Farben, Schrift, Abstände) liegt einmal in `src/main/frontend/themes
 
 ## Ein Modul anlegen
 
-Als Vorlage dient ein fertiges Modul, z. B. Projekte (`projekte`). Es zeigt den Aufbau, den jedes Modul hat. Lies zuerst `ProjektService`, `ProjektListeView` und `ProjektServiceListeTest`.
+Als Vorlage dient ein fertiges Modul, z. B. Projekte (`projekte`). Es zeigt den Aufbau, den jedes Modul hat. Lies zuerst `ProjektService`, `ProjektListeView` und `ProjektAnlegenTest`.
 
 1. **Paket** `de.timecraft.<modul>` mit den Unterpaketen `model`, `repository`, `service`, `view`.
 2. **Entity** (`model`): einfache Felder; Verweise auf andere Module nur als ID (Zahl), nicht als Beziehung. Schema entsteht aus der Entity.
