@@ -29,6 +29,8 @@ class MitarbeiterPruefung {
     static final int HOECHSTENS_URLAUBSTAGE = 365;
     /** Größter sinnvoller Wert; in die Spalte NUMERIC(4,2) passen höchstens 99,99 Stunden. */
     static final BigDecimal HOECHSTENS_WOCHENSTUNDEN = new BigDecimal("60");
+    /** Größter sinnvoller Stundensatz in Euro (Spalte NUMERIC(8,2) erlaubt mehr). */
+    static final BigDecimal HOECHSTENS_STUNDENSATZ = new BigDecimal("999.99");
 
     private final BenutzerRepository benutzerRepository;
     private final MitarbeiterRepository mitarbeiterRepository;
@@ -60,14 +62,6 @@ class MitarbeiterPruefung {
         werfenFallsFehler(fehler);
     }
 
-    /** Die Projektleitung ändert nur Stammdaten und Arbeitszeitmodell (FA-M1-11). */
-    void pruefeAenderungDurchProjektleitung(MitarbeiterDaten daten, Mitarbeiter bestehend) {
-        Map<String, String> fehler = new LinkedHashMap<>();
-        stammdatenPruefen(daten, bestehend, fehler);
-        arbeitszeitPruefen(daten, fehler);
-        werfenFallsFehler(fehler);
-    }
-
     /** Austritt (UC-M1-06): Datum Pflicht und nach dem Eintritt, keine aktiven Mitarbeiter mehr unter sich. */
     void pruefeDeaktivieren(Mitarbeiter mitarbeiter, LocalDate austrittsdatum) {
         if (!mitarbeiter.isAktiv()) {
@@ -88,8 +82,10 @@ class MitarbeiterPruefung {
     }
 
     private String nochVorgesetzteMeldung(Mitarbeiter vorgesetzter, String offeneMitarbeiter) {
+        String ersatz = vorgesetzter.getBenutzer().getRolle() == Rolle.GF
+                ? "eine andere Geschäftsführung" : "eine andere Projektleitung";
         return vorgesetzter.getName() + " ist noch Vorgesetzte/r von " + offeneMitarbeiter
-                + ". Bitte ordnen Sie diesen Mitarbeitern zuerst eine andere Projektleitung zu.";
+                + ". Bitte ordnen Sie diesen Mitarbeitern zuerst " + ersatz + " zu.";
     }
 
     private void stammdatenPruefen(MitarbeiterDaten daten, Mitarbeiter bestehend, Map<String, String> fehler) {
@@ -134,9 +130,14 @@ class MitarbeiterPruefung {
         if (daten.getQualifikation() == null) {
             fehler.put(MitarbeiterDaten.QUALIFIKATION, "Bitte wählen Sie eine Qualifikation.");
         }
+
+        BigDecimal stundensatz = daten.getStundensatz();
+        if (stundensatz != null && (stundensatz.signum() < 0 || stundensatz.compareTo(HOECHSTENS_STUNDENSATZ) > 0)) {
+            fehler.put(MitarbeiterDaten.STUNDENSATZ, "Der Stundensatz muss zwischen 0 und 999,99 € liegen.");
+        }
     }
 
-    private void arbeitszeitPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
+    static void arbeitszeitPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         BigDecimal wochenstunden = daten.getWochenstunden();
         if (wochenstunden == null) {
             fehler.put(MitarbeiterDaten.WOCHENSTUNDEN, "Bitte geben Sie die Wochenstunden ein.");
@@ -149,7 +150,7 @@ class MitarbeiterPruefung {
         }
     }
 
-    private void urlaubPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
+    static void urlaubPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         Integer anspruch = daten.getUrlaubsanspruch();
         if (anspruch == null) {
             fehler.put(MitarbeiterDaten.URLAUBSANSPRUCH, "Bitte geben Sie den Urlaubsanspruch ein.");
@@ -169,20 +170,26 @@ class MitarbeiterPruefung {
 
     /**
      * Regeln für den Vorgesetzten (FA-M1-19, Teamentscheidung und Entscheidung Leon 14.11.2026):
-     * Pflicht für die Rolle Mitarbeiter, freiwillig für die Projektleitung, kein Vorgesetzter für den Admin.
-     * Wählbar ist nur eine aktive Projektleitung, und niemand ist sein eigener Vorgesetzter.
+     * Pflicht für Mitarbeiter (eine Projektleitung) und für die Projektleitung (die Geschäftsführung),
+     * keine Vorgesetzten für Admin und Geschäftsführung. Wählbar sind nur aktive Personen, und niemand ist
+     * sein eigener Vorgesetzter.
      */
     private void vorgesetztenPruefen(MitarbeiterDaten daten, Mitarbeiter bestehend, Map<String, String> fehler) {
         Long vorgesetzterId = daten.getVorgesetzterId();
         Rolle rolle = daten.getRolle();
         if (vorgesetzterId == null) {
-            if (rolle == Rolle.MITARBEITER) {
+            if (rolle == Rolle.MITARBEITER || rolle == Rolle.PROJEKTLEITUNG) {
                 fehler.put(MitarbeiterDaten.VORGESETZTER, "Bitte wählen Sie eine Vorgesetzte oder einen Vorgesetzten.");
             }
             return;
         }
         if (rolle == Rolle.ADMIN) {
             fehler.put(MitarbeiterDaten.VORGESETZTER, "Ein Admin-Konto hat keine Vorgesetzte und keinen Vorgesetzten.");
+            return;
+        }
+        if (rolle == Rolle.GF) {
+            fehler.put(MitarbeiterDaten.VORGESETZTER,
+                    "Die Geschäftsführung hat keine Vorgesetzte und keinen Vorgesetzten.");
             return;
         }
         if (bestehend != null && vorgesetzterId.equals(bestehend.getMitarbeiterId())) {
@@ -195,8 +202,11 @@ class MitarbeiterPruefung {
             return;
         }
         Mitarbeiter vorgesetzter = gefunden.get();
-        if (vorgesetzter.getBenutzer().getRolle() != Rolle.PROJEKTLEITUNG) {
-            fehler.put(MitarbeiterDaten.VORGESETZTER, "Als Vorgesetzte/r ist nur eine Projektleitung wählbar.");
+        Rolle erwartet = rolle == Rolle.PROJEKTLEITUNG ? Rolle.GF : Rolle.PROJEKTLEITUNG;
+        if (vorgesetzter.getBenutzer().getRolle() != erwartet) {
+            fehler.put(MitarbeiterDaten.VORGESETZTER, erwartet == Rolle.GF
+                    ? "Als Vorgesetzte/r einer Projektleitung ist nur die Geschäftsführung wählbar."
+                    : "Als Vorgesetzte/r ist nur eine Projektleitung wählbar.");
         } else if (!vorgesetzter.isAktiv()) {
             fehler.put(MitarbeiterDaten.VORGESETZTER, vorgesetzter.getName() + " ist nicht mehr aktiv.");
         }
@@ -214,8 +224,8 @@ class MitarbeiterPruefung {
 
         if (daten.getRolle() == null) {
             fehler.put(MitarbeiterDaten.ROLLE, "Bitte wählen Sie eine Rolle.");
-        } else if (bestehend != null && verliertProjektleitung(bestehend, daten.getRolle())) {
-            // Vorgesetzte sind immer Projektleitungen (Teamentscheidung 04.11.2026, Entscheidung Leon 20.11.2026)
+        } else if (bestehend != null && verliertLeitungsrolle(bestehend, daten.getRolle())) {
+            // Die Rolle bestimmt, wessen Vorgesetzte jemand sein kann (Entscheidung Leon 20.11.2026)
             String offeneMitarbeiter = namenDerAktivenMitarbeiter(bestehend);
             if (offeneMitarbeiter != null) {
                 fehler.put(MitarbeiterDaten.ROLLE, nochVorgesetzteMeldung(bestehend, offeneMitarbeiter));
@@ -223,8 +233,9 @@ class MitarbeiterPruefung {
         }
     }
 
-    private boolean verliertProjektleitung(Mitarbeiter bestehend, Rolle neueRolle) {
-        return bestehend.getBenutzer().getRolle() == Rolle.PROJEKTLEITUNG && neueRolle != Rolle.PROJEKTLEITUNG;
+    private boolean verliertLeitungsrolle(Mitarbeiter bestehend, Rolle neueRolle) {
+        Rolle bisher = bestehend.getBenutzer().getRolle();
+        return bisher.istLeitung() && neueRolle != bisher;
     }
 
     /** Namen der aktiven Mitarbeiter, die diese Person als Vorgesetzte/n haben, oder {@code null}. */

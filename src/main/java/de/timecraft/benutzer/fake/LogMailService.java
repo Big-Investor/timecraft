@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
  * sondern die Mail (mit Einmalpasswort) ins Log geschrieben. Danach meldet die Klasse eine
  * simulierte Zustellung zurück, die die Oberfläche anzeigt (Teamentscheidung 04.11.2026).
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 @Service
 @Profile("fake")

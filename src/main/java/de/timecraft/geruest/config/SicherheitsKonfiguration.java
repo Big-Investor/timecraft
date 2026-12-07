@@ -15,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * Views brauchen {@code @PermitAll} oder {@code @RolesAllowed}, sonst sind sie gesperrt.
  * Die Benutzer prüft M1 mit einem eigenen {@code AuthenticationProvider} ({@code benutzer.service.AnmeldeProvider}),
  * die Anmeldeseite ist {@code benutzer.view.AnmeldeView}.
+ *
+ * @author Tim Stukenbröker
  */
 @Configuration
 @EnableWebSecurity

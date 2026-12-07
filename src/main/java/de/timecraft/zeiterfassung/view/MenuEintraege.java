@@ -20,12 +20,8 @@ public class MenuEintraege {
             implements MenuEintrag {
     }
 
-    private static final Set<Rolle> ZEITERFASSUNG = Set.of(Rolle.MITARBEITER, Rolle.PROJEKTLEITUNG);
-
-    @Bean
-    static MenuEintrag stempelMenuEintrag() {
-        return new Eintrag("Stempeln", "stempeln", 110, ZEITERFASSUNG);
-    }
+    private static final Set<Rolle> ZEITERFASSUNG = Set.of(Rolle.MITARBEITER, Rolle.PROJEKTLEITUNG,
+            Rolle.GF);
 
     @Bean
     static MenuEintrag meineZeitenMenuEintrag() {

@@ -12,7 +12,9 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -22,9 +24,13 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
+import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.AktuelleSitzung;
 import de.timecraft.geruest.common.Meldungen;
 import de.timecraft.geruest.layout.HauptLayout;
+import de.timecraft.geruest.layout.Rollenanzeige;
+import de.timecraft.material.service.MaterialrueckmeldungService;
+import de.timecraft.material.view.MaterialrueckmeldungDialog;
 import de.timecraft.projekte.api.ProjektInfo;
 import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.StempelStatus;
@@ -32,17 +38,22 @@ import de.timecraft.zeiterfassung.model.Zeiteintrag;
 import de.timecraft.zeiterfassung.service.EingabeFehler;
 import de.timecraft.zeiterfassung.service.ZeiteintragService;
 import de.timecraft.zeiterfassung.service.ZeitkontoService;
-import jakarta.annotation.security.RolesAllowed;
+import jakarta.annotation.security.PermitAll;
 
-/** @author Noah Cipa */
+/**
+ * Die Startseite: Stempeln mit Zeitkonto und Woche. Der Admin fuehrt keine Zeiten und wird nur begruesst.
+ *
+ * @author Noah Cipa
+ */
 @CssImport("./styles/zeiterfassung.css")
-@Route(value = "stempeln", layout = HauptLayout.class)
-@PageTitle("Stempeln")
-@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG" })
+@Route(value = "", layout = HauptLayout.class)
+@PageTitle("Start")
+@PermitAll
 public class StempelView extends Div {
 
     private final ZeiteintragService zeiteintragService;
     private final ZeitkontoService zeitkontoService;
+    private final MaterialrueckmeldungService materialrueckmeldung;
     private final AktuelleSitzung sitzung;
     private final DateTimeFormatter uhrzeitFormatter;
     private final DateTimeFormatter datumFormatter;
@@ -71,13 +82,22 @@ public class StempelView extends Div {
     private final Span wocheSollText = new Span();
     private final ProgressBar wocheBalken = new ProgressBar();
 
+    /**
+     * Mitautor: Tharsan Arumuganathar (Parameter materialrueckmeldung fuer FA-M4-K2).
+     */
     public StempelView(ZeiteintragService zeiteintragService, ZeitkontoService zeitkontoService, AktuelleSitzung sitzung,
-            Clock clock) {
+            Clock clock, MaterialrueckmeldungService materialrueckmeldung) {
         this.zeiteintragService = zeiteintragService;
+        this.materialrueckmeldung = materialrueckmeldung;
         this.zeitkontoService = zeitkontoService;
         this.sitzung = sitzung;
         this.uhrzeitFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(clock.getZone());
         this.datumFormatter = DateTimeFormatter.ofPattern("dd.MM.").withZone(clock.getZone());
+        if (sitzung.rolle() == Rolle.ADMIN) {
+            add(Bausteine.karte(new H2("Willkommen, " + sitzung.benutzername()),
+                    new Paragraph("Sie sind als " + Rollenanzeige.text(sitzung.rolle()) + " angemeldet.")));
+            return;
+        }
         addClassNames("m2-zweispaltig", "m2-start");
 
         standortAuswahl.setLabel("Standort");
@@ -169,11 +189,17 @@ public class StempelView extends Div {
         });
     }
 
+    /**
+     * Mitautor: Tharsan Arumuganathar (Dialog Materialrueckmeldung nach dem Ausstempeln, FA-M4-K2).
+     */
     private void ausstempeln() {
         ausfuehren(() -> {
             Zeiteintrag eintrag = zeiteintragService.ausstempeln(sitzung.mitarbeiterId(), sitzung.rolle());
             Meldungen.erfolg("Ausgestempelt");
             Hinweis.zeigen(zeiteintragService.hinweis(sitzung.mitarbeiterId(), sitzung.rolle(), eintrag));
+            // M4: verbrauchtes Material zurueckmelden (FA-M4-K2), nur bei Projektbuchung mit Material
+            MaterialrueckmeldungDialog.oeffnen(materialrueckmeldung, sitzung.mitarbeiterId(), sitzung.rolle(),
+                    eintrag.getId());
         });
     }
 

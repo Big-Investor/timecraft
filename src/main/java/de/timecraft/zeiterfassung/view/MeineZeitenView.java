@@ -47,7 +47,7 @@ import jakarta.annotation.security.RolesAllowed;
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "meine-zeiten", layout = HauptLayout.class)
 @PageTitle("Meine Zeiten")
-@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG" })
+@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG", "GF" })
 public class MeineZeitenView extends Div {
 
     private static final DateTimeFormatter DATUM_FORMATTER = DateTimeFormatter.ofPattern("EE dd.MM.", Locale.GERMANY);

@@ -85,7 +85,7 @@ public class ProjektFormular extends Dialog {
 
     private void projektleitungenLaden() {
         try {
-            List<MitarbeiterInfo> auswahl = service.projektleitungenZurAuswahl(sitzung.mitarbeiterId(), sitzung.rolle());
+            List<MitarbeiterInfo> auswahl = service.projektleitungenZurAuswahl(sitzung.rolle());
             projektleitung.setItems(auswahl);
             if (projekt != null) {
                 auswahl.stream().filter(person -> person.mitarbeiterId() == projekt.getProjektleitungId())
@@ -112,8 +112,8 @@ public class ProjektFormular extends Dialog {
     private void speichern(ProjektDaten daten) {
         try {
             Projekt gespeichert = projekt == null
-                    ? service.anlegen(sitzung.mitarbeiterId(), sitzung.rolle(), daten)
-                    : service.aendern(sitzung.mitarbeiterId(), sitzung.rolle(), projekt.getProjektId(), daten);
+                    ? service.anlegen(sitzung.rolle(), daten)
+                    : service.aendern(sitzung.rolle(), projekt.getProjektId(), daten);
             close();
             Meldungen.erfolg("Das Projekt wurde gespeichert.");
             nachDemSpeichern.accept(gespeichert);

@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.User;
  * Angemeldete Person fuer Spring Security: Benutzername, Passwort-Hash, Mitarbeiter-ID, Rolle und
  * Klarname (fuer die Kopfzeile). Die Anmeldung von M1 liefert diese Klasse, und zwar bei jedem
  * Aufruf als neues Objekt, weil Spring Security das Passwort nach der Anmeldung aus dem Objekt loescht.
+ *
+ * @author Tim Stukenbröker
  */
 public class TimeCraftBenutzer extends User {
 

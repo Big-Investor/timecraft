@@ -24,7 +24,7 @@ import jakarta.annotation.security.PermitAll;
  * <p>Die Seite sieht aus wie die Anmeldeseite (ohne Menü), weil die Person noch keine anderen
  * Seiten nutzen darf (Entscheidung Leon, 2026-11-15; es gibt kein Mockup dafür).
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 @Route("passwort-festlegen")
 @PageTitle("Passwort festlegen | TimeCraft")

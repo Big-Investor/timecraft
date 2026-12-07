@@ -112,6 +112,17 @@ class BuchungAenderungServiceTest {
     }
 
     @Test
+    void geschaeftsfuehrungAendertBuchungenAllerProjekteUndBuchtUm() {
+        BuchungInfo stand = service.buchungZumAendern(99, Rolle.GF, JONAS_FREMD);
+
+        service.aendern(99, Rolle.GF, stand, eingabe("2026-10-21T08:00", "2026-10-21T12:00",
+                Standort.BUERO, KUECHE, BEGRUENDUNG));
+
+        assertThat(aenderung.aufrufe()).singleElement()
+                .satisfies(aufruf -> assertThat(aufruf.projektId()).isEqualTo(KUECHE));
+    }
+
+    @Test
     void adminAendertBuchungAufFremdesProjektUndBuchtUm() {
         BuchungInfo stand = service.buchungZumAendern(ADMIN, Rolle.ADMIN, JONAS_FREMD);
 

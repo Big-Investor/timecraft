@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 /**
  * Liefert die angemeldete Person. Nur Views benutzen diese Klasse und reichen die Werte als
  * Parameter an Services weiter; Services kennen den Webkontext nicht.
+ *
+ * @author Tim Stukenbröker
  */
 @Component
 public class AktuelleSitzung {

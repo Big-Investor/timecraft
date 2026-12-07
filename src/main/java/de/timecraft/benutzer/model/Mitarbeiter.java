@@ -74,7 +74,7 @@ public class Mitarbeiter {
     @Column(name = "aktiv", nullable = false)
     private boolean aktiv;
 
-    /** Interner Stundensatz in Euro pro Stunde (FA-M1-K4, zurückgestellt): Spalte und Lesen über die api sind vorbereitet, es gibt noch keine Eingabe. */
+    /** Interner Stundensatz in Euro pro Stunde (FA-M1-K4, freigegeben 02.12.2026), freiwillig. M4 liest ihn über die api. */
     @Column(name = "stundensatz", precision = 8, scale = 2)
     private BigDecimal stundensatz;
 

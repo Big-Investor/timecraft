@@ -2,7 +2,7 @@
 
 Digitale Zeiterfassung mit Projektübersicht (Softwareprojekt Wirtschaftsinformatik, Hochschule Bielefeld). Läuft nur lokal und nur mit erfundenen Testdaten.
 
-Dieses Repository enthält das **Gerüst**: Anmeldung (Benutzerverwaltung aus M1), Layout mit Menü, Startseite, Datenbank und ein Beispielmodul als Vorlage. Die sieben Module (Benutzer, Zeiterfassung, Projekte, Material, Anträge, Kalender, Auswertung) bauen darauf auf.
+Dieses Repository enthält das **Gerüst**: Anmeldung (Benutzerverwaltung aus M1), Layout mit Menü, Startseite, Datenbank. Die sieben Module (Benutzer, Zeiterfassung, Projekte, Material, Anträge, Kalender, Auswertung) bauen darauf auf.
 
 ## Voraussetzungen
 
@@ -30,19 +30,24 @@ DB_PORT=5433 SERVER_PORT=8081 mvn spring-boot:run
 
 In PowerShell: `$env:DB_PORT=5433; $env:SERVER_PORT=8081; mvn spring-boot:run`.
 
+**Rolle Geschäftsführung (30.11.2026):** Eine ältere Datenbank kennt die Rolle `GF` nicht. Einmal mit `docker compose down -v` zurücksetzen.
+
 **Datenbank beenden oder zurücksetzen:** `docker compose down` beendet sie, die Daten bleiben erhalten. `docker compose down -v` löscht zusätzlich alle Daten.
 
 ## Testbenutzer
 
-Die Anmeldung kommt aus M1 (Benutzerverwaltung, Tabelle `benutzer`). Beim ersten Start mit leerer Datenbank legt M1 Demo-Daten an (sieben erfundene Personen der Tischlerei Hartmann), darunter diese drei:
+Die Anmeldung kommt aus M1 (Benutzerverwaltung, Tabelle `benutzer`). Beim ersten Start mit leerer Datenbank legt M1 Demo-Daten an (acht erfundene Personen der Tischlerei Hartmann), darunter diese vier:
 
 | Benutzername     | Rolle          | Mitarbeiter-ID |
 |------------------|----------------|----------------|
 | `mitarbeiter`    | Mitarbeiter    | 1 (Jonas Becker)   |
 | `projektleitung` | Projektleitung | 2 (Lena Schröder)  |
 | `admin`          | Admin          | 3 (Paul Hartmann)  |
+| `geschaeftsfuehrung` | Geschäftsführung | 8 (Katharina Hartmann) |
 
-Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs 1 bis 3 gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
+Gibt es noch kein Projekt, legt M3 nach dem Start außerdem fünf Demo-Projekte mit Zuordnungen an.
+
+Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
 
 ## E-Mail-Versand (Einmalpasswörter, M1)
 
@@ -77,9 +82,8 @@ de.timecraft
 │  ├─ config    ClockKonfiguration, SicherheitsKonfiguration
 │  ├─ layout    HauptLayout, SeitenMenue, MenuEintrag, StartView
 │  └─ common    Fehlerklassen, AktuelleSitzung, TimeCraftBenutzer, Meldungen
-├─ benutzer    M1: api (Rolle, MitarbeiterAuskunft), model, repository, service,
-│               view (u. a. AnmeldeView = Anmeldeseite, Passwort ändern/festlegen)
-└─ beispiel     model, repository, service, view   (Vorlage, siehe unten)
+└─ benutzer    M1: api (Rolle, MitarbeiterAuskunft), model, repository, service,
+                view (u. a. AnmeldeView = Anmeldeseite, Passwort ändern/festlegen)
 ```
 
 Die Optik (Farben, Schrift, Abstände) liegt einmal in `src/main/frontend/themes/timecraft/styles.css` und gilt für alle Module. Die Designs liegen als Bilder in `Mockups/`.
@@ -92,9 +96,9 @@ Die Optik (Farben, Schrift, Abstände) liegt einmal in `src/main/frontend/themes
 - **Menü:** Jedes Modul stellt seine Einträge als `MenuEintrag`-Bean bereit (`bezeichnung()`, `route()`, `erlaubteRollen()`, `reihenfolge()`). Das Layout sammelt sie, sortiert sie und zeigt nur die der eigenen Rolle. Das ist nur Anzeige; die Rechte prüft immer der Service.
 - **Formate:** `dd.MM.yyyy`, `HH:mm`, Komma als Dezimaltrenner. Oberfläche und Fehlermeldungen ausschließlich deutsch.
 
-## Ein Modul anlegen (Beispiel: `beispiel`)
+## Ein Modul anlegen
 
-Das Beispielmodul `beispiel` ist die Vorlage. Es zeigt genau den Aufbau, den jedes Modul hat. Lies zuerst `NotizService`, `NotizView` und `NotizServiceTest`.
+Als Vorlage dient ein fertiges Modul, z. B. Projekte (`projekte`). Es zeigt den Aufbau, den jedes Modul hat. Lies zuerst `ProjektService`, `ProjektListeView` und `ProjektAnlegenTest`.
 
 1. **Paket** `de.timecraft.<modul>` mit den Unterpaketen `model`, `repository`, `service`, `view`.
 2. **Entity** (`model`): einfache Felder; Verweise auf andere Module nur als ID (Zahl), nicht als Beziehung. Schema entsteht aus der Entity.
@@ -106,8 +110,6 @@ Das Beispielmodul `beispiel` ist die Vorlage. Es zeigt genau den Aufbau, den jed
    - `@PermitAll` oder `@RolesAllowed(...)` (ohne Annotation ist die View auch für Angemeldete gesperrt). Die Rollennamen sind die Namen aus `Rolle` ohne Präfix, z. B. `@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})`.
 6. **Menüpunkt:** eine `@Component`-Klasse, die `MenuEintrag` umsetzt. `route()` ist derselbe Wert wie in `@Route` der View, `erlaubteRollen()` entspricht der Annotation der View. Die Gruppe im Menü ergibt sich aus `reihenfolge()`: **101 bis 199** = Zeit (100 ist „Start“), **200 bis 299** = Betrieb, **ab 300** = Verwaltung. Nimm möglichst eindeutige Zahlen; eine Zahl unter 100 landet unbemerkt in „Zeit“.
 7. **Tests:** Service-Tests (Normalfall, Fehlerfall, Rolle, feste Uhr) und ein Repository-Test gegen H2 mit `@ActiveProfiles("test")`. Für Repository-Tests zusätzlich `@DataJpaTest` und `@AutoConfigureTestDatabase(replace = NONE)`.
-
-Das Beispielmodul darf nie von einem echten Modul benutzt werden. Ob es nach dem Start der Module bestehen bleibt, entscheidet das Team (siehe `docs/status/GERUEST.md`).
 
 ## Arbeitsweise im Team
 

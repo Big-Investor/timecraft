@@ -31,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * (UC-M1-09) sowie Passwort zurücksetzen mit Einmalpasswort (UC-M1-10).
  *
  * <p>Rechte (Rechtetabelle M1, Projektbericht Abschnitt 2.2.1) werden hier geprüft, nicht in der Oberfläche:
- * Anlegen, Deaktivieren und alles am Benutzerkonto nur Admin; Liste und Bearbeiten Projektleitung
- * und Admin, wobei die Projektleitung nur Stammdaten und Arbeitszeitmodell ändert. Die angemeldete Person kommt als
+ * Anlegen, Bearbeiten, Deaktivieren und alles am Benutzerkonto nur Admin; Liste und Ansehen auch
+ * Projektleitung und Geschäftsführung (nur lesend, Entscheidung Tim 30.11.2026). Die angemeldete Person kommt als
  * Parameter aus der View ({@code angemeldeteMitarbeiterId}, {@code angemeldeteRolle}).
  *
  * @author Leon-Selim Kannenberg
@@ -86,6 +86,7 @@ public class MitarbeiterService {
         Mitarbeiter mitarbeiter = new Mitarbeiter(benutzer, daten.getPersonalnummer(), daten.getVorname(),
                 daten.getNachname());
         stammdatenUebernehmen(daten, mitarbeiter);
+        mitarbeiter.setStundensatz(daten.getStundensatz());
         mitarbeiter.setVorgesetzter(vorgesetzterOderNull(daten.getVorgesetzterId()));
         mitarbeiterRepository.save(mitarbeiter);
 
@@ -133,7 +134,11 @@ public class MitarbeiterService {
         daten.setAktiv(mitarbeiter.isAktiv());
         daten.setAustrittsdatum(mitarbeiter.getAustrittsdatum());
         daten.setGesperrt(benutzer.isGesperrt());
-        daten.setBearbeitbar(Rechte.darfBearbeiten(angemeldeteRolle, benutzer.getRolle()));
+        daten.setBearbeitbar(angemeldeteRolle == Rolle.ADMIN);
+        if (angemeldeteRolle == Rolle.ADMIN) {
+            // Vertraulich: Nur der Admin sieht den Stundensatz (US-M1-17)
+            daten.setStundensatz(mitarbeiter.getStundensatz());
+        }
 
         Optional<Arbeitszeitmodell> modell = arbeitszeitmodellRepository.findByMitarbeiter(mitarbeiter);
         if (modell.isPresent()) {
@@ -153,33 +158,21 @@ public class MitarbeiterService {
     }
 
     /**
-     * Speichert Änderungen an einem Mitarbeiter (UC-M1-05). Der Admin ändert alles. Die Projektleitung
-     * ändert nur Stammdaten und Arbeitszeitmodell; ihre Angaben zu Urlaub, Startsaldo, Vorgesetztem,
-     * Benutzername und Rolle werden nicht übernommen (FA-M1-11, US-M1-11). Außerdem bearbeitet sie nur
-     * Personen mit der Rolle Mitarbeiter (Entscheidung Leon-Selim Kannenberg, 18.11.2026).
+     * Speichert Änderungen an einem Mitarbeiter (UC-M1-05). Nur der Admin darf Daten ändern, Projektleitung
+     * und Geschäftsführung sehen sie nur an (Entscheidung Tim, 30.11.2026).
      * Eine geänderte Rolle gilt ab der nächsten Anmeldung.
      */
     @Transactional
     public void bearbeiten(long mitarbeiterId, MitarbeiterDaten daten, long angemeldeteMitarbeiterId,
             Rolle angemeldeteRolle) {
-        Rechte.projektleitungOderAdmin(angemeldeteRolle);
+        Rechte.nurAdmin(angemeldeteRolle);
         Mitarbeiter mitarbeiter = mitarbeiterHolen(mitarbeiterId);
-        if (!Rechte.darfBearbeiten(angemeldeteRolle, mitarbeiter.getBenutzer().getRolle())) {
-            throw new ZugriffVerweigertException(Rechte.NUR_ROLLE_MITARBEITER);
-        }
         daten.eingabenBereinigen();
-
-        if (angemeldeteRolle == Rolle.ADMIN) {
-            eigeneRolleNichtAendern(mitarbeiter, daten, angemeldeteMitarbeiterId);
-            pruefung.pruefeAenderungDurchAdmin(daten, mitarbeiter);
-            stammdatenUebernehmen(daten, mitarbeiter);
-            arbeitszeitUebernehmen(daten, mitarbeiter);
-            alleWeiterenDatenUebernehmen(daten, mitarbeiter);
-        } else {
-            pruefung.pruefeAenderungDurchProjektleitung(daten, mitarbeiter);
-            stammdatenUebernehmen(daten, mitarbeiter);
-            arbeitszeitUebernehmen(daten, mitarbeiter);
-        }
+        eigeneRolleNichtAendern(mitarbeiter, daten, angemeldeteMitarbeiterId);
+        pruefung.pruefeAenderungDurchAdmin(daten, mitarbeiter);
+        stammdatenUebernehmen(daten, mitarbeiter);
+        arbeitszeitUebernehmen(daten, mitarbeiter);
+        alleWeiterenDatenUebernehmen(daten, mitarbeiter);
         mitarbeiterRepository.save(mitarbeiter);
     }
 
@@ -223,13 +216,13 @@ public class MitarbeiterService {
         return ergebnis;
     }
 
-    /** Wählbare Vorgesetzte für das Formular: alle aktiven Projektleitungen (Teamentscheidung 04.11.2026). */
+    /** Wählbare Vorgesetzte für das Formular: alle aktiven Projektleitungen und die Geschäftsführung. */
     @Transactional(readOnly = true)
     public List<MitarbeiterZeile> vorgesetzteAuswahl(Rolle angemeldeteRolle) {
         Rechte.projektleitungOderAdmin(angemeldeteRolle);
         List<MitarbeiterZeile> ergebnis = new ArrayList<>();
         for (Mitarbeiter mitarbeiter : mitarbeiterRepository.findByAktivTrueOrderByPersonalnummerAsc()) {
-            if (mitarbeiter.getBenutzer().getRolle() == Rolle.PROJEKTLEITUNG) {
+            if (mitarbeiter.getBenutzer().getRolle().istLeitung()) {
                 ergebnis.add(zeile(mitarbeiter));
             }
         }
@@ -322,8 +315,9 @@ public class MitarbeiterService {
         arbeitszeitmodellRepository.save(modell);
     }
 
-    /** Nur für den Admin: Vorgesetzte/r, Konto, Startsaldo und Urlaub. */
+    /** Nur für den Admin: Stundensatz, Vorgesetzte/r, Konto, Startsaldo und Urlaub. */
     private void alleWeiterenDatenUebernehmen(MitarbeiterDaten daten, Mitarbeiter mitarbeiter) {
+        mitarbeiter.setStundensatz(daten.getStundensatz());
         mitarbeiter.setVorgesetzter(vorgesetzterOderNull(daten.getVorgesetzterId()));
 
         Benutzer benutzer = mitarbeiter.getBenutzer();

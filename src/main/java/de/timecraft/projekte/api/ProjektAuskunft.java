@@ -4,7 +4,11 @@ package de.timecraft.projekte.api;
 import java.util.List;
 import java.util.Optional;
 
-/** Keine Rechteprüfung hier: Die aufrufende Service-Schicht prüft die Rechte. */
+/**
+ * Keine Rechteprüfung hier: Die aufrufende Service-Schicht prüft die Rechte.
+ *
+ * @author Tim Stukenbröker
+ */
 public interface ProjektAuskunft {
     Optional<ProjektInfo> finde(long projektId);
     /** Aktive Projekte, denen der Mitarbeiter zugeordnet ist (Auswahl beim Einstempeln). */

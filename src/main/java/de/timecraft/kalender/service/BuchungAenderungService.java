@@ -84,7 +84,7 @@ public class BuchungAenderungService {
     public List<ProjektAuswahl> waehlbareZielprojekte(long mitarbeiterId, Rolle rolle, long zeiteintragId) {
         BuchungInfo buchung = buchungZumAendern(mitarbeiterId, rolle, zeiteintragId);
         List<ProjektInfo> projekte = new ArrayList<>(projektAuskunft.aktiveProjekteVon(buchung.mitarbeiterId()).stream()
-                .filter(projekt -> rolle == Rolle.ADMIN || projekt.projektleitungId() == mitarbeiterId)
+                .filter(projekt -> rolle != Rolle.PROJEKTLEITUNG || projekt.projektleitungId() == mitarbeiterId)
                 .toList());
         if (buchung.projektId() != null
                 && projekte.stream().noneMatch(projekt -> projekt.projektId() == buchung.projektId())) {
@@ -136,8 +136,8 @@ public class BuchungAenderungService {
         if (buchung.mitarbeiterId() == mitarbeiterId) {
             throw new ZugriffVerweigertException("Ihre eigenen Buchungen können Sie im Kalender nicht ändern.");
         }
-        if (rolle == Rolle.PROJEKTLEITUNG && !rechte
-                .sichtbareProjekteFuerProjektleitung(mitarbeiterId, buchung.mitarbeiterId())
+        if (rolle.istLeitung() && !rechte
+                .sichtbareProjekteFuerProjektleitung(mitarbeiterId, rolle, buchung.mitarbeiterId())
                 .contains(buchung.projektId())) {
             throw new ZugriffVerweigertException(NUR_EIGENE_PROJEKTE);
         }

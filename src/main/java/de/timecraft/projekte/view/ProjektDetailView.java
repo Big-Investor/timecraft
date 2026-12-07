@@ -70,6 +70,11 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         getStyle().set("padding", "var(--lumo-space-l)");
     }
 
+    /**
+     * Einstieg der Seite: Vaadin ruft das vor dem Anzeigen auf. Hier wird das Projekt geladen und geprüft,
+     * ob die Person es sehen darf. Bei einem Fehler (kein Zugriff, unbekannte Adresse) erscheint die
+     * Meldung und die Person landet wieder in der Projektliste.
+     */
     @Override
     public void beforeEnter(BeforeEnterEvent ereignis) {
         try {
@@ -90,6 +95,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         }
     }
 
+    /** Fragt beim Service, was diese Person bei diesem Projekt sehen und tun darf, und baut daraus die Seite. */
     private void sichtLaden() {
         sicht = projektService.projektSehen(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
         aufbauen();
@@ -138,6 +144,11 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
 
     // ---- Reiter ----
 
+    /**
+     * Die Reiterleiste. "Details" gibt es immer, "Team" und "Materialplanung" nur, wenn die Sicht es erlaubt.
+     * Ein Klick wechselt den Inhalt darunter: "Details" zeigt die Projektdaten, "Team" baut den TeamTab auf.
+     * "Materialplanung" hat keinen Inhalt in M3, der Klick springt auf die Seite von M4.
+     */
     private Tabs reiter() {
         Tab details = new Tab("Details");
         Tabs reiter = new Tabs(details);
@@ -245,7 +256,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
      * dabei (US-M3-04). Erst "Archivieren" im Dialog archiviert wirklich.
      */
     ConfirmDialog archivierenDialog() {
-        int laufend = projektService.laufendeBuchungenAnzahl(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+        int laufend = projektService.laufendeBuchungenAnzahl(sitzung.rolle(), projektId);
         String text = "Auf ein archiviertes Projekt kann nicht mehr eingestempelt werden. "
                 + "Zuordnungen und bisherige Buchungen bleiben erhalten.";
         if (laufend == 1) {
@@ -266,10 +277,10 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
     private void statusWechseln(boolean archivieren) {
         try {
             if (archivieren) {
-                projektService.archivieren(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+                projektService.archivieren(sitzung.rolle(), projektId);
                 Meldungen.erfolg("Das Projekt wurde archiviert.");
             } else {
-                projektService.reaktivieren(sitzung.mitarbeiterId(), sitzung.rolle(), projektId);
+                projektService.reaktivieren(sitzung.rolle(), projektId);
                 Meldungen.erfolg("Das Projekt ist wieder aktiv.");
             }
             neuLaden();

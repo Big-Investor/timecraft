@@ -4,7 +4,6 @@ import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.MitarbeiterInfo;
 import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.FachlicheException;
-import de.timecraft.geruest.common.NichtGefundenException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.projekte.model.Projekt;
 import de.timecraft.projekte.model.ProjektStatus;
@@ -20,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       werden für ihn gar nicht erst abgefragt.</li>
  *   <li>Die verantwortliche Projektleitung sieht je Person zusätzlich, ob sie eingestempelt ist, und bei
  *       eingestempelten Personen Standort und Beginn der laufenden Buchung auf dieses Projekt.
- *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie.</li>
+ *       Arbeitszeiten, Salden und Buchungen auf andere Projekte bekommt sie nie. Dieselbe Ansicht hat die
+ *       Geschäftsführung bei jedem Projekt.</li>
  *   <li>Der Admin, nicht zugeordnete Personen und die Projektleitung anderer Projekte bekommen
  *       keinen Zugriff (auch nicht bei direktem Aufruf, z. B. über einen Link).</li>
  * </ul>
@@ -51,14 +50,9 @@ public class TeamService {
     private final MitarbeiterAuskunft mitarbeiterAuskunft;
     private final BuchungsAuskunft buchungsAuskunft;
 
-    /**
-     * "@Lazy" heißt: Spring besorgt sich MitarbeiterAuskunft (M1) und BuchungsAuskunft (M2) erst, wenn sie
-     * zum ersten Mal gebraucht werden. Solange diese Module in diesem Branch noch fehlen, startet die
-     * Anwendung so trotzdem.
-     */
     public TeamService(ProjektRepository repository, ProjektzuordnungRepository zuordnungRepository,
-            ProjektBerechtigung berechtigung, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft,
-            @Lazy BuchungsAuskunft buchungsAuskunft) {
+            ProjektBerechtigung berechtigung, MitarbeiterAuskunft mitarbeiterAuskunft,
+            BuchungsAuskunft buchungsAuskunft) {
         this.repository = repository;
         this.zuordnungRepository = zuordnungRepository;
         this.berechtigung = berechtigung;
@@ -80,7 +74,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public List<TeamEintrag> teamAnsehen(long mitarbeiterId, Rolle rolle, long projektId, TeamFilter filter) {
         berechtigung.pruefeAngemeldet(rolle);
-        Projekt projekt = ladeProjekt(projektId);
+        Projekt projekt = ProjektSuche.lade(repository, projektId);
         // Hier sind zwei Personengruppen erlaubt (Projektleitung und zugeordneter Mitarbeiter, mit
         // unterschiedlicher Sicht). Deshalb prüft diese Methode selbst und nutzt nicht
         // ProjektBerechtigung.pruefeVerantwortlicheProjektleitung, das nur eine Gruppe zulässt.
@@ -110,7 +104,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public boolean istEingestempelt(long mitarbeiterId, Rolle rolle, long projektId, long gefragteMitarbeiterId) {
         berechtigung.pruefeAngemeldet(rolle);
-        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, ladeProjekt(projektId));
+        berechtigung.pruefeVerantwortlicheProjektleitung(mitarbeiterId, rolle, ProjektSuche.lade(repository, projektId));
 
         return buchungsAuskunft.laufendeBuchungenAufProjekt(projektId).stream()
                 .anyMatch(buchung -> buchung.mitarbeiterId() == gefragteMitarbeiterId);
@@ -166,10 +160,5 @@ public class TeamService {
             return false;
         }
         return filter.standort() == null || filter.standort() == eintrag.standort();
-    }
-
-    private Projekt ladeProjekt(long projektId) {
-        return repository.findById(projektId)
-                .orElseThrow(() -> new NichtGefundenException("Das Projekt wurde nicht gefunden."));
     }
 }

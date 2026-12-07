@@ -11,7 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Seitenmenue: zeigt nur die Eintraege der Rolle, nach Reihenfolge sortiert und in Gruppen. */
+/**
+ * Seitenmenue: zeigt nur die Eintraege der Rolle, nach Reihenfolge sortiert und in Gruppen.
+ *
+ * @author Tim Stukenbröker
+ */
 public class SeitenMenue extends Div {
 
     public SeitenMenue(Rolle rolle, List<MenuEintrag> eintraege) {

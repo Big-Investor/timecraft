@@ -58,14 +58,13 @@ import java.util.Map;
  * und „Mitarbeiter deaktivieren“ (UC-M1-06).
  *
  * <p>Geprüft wird nur im {@link MitarbeiterService}; dessen Meldungen erscheinen am Feld (QA-M1-07).
- * Die Projektleitung sieht Urlaub, Startsaldo, Vorgesetzte/r und Konto nur lesend; der Service
- * übernimmt diese Angaben von ihr ohnehin nicht (FA-M1-11).
+ * Ändern darf nur der Admin; Projektleitung und Geschäftsführung sehen alles nur lesend.
  *
  * @author Leon-Selim Kannenberg
  */
 @Route(value = MitarbeiterListeView.FORMULAR, layout = HauptLayout.class)
 @PageTitle("Mitarbeiter")
-@RolesAllowed({"PROJEKTLEITUNG", "ADMIN"})
+@RolesAllowed({"PROJEKTLEITUNG", "GF", "ADMIN"})
 public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     static final String LISTE = MitarbeiterListeView.ROUTE;
@@ -97,6 +96,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
     final Span jugendHinweis = new Span("Unter 18: Es gelten die Regeln des JArbSchG.");
     final DatePicker eintrittsdatum = Eingabefelder.datumFeld("Eintrittsdatum *");
     final Select<Qualifikation> qualifikation = new Select<>();
+    final BigDecimalField stundensatz = new BigDecimalField("Interner Stundensatz (€/h)");
 
     final BigDecimalField wochenstunden = new BigDecimalField("Wochenstunden *");
     final TextField startsaldo = textFeld("Überstunden-Startsaldo");
@@ -141,7 +141,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
         add(kopf,
                 karte("Stammdaten", personalnummer, vorname, nachname, email, telefon, geburtsdatum,
-                        eintrittsdatum, qualifikation),
+                        eintrittsdatum, qualifikation, stundensatz),
                 karte("Arbeitszeit, Urlaub & Vorgesetzte/r", wochenstunden, startsaldo, vorgesetzter,
                         urlaubsanspruch, urlaubsuebertrag, ganzeBreite(arbeitstage), ganzeBreite(tagesSoll)),
                 karte("Benutzerkonto", benutzername, rolle, ganzeBreite(kontoHinweis), ganzeBreite(kontoAktionen)),
@@ -213,6 +213,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         geburtsdatum.setValue(daten.getGeburtsdatum());
         eintrittsdatum.setValue(daten.getEintrittsdatum());
         qualifikation.setValue(daten.getQualifikation());
+        stundensatz.setValue(daten.getStundensatz());
 
         wochenstunden.setValue(mitEinerNachkommastelle(daten.getWochenstunden()));
         arbeitstage.setValue(daten.getArbeitstage());
@@ -221,7 +222,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         }
         urlaubsanspruch.setValue(daten.getUrlaubsanspruch());
         urlaubsuebertrag.setValue(daten.getUrlaubsuebertrag());
-        // Nur wählbare Vorgesetzte (aktive Projektleitungen) erscheinen in der Liste
+        // Nur wählbare Vorgesetzte (aktive Projektleitungen und Geschäftsführung) erscheinen in der Liste
         if (vorgesetzteNamen.containsKey(daten.getVorgesetzterId())) {
             vorgesetzter.setValue(daten.getVorgesetzterId());
         }
@@ -236,7 +237,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     /**
      * Sperrt Stammdaten und Arbeitszeit und blendet „Speichern“ aus, wenn der Service sagt, dass die
-     * angemeldete Person diesen Mitarbeiter nicht bearbeiten darf (Projektleitung bei Admin oder Projektleitung).
+     * angemeldete Person diesen Mitarbeiter nicht bearbeiten darf.
      */
     private void nurAnzeigen(boolean nurLesen) {
         personalnummer.setReadOnly(nurLesen);
@@ -325,6 +326,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         daten.setGeburtsdatum(geburtsdatum.getValue());
         daten.setEintrittsdatum(eintrittsdatum.getValue());
         daten.setQualifikation(qualifikation.getValue());
+        daten.setStundensatz(stundensatz.getValue());
         daten.setWochenstunden(wochenstunden.getValue());
         daten.setArbeitstage(arbeitstage.getValue());
         daten.setStartsaldoMinuten(startsaldoMinuten);
@@ -382,7 +384,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         }
     }
 
-    /** Stellt alle Felder ein: Auswahllisten, Breite, Hinweise und was die Projektleitung nur lesen darf. */
+    /** Stellt alle Felder ein: Auswahllisten, Breite, Hinweise und was nur der Admin ändern darf. */
     private void felderEinrichten() {
         qualifikation.setLabel("Qualifikation *");
         qualifikation.setItems(Qualifikation.values());
@@ -401,6 +403,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         arbeitstage.setItemLabelGenerator(tag -> TAGESKUERZEL[tag.getValue() - 1]);
         arbeitstage.addValueChangeListener(ereignis -> tagesSollAktualisieren());
         wochenstunden.setLocale(Locale.GERMANY);
+        stundensatz.setLocale(Locale.GERMANY);
         wochenstunden.addValueChangeListener(ereignis -> tagesSollAktualisieren());
         tagesSoll.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
 
@@ -424,6 +427,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         vorgesetzter.setWidthFull();
         rolle.setWidthFull();
         wochenstunden.setWidthFull();
+        stundensatz.setWidthFull();
         urlaubsanspruch.setWidthFull();
         urlaubsuebertrag.setWidthFull();
         qualifikation.setManualValidation(true);
@@ -431,11 +435,14 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         rolle.setManualValidation(true);
         arbeitstage.setManualValidation(true);
         wochenstunden.setManualValidation(true);
+        stundensatz.setManualValidation(true);
         urlaubsanspruch.setManualValidation(true);
         urlaubsuebertrag.setManualValidation(true);
 
-        // Die Projektleitung ändert nur Stammdaten und Arbeitszeitmodell (FA-M1-11, US-M1-11)
+        // Ohne Adminrechte nur lesen; Stammdaten und Arbeitszeit sperrt nurAnzeigen(...)
         boolean nurLesen = !istAdmin;
+        // Der Stundensatz ist vertraulich: nur der Admin sieht ihn (US-M1-17)
+        stundensatz.setVisible(istAdmin);
         startsaldo.setReadOnly(nurLesen);
         vorgesetzter.setReadOnly(nurLesen);
         urlaubsanspruch.setReadOnly(nurLesen);
@@ -454,6 +461,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         felder.put(MitarbeiterDaten.GEBURTSDATUM, geburtsdatum);
         felder.put(MitarbeiterDaten.EINTRITTSDATUM, eintrittsdatum);
         felder.put(MitarbeiterDaten.QUALIFIKATION, qualifikation);
+        felder.put(MitarbeiterDaten.STUNDENSATZ, stundensatz);
         felder.put(MitarbeiterDaten.WOCHENSTUNDEN, wochenstunden);
         felder.put(MitarbeiterDaten.ARBEITSTAGE, arbeitstage);
         felder.put(MitarbeiterDaten.URLAUBSANSPRUCH, urlaubsanspruch);
@@ -466,7 +474,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
     /** Leert alle Eingabefelder und entfernt alle Meldungen. */
     private void alleFelderLeeren() {
         List<HasValue<?, ?>> eingabefelder = List.of(personalnummer, vorname, nachname, email, telefon,
-                geburtsdatum, eintrittsdatum, qualifikation, wochenstunden, startsaldo, vorgesetzter,
+                geburtsdatum, eintrittsdatum, qualifikation, stundensatz, wochenstunden, startsaldo, vorgesetzter,
                 urlaubsanspruch, urlaubsuebertrag, arbeitstage, benutzername, rolle);
         for (HasValue<?, ?> feld : eingabefelder) {
             feld.clear();

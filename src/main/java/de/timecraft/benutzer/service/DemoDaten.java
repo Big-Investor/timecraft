@@ -27,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Legt beim Start erfundene Demo-Daten an, aber nur wenn die Tabelle {@code benutzer} noch leer ist:
- * die sieben Personen aus dem Mockup „Mitarbeiterliste“ (Tischlerei Hartmann).
+ * die sieben Personen aus dem Mockup „Mitarbeiterliste“ (Tischlerei Hartmann) und die Geschäftsführung
+ * Katharina Hartmann, also acht Personen.
  * Die Benutzernamen {@code mitarbeiter}, {@code projektleitung} und {@code admin} bleiben für das Team
  * erhalten; sie werden zuerst angelegt und bekommen in einer leeren Datenbank die IDs 1, 2 und 3
  * (wie früher die Platzhalter-Anmeldung des Gerüsts).
@@ -94,7 +95,12 @@ public class DemoDaten implements ApplicationRunner {
         Mitarbeiter sophie = person("s.kuehn", Rolle.MITARBEITER, "1009", "Sophie", "Kühn",
                 "sophie.kuehn", Qualifikation.GESELLE, LocalDate.of(1990, 12, 5), LocalDate.of(2016, 6, 1));
 
-        // Vorgesetzte sind immer Projektleitungen (Teamentscheidung). Paul (Admin) und Lena haben keinen.
+        Mitarbeiter katharina = person("geschaeftsfuehrung", Rolle.GF, "1002", "Katharina", "Hartmann",
+                "katharina.hartmann", Qualifikation.MEISTER, LocalDate.of(1972, 4, 14), LocalDate.of(2005, 3, 1));
+
+        // Mitarbeiter haben eine Projektleitung als Vorgesetzte, die Projektleitung die Geschäftsführung.
+        // Paul (Admin) und Katharina (Geschäftsführung) haben keine Vorgesetzten.
+        lena.setVorgesetzter(katharina);
         jonas.setVorgesetzter(lena);
         mehmet.setVorgesetzter(lena);
         anna.setVorgesetzter(lena);
@@ -105,7 +111,7 @@ public class DemoDaten implements ApplicationRunner {
         sophie.setAustrittsdatum(LocalDate.of(2026, 6, 30));
         sophie.setAktiv(false);
 
-        mitarbeiterRepository.saveAll(List.of(jonas, lena, paul, mehmet, anna, felix, sophie));
+        mitarbeiterRepository.saveAll(List.of(jonas, lena, paul, mehmet, anna, felix, sophie, katharina));
     }
 
     /**
@@ -123,6 +129,7 @@ public class DemoDaten implements ApplicationRunner {
         mitarbeiter.setEmail(mailName + MAIL_DOMAIN);
         mitarbeiter.setTelefon("0521 4711-" + personalnummer);
         mitarbeiter.setQualifikation(qualifikation);
+        mitarbeiter.setStundensatz(stundensatz(qualifikation));
         mitarbeiter.setGeburtsdatum(geburtsdatum);
         mitarbeiter.setEintrittsdatum(eintrittsdatum);
         mitarbeiterRepository.save(mitarbeiter);
@@ -135,5 +142,14 @@ public class DemoDaten implements ApplicationRunner {
         zeitkontoRepository.save(new Zeitkonto(mitarbeiter, LocalDate.of(jahr, 1, 1), 0));
         urlaubskontoRepository.save(new Urlaubskonto(mitarbeiter, jahr, URLAUBSANSPRUCH, 0));
         return mitarbeiter;
+    }
+
+    /** Erfundene Stundensätze je Qualifikation, damit M4 Personalkosten zeigen kann. */
+    private static BigDecimal stundensatz(Qualifikation qualifikation) {
+        return switch (qualifikation) {
+            case AZUBI -> new BigDecimal("18.00");
+            case GESELLE -> new BigDecimal("32.00");
+            case MEISTER -> new BigDecimal("45.00");
+        };
     }
 }
