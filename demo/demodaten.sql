@@ -7,7 +7,7 @@ BEGIN;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM materialposition) THEN
+  IF NOT EXISTS (SELECT 1 FROM mitarbeiter WHERE personalnummer = '1002') OR NOT EXISTS (SELECT 1 FROM feiertag) THEN
     RAISE EXCEPTION 'TimeCraft ist noch nicht fertig gestartet. Bitte kurz warten und den Befehl wiederholen.';
   END IF;
   IF EXISTS (SELECT 1 FROM zeiteintrag) OR EXISTS (SELECT 1 FROM abwesenheit) THEN
@@ -45,7 +45,8 @@ INSERT INTO urlaubskonto (mitarbeiter_id, jahr, anspruch_tage, uebertrag_tage)
 CREATE TEMP TABLE plan (name text, leitung text, von int, bis int, status text, beschreibung text, team text,
     material text) ON COMMIT DROP;
 INSERT INTO plan VALUES
- ('Einbauküche Familie Wagner','1004',-64,10,'AKTIV','Küche aus Eiche mit Kochinsel.','1012 1015 1018 1021',NULL),
+ ('Einbauküche Familie Wagner','1004',-64,10,'AKTIV','Küche aus Eiche mit Kochinsel.','1012 1015 1018 1021',
+  'ART-1102:12 ART-1215:18.5 ART-2040:4.2 ART-3301:36 ART-3410:8'),
  ('Treppe Altbau Lindenstraße','1004',-57,17,'AKTIV','Wangentreppe, Buche geölt.','1012 1018',
   'ART-1140:9.5 ART-4100:6 ART-5200:240'),
  ('Ladenbau Bäckerei Krause','1004',-50,45,'AKTIV','Verkaufstheke und Regale.','1021 1006',
@@ -240,9 +241,15 @@ BEGIN
   END LOOP;
 END $$;
 
--- 6. Materialstamm, Planung und Verbrauch (die Kueche plant TimeCraft schon selbst)
+-- 6. Materialstamm, Planung und Verbrauch
 INSERT INTO material (artikelnummer, bezeichnung, kategorie, einheit, einkaufspreis, verkaufspreis, aktiv)
   SELECT v.*, true FROM (VALUES
+    ('ART-1102','Eiche Massivholzplatte 26 mm','Holz','m²',89.50,129.00),
+    ('ART-1215','Multiplex Birke 18 mm','Holz','m²',42.00,61.00),
+    ('ART-1330','Sockelblende Alu','Profile','lfm',12.40,19.90),
+    ('ART-2040','Arbeitsplatte Schichtstoff 38 mm','Platten','lfm',68.00,98.00),
+    ('ART-3301','Topfband-Scharnier 110°','Beschläge','Stk.',3.20,5.90),
+    ('ART-3410','Vollauszug-Schubkastenführung','Beschläge','Stk.',24.50,39.00),
     ('ART-1140','Buche Massivholz 40 mm','Holz','m²',96.00,139.00),
     ('ART-1160','Lärche Kantholz 80 × 80 mm','Holz','lfm',11.80,17.90),
     ('ART-1180','Lärche Terrassendiele 28 mm','Holz','m²',38.00,57.00),
@@ -282,6 +289,18 @@ INSERT INTO materialrueckmeldung (materialposition_id, zeiteintrag_id, mitarbeit
         WINDOW w AS (PARTITION BY projekt_id ORDER BY beginn)) b
     ON b.projekt_id = mp.projekt_id AND b.nr IN (1, b.anzahl / 2 + 1)
   WHERE h.haelfte > 0;
+
+-- Ein offener Mehrbedarf fuer die Kueche, falls TimeCraft noch keinen angelegt hat
+WITH neu AS (
+  INSERT INTO antrag (typ, antragsteller_id, status, eingereicht_am, begruendung)
+    SELECT 'MATERIALANPASSUNG', pg_temp.person('1012'), 'OFFEN', now() - INTERVAL '1 day',
+      'Verschnitt: Astlöcher in zwei Platten, Seitenteile neu zugeschnitten.'
+    WHERE NOT EXISTS (SELECT 1 FROM materialanpassungsantrag)
+    RETURNING antrag_id)
+INSERT INTO materialanpassungsantrag (antrag_id, materialposition_id, zusatzmenge)
+  SELECT neu.antrag_id, mp.materialposition_id, 1.5
+  FROM neu, materialposition mp JOIN projekt p USING (projekt_id) JOIN material m USING (material_id)
+  WHERE p.name = 'Einbauküche Familie Wagner' AND m.artikelnummer = 'ART-1102';
 
 -- Ein abgelehnter Mehrbedarf
 WITH neu AS (

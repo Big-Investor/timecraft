@@ -68,7 +68,7 @@ Beim **ersten Mal** dauert das je nach Internetverbindung etwa 5 bis 15 Minuten.
 
 ### Vollständige Demo-Daten laden (einmalig, empfohlen)
 
-Frisch gestartet enthält TimeCraft noch keine Arbeitszeiten, die Zeitkonten stehen deshalb weit im Minus. Diese zwei Befehle füllen den ganzen Betrieb: Buchungen seit Jahresanfang, Projekte mit Angebotspreis, Urlaub, Anträge und Material.
+Frisch gestartet enthält TimeCraft nur die Personen: keine Projekte, und die Zeitkonten stehen weit im Minus. Diese zwei Befehle füllen den ganzen Betrieb: Buchungen seit Jahresanfang, Projekte mit Angebotspreis, Urlaub, Anträge und Material.
 
 ```
 docker compose cp demo/demodaten.sql db:/tmp/demodaten.sql
@@ -88,7 +88,7 @@ Das Passwort aller Demo-Benutzer ist `timecraft1`.
 | `admin`               | Admin             | Paul Hartmann         |
 | `geschaeftsfuehrung`  | Geschäftsführung  | Katharina Hartmann    |
 
-Beim ersten Start legt TimeCraft Demo-Daten an (Personen, Projekte, Zuordnungen). Nach 30 Minuten ohne Aktivität ist eine neue Anmeldung nötig.
+Beim ersten Start legt TimeCraft die Demo-Personen an. Projekte, Zeiten und Material kommen mit den Befehlen aus Abschnitt 5. Nach 30 Minuten ohne Aktivität ist eine neue Anmeldung nötig.
 
 ## 7. Beenden, erneut starten, entfernen
 
