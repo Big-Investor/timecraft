@@ -4,6 +4,8 @@ Digitale Zeiterfassung mit Projektübersicht (Softwareprojekt Wirtschaftsinforma
 
 Dieses Repository enthält das **Gerüst**: Anmeldung (Benutzerverwaltung aus M1), Layout mit Menü, Startseite, Datenbank. Die sieben Module (Benutzer, Zeiterfassung, Projekte, Material, Anträge, Kalender, Auswertung) bauen darauf auf.
 
+**Nur installieren und ausprobieren?** [INSTALLATION.md](INSTALLATION.md) braucht nur Docker. Die folgenden Abschnitte sind für die Entwicklung.
+
 ## Voraussetzungen
 
 - Java 21

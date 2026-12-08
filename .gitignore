@@ -26,3 +26,6 @@ Thumbs.db
 claude.md
 Claude.md
 CLAUDE.md
+
+# Lokale Zugangsdaten fuer Docker Compose
+.env
