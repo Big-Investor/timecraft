@@ -47,7 +47,7 @@ Die Anmeldung kommt aus M1 (Benutzerverwaltung, Tabelle `benutzer`). Beim ersten
 | `admin`          | Admin          | 3 (Paul Hartmann)  |
 | `geschaeftsfuehrung` | Geschäftsführung | 8 (Katharina Hartmann) |
 
-Gibt es noch kein Projekt, legt M3 nach dem Start außerdem fünf Demo-Projekte mit Zuordnungen an.
+Projekte legt die Anwendung beim Start nicht an, sie kommen aus `demo/demodaten.sql` (siehe unten).
 
 Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
 
