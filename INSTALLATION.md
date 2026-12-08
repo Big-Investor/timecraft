@@ -4,14 +4,14 @@ TimeCraft läuft vollständig in Docker. Java, Maven, Node.js oder eine Datenban
 
 ## 1. Voraussetzungen
 
-| Was | Anforderung |
-|---|---|
-| Betriebssystem | Windows 10/11, macOS oder Linux (64 Bit) |
-| Arbeitsspeicher | empfohlen 8 GB |
-| Freier Speicherplatz | etwa 5 GB |
-| Internet | für die Installation (beim ersten Start wird alles Nötige heruntergeladen) |
-| Docker | Windows und macOS: **Docker Desktop**. Linux: **Docker Engine** mit Compose-Plugin |
-| Browser | aktuelle Version von Chrome, Firefox oder Edge |
+| Was                   | Anforderung                                                                           |
+|-----------------------|---------------------------------------------------------------------------------------|
+| Betriebssystem        | Windows 10/11, macOS oder Linux (64 Bit)                                              |
+| Arbeitsspeicher       | empfohlen 8 GB                                                                        |
+| Freier Speicherplatz  | etwa 5 GB                                                                             |
+| Internet              | für die Installation (beim ersten Start wird alles Nötige heruntergeladen)            |
+| Docker                | Windows und macOS: **Docker Desktop**. Linux: **Docker Engine** mit Compose-Plugin    |
+| Browser               | aktuelle Version von Chrome, Firefox oder Edge                                        |
 
 ## 2. Docker installieren (einmalig)
 
@@ -70,24 +70,24 @@ Beim **ersten Mal** dauert das je nach Internetverbindung etwa 5 bis 15 Minuten.
 
 Das Passwort aller Demo-Benutzer ist `timecraft1`.
 
-| Benutzername | Rolle | Person |
-|---|---|---|
-| `mitarbeiter` | Mitarbeiter | Jonas Becker |
-| `projektleitung` | Projektleitung | Lena Schröder |
-| `admin` | Admin | Paul Hartmann |
-| `geschaeftsfuehrung` | Geschäftsführung | Katharina Hartmann |
+| Benutzername          | Rolle             | Person                |
+|-----------------------|-------------------|-----------------------|
+| `mitarbeiter`         | Mitarbeiter       | Jonas Becker          |
+| `projektleitung`      | Projektleitung    | Lena Schröder         |
+| `admin`               | Admin             | Paul Hartmann         |
+| `geschaeftsfuehrung`  | Geschäftsführung  | Katharina Hartmann    |
 
 Beim ersten Start legt TimeCraft Demo-Daten an (Personen, Projekte, Zuordnungen). Nach 30 Minuten ohne Aktivität ist eine neue Anmeldung nötig.
 
 ## 7. Beenden, erneut starten, entfernen
 
-| Ziel | Befehl |
-|---|---|
-| Beenden (Daten bleiben) | `docker compose down` |
-| Erneut starten | `docker compose up -d` |
-| Nach einer neuen Programmversion | `docker compose up -d --build` |
-| Alle Daten löschen und frisch beginnen | `docker compose down -v`, dann `docker compose up -d` |
-| TimeCraft entfernen | `docker compose down -v --rmi local`, dann den Ordner löschen |
+| Ziel                                      | Befehl                                                        |
+|-------------------------------------------|---------------------------------------------------------------|
+| Beenden (Daten bleiben)                   | `docker compose down`                                         |
+| Erneut starten                            | `docker compose up -d`                                        |
+| Nach einer neuen Programmversion          | `docker compose up -d --build`                                |
+| Alle Daten löschen und frisch beginnen    | `docker compose down -v`, dann `docker compose up -d`         |
+| TimeCraft entfernen                       | `docker compose down -v --rmi local`, dann den Ordner löschen |
 
 ## 8. Optional: Einstellungen
 
@@ -108,7 +108,7 @@ Die Anwendung ist dann unter <http://localhost:8081> erreichbar.
 
 Beim Anlegen eines Mitarbeiters und bei „Einmalpasswort senden“ verschickt TimeCraft eine E-Mail. Ohne Einrichtung erscheint dabei eine Fehlermeldung, alles andere funktioniert.
 
-**Ohne Postfach (zum Ausprobieren):** Die E-Mail wird nicht verschickt, sondern samt Einmalpasswort ins Protokoll geschrieben (`docker compose logs app`).
+**Ohne Postfach (zum Ausprobieren in die .env):** Die E-Mail wird nicht verschickt, sondern samt Einmalpasswort ins Protokoll geschrieben (`docker compose logs app`).
 
 ```
 SPRING_PROFILES_ACTIVE=fake
@@ -128,15 +128,15 @@ Die Datei `.env` enthält dann ein Passwort: nicht weitergeben und nicht ins Rep
 
 ## 9. Wenn etwas nicht klappt
 
-| Meldung oder Problem | Lösung |
-|---|---|
-| `docker` wird nicht erkannt | Docker installieren (Abschnitt 2) und das Terminal neu öffnen. |
-| `failed to connect to the docker API` oder `Cannot connect to the Docker daemon` | Docker Desktop starten und auf „Engine running“ warten. |
-| Docker Desktop startet unter Windows nicht (WSL oder Virtualisierung) | In PowerShell `wsl --update` ausführen und neu starten. Gegebenenfalls Virtualisierung im BIOS aktivieren. |
-| `no configuration file provided` | Das Terminal ist im falschen Ordner (Abschnitt 4). |
-| `port is already allocated` oder `ports are not available` | Anderen Port einstellen (Abschnitt 8). |
-| Fehler beim Herunterladen während des ersten Starts | Internetverbindung prüfen (Firmennetz oder VPN können stören) und den Befehl wiederholen. |
-| Browser zeigt nichts an | 30 Sekunden warten und neu laden. Dann `docker compose ps` (beide Dienste müssen laufen) und `docker compose logs app` ansehen. |
-| Anmeldung mit den Demo-Benutzern schlägt fehl | Es gibt eine alte Datenbank: `docker compose down -v`, dann `docker compose up -d`. Das löscht alle Daten. |
+| Meldung oder Problem                                                              | Lösung                                                                                                                            |
+|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `docker` wird nicht erkannt                                                       | Docker installieren (Abschnitt 2) und das Terminal neu öffnen.                                                                    |
+| `failed to connect to the docker API` oder `Cannot connect to the Docker daemon`  | Docker Desktop starten und auf „Engine running“ warten.                                                                           |
+| Docker Desktop startet unter Windows nicht (WSL oder Virtualisierung)             | In PowerShell `wsl --update` ausführen und neu starten. Gegebenenfalls Virtualisierung im BIOS aktivieren.                        |
+| `no configuration file provided`                                                  | Das Terminal ist im falschen Ordner (Abschnitt 4).                                                                                |
+| `port is already allocated` oder `ports are not available`                        | Anderen Port einstellen (Abschnitt 8).                                                                                            |
+| Fehler beim Herunterladen während des ersten Starts                               | Internetverbindung prüfen (Firmennetz oder VPN können stören) und den Befehl wiederholen.                                         |
+| Browser zeigt nichts an                                                           | 30 Sekunden warten und neu laden. Dann `docker compose ps` (beide Dienste müssen laufen) und `docker compose logs app` ansehen.   |
+| Anmeldung mit den Demo-Benutzern schlägt fehl                                     | Es gibt eine alte Datenbank: `docker compose down -v`, dann `docker compose up -d`. Das löscht alle Daten.                        |
 
 Für die Entwicklung am Quellcode (Java, Maven, Tests) siehe [README.md](README.md).
