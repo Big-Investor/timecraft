@@ -31,8 +31,8 @@ public class MitarbeiterAuswahlService {
     }
 
     /**
-     * Zuerst die angemeldete Person, danach nach Nachname sortiert die Mitarbeiter, die sie als Projektleitung
-     * zusaetzlich lesen darf. Mitarbeiter, die M1 nicht kennt, fehlen.
+     * Zuerst die angemeldete Person, danach nach Nachname sortiert die Personen, die sie als Projektleitung oder
+     * Geschaeftsfuehrung zusaetzlich lesen darf. Mitarbeiter, die M1 nicht kennt, fehlen.
      */
     @Transactional(readOnly = true)
     public List<MitarbeiterEintrag> lesbareMitarbeiter(long angemeldeteId, Rolle rolle) {

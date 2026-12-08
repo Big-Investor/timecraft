@@ -41,7 +41,7 @@ class ZeitkontoServiceTest {
     private final ZeitkontoService service = service(UHR_OKTOBER, fake);
 
     private ZeitkontoService service(Clock uhr, MitarbeiterAuskunft mitarbeiterAuskunft) {
-        ZugriffsPruefung zugriffsPruefung = new ZugriffsPruefung(new FakeProjektAuskunft());
+        ZugriffsPruefung zugriffsPruefung = new ZugriffsPruefung(new FakeProjektAuskunft(), mitarbeiterAuskunft);
         AbwesenheitService abwesenheitService = new AbwesenheitService(abwesenheitRepository, feiertagService,
                 mitarbeiterAuskunft, zugriffsPruefung);
         return new ZeitkontoService(zeiteintragService, abwesenheitService, mitarbeiterAuskunft, zugriffsPruefung, uhr);

@@ -29,7 +29,7 @@ class AbwesenheitServiceTest {
     private final AbwesenheitRepository abwesenheitRepository = mock(AbwesenheitRepository.class);
     private final FeiertagService feiertagService = mock(FeiertagService.class);
     private final AbwesenheitService service = new AbwesenheitService(abwesenheitRepository, feiertagService,
-            new FakeMitarbeiterAuskunft(Rolle.MITARBEITER), new ZugriffsPruefung(new FakeProjektAuskunft()));
+            new FakeMitarbeiterAuskunft(Rolle.MITARBEITER), new ZugriffsPruefung(new FakeProjektAuskunft(), new FakeMitarbeiterAuskunft(Rolle.MITARBEITER)));
 
     @Test
     void resturlaubIstAnspruchPlusUebertragMinusUrlaub() {

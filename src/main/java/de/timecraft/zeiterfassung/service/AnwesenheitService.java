@@ -48,7 +48,7 @@ public class AnwesenheitService {
     public AnwesenheitsUebersicht uebersicht(Rolle rolle, String namensuche, StempelStatus status, Standort standort) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
         if (rolle == Rolle.ADMIN) {
-            throw new ZugriffVerweigertException("Die Anwesenheit sehen nur Mitarbeiter und Projektleitungen.");
+            throw new ZugriffVerweigertException("Admins sehen die Anwesenheit nicht.");
         }
         Map<StempelStatus, Integer> anzahlJeStatus = new EnumMap<>(StempelStatus.class);
         for (StempelStatus wert : StempelStatus.values()) {
