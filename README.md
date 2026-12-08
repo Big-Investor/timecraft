@@ -51,6 +51,8 @@ Gibt es noch kein Projekt, legt M3 nach dem Start außerdem fünf Demo-Projekte 
 
 Das Passwort ist für alle Demo-Benutzer `timecraft1` (Entwicklungswert `timecraft.demo.passwort` in `application.properties`; Passwörter brauchen mindestens 8 Zeichen und eine Ziffer). Die Mitarbeiter-IDs gelten nur für eine neue, leere Datenbank. Die Sitzung endet nach 30 Minuten ohne Aktivität.
 
+**Vollständige Demo-Daten** (Buchungen, Anträge, Material, Angebotspreise) lädt `demo/demodaten.sql`, Befehle in [INSTALLATION.md](INSTALLATION.md). Kommen neue Pflichtspalten dazu, muss das Skript mitgepflegt werden.
+
 ## E-Mail-Versand (Einmalpasswörter, M1)
 
 Beim Anlegen eines Mitarbeiters und bei „Einmalpasswort senden“ verschickt TimeCraft eine E-Mail über SMTP. Dafür gibt es ein GMX-Postfach nur für das Projekt (Adresse und App-Passwort im Team erfragen). Die Zugangsdaten stehen **nie im Repository**. Jede Person legt dafür außerhalb des Projektordners die Datei `~/.timecraft/mail.properties` an:
