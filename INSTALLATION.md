@@ -66,6 +66,17 @@ Beim **ersten Mal** dauert das je nach Internetverbindung etwa 5 bis 15 Minuten.
 
 **<http://localhost:8080>**
 
+### Vollständige Demo-Daten laden (einmalig, empfohlen)
+
+Frisch gestartet enthält TimeCraft noch keine Arbeitszeiten, die Zeitkonten stehen deshalb weit im Minus. Diese zwei Befehle füllen den ganzen Betrieb: Buchungen seit Jahresanfang, Projekte mit Angebotspreis, Urlaub, Anträge und Material.
+
+```
+docker compose cp demo/demodaten.sql db:/tmp/demodaten.sql
+docker compose exec db psql -U timecraft -d timecraft -q -f /tmp/demodaten.sql
+```
+
+Am Ende steht „Demo-Daten geladen“. Dazu kommt die zweite Projektleitung `m.weber` (Markus Weber). Wer die Daten tagsüber zwischen 7:15 und 16:30 Uhr lädt, sieht auch eingestempelte Personen.
+
 ## 6. Anmelden
 
 Das Passwort aller Demo-Benutzer ist `timecraft1`.
