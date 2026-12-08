@@ -1,0 +1,6 @@
+# Nur das, was der Build braucht
+*
+!pom.xml
+!src
+src/main/bundles
+src/main/frontend/generated

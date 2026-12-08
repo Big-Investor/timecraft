@@ -1,4 +1,5 @@
-# Entwicklungsdatenbank. Start: docker compose up -d db
+# Alles starten (Anwendung + Datenbank): docker compose up -d --build   (siehe INSTALLATION.md)
+# Nur die Datenbank fuer die Entwicklung:  docker compose up -d db
 # Die Zugangsdaten sind reine Entwicklungswerte (nicht geheim), siehe application.properties.
 # Anderer Host-Port (z. B. wenn 5432 belegt ist): DB_PORT=5433 docker compose up -d db
 services:
@@ -12,6 +13,30 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - timecraft-db-daten:/var/lib/postgresql/data
+    healthcheck:
+      # -h localhost: erst bereit, wenn die Datenbank auch ueber das Netz antwortet
+      test: ["CMD-SHELL", "pg_isready -h localhost -U timecraft -d timecraft"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Europe/Berlin
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/timecraft
+      # Optional, aus der Datei .env (nie ins Repository), siehe INSTALLATION.md
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ABSENDER: ${MAIL_ABSENDER:-timecraft@localhost}
+    ports:
+      # Nur vom eigenen Rechner erreichbar (Demo-Passwoerter)
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
 
 volumes:
   timecraft-db-daten:
