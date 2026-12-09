@@ -35,7 +35,7 @@ class ZeiteintragServiceTest {
     private final ZeiteintragService service = new ZeiteintragService(
             zeiteintragRepository, pauseRepository, new PausenRegelService(),
             new FakeMitarbeiterAuskunft(Rolle.MITARBEITER), new FakeProjektAuskunft(), abwesenheitService,
-            feiertagService, new ZugriffsPruefung(new FakeProjektAuskunft()), FESTE_UHR);
+            feiertagService, new ZugriffsPruefung(new FakeProjektAuskunft(), new FakeMitarbeiterAuskunft(Rolle.MITARBEITER)), FESTE_UHR);
 
     @BeforeEach
     void speichernLiefertDasGespeicherte() {

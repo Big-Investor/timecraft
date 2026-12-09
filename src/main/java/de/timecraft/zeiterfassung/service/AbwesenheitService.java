@@ -16,6 +16,7 @@ import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.benutzer.api.UrlaubsDaten;
 import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.geruest.common.NichtGefundenException;
+import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import de.timecraft.zeiterfassung.model.Abwesenheit;
@@ -158,10 +159,14 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
     /**
      * Die Art sehen nur der Betroffene und sein Vorgesetzter, alle anderen sehen "abwesend" (FA-M2-20).
      * Abwesenheiten von Mitarbeitern, die M1 nicht kennt, fehlen im Kalender, statt ihn scheitern zu lassen.
+     * Admins sehen den Kalender nicht (Datensparsamkeit, Entscheidung Noah 09.12.2026).
      */
     @Transactional(readOnly = true)
     public List<AbwesenheitImKalender> kalender(long angemeldeteId, Rolle rolle, YearMonth monat) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
+        if (rolle == Rolle.ADMIN) {
+            throw new ZugriffVerweigertException("Admins sehen den Abwesenheitskalender nicht.");
+        }
         List<AbwesenheitImKalender> ergebnis = new ArrayList<>();
         for (Abwesenheit abwesenheit : abwesenheitRepository.findByVonLessThanEqualAndBisGreaterThanEqualOrderByVon(
                 monat.atEndOfMonth(), monat.atDay(1))) {
