@@ -31,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * (UC-M1-09) sowie Passwort zurücksetzen mit Einmalpasswort (UC-M1-10).
  *
  * <p>Rechte (Rechtetabelle M1, Projektbericht Abschnitt 2.2.1) werden hier geprüft, nicht in der Oberfläche:
- * Anlegen, Deaktivieren und alles am Benutzerkonto nur Admin; Liste und Bearbeiten Projektleitung
- * und Admin, wobei die Projektleitung nur Stammdaten und Arbeitszeitmodell ändert. Die angemeldete Person kommt als
+ * Anlegen, Bearbeiten, Deaktivieren und alles am Benutzerkonto nur Admin; Liste und Ansehen auch
+ * Projektleitung und Geschäftsführung (nur lesend, Entscheidung Tim 30.11.2026). Die angemeldete Person kommt als
  * Parameter aus der View ({@code angemeldeteMitarbeiterId}, {@code angemeldeteRolle}).
  *
  * @author Leon-Selim Kannenberg

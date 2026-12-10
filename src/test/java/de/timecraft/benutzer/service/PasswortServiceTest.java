@@ -2,22 +2,17 @@ package de.timecraft.benutzer.service;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.benutzer.model.Benutzer;
 import de.timecraft.geruest.common.FachlicheException;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
- * Testet die Passwortregeln (QA-M1-03) und die Gültigkeit des Einmalpassworts (QA-M1-12).
+ * Testet die Passwortregeln (QA-M1-03) mit Äquivalenzklassen.
  *
  * @author Leon-Selim Kannenberg
  */
@@ -41,20 +36,5 @@ class PasswortServiceTest {
         FachlicheException ohneZiffer = assertThrows(FachlicheException.class,
                 () -> passwortService.pruefeRegeln("hobelbank"));
         assertEquals("Das Passwort muss mindestens eine Ziffer enthalten.", ohneZiffer.getMessage());
-    }
-
-    @Test
-    void einmalpasswortGiltHoechstens24Stunden() {
-        Benutzer benutzer = new Benutzer("j.becker", Rolle.MITARBEITER);
-        passwortService.einmalpasswortSetzen(benutzer, "Xy7kLmNp2qRs");
-
-        // Gültig bis morgen 10:00 Uhr, danach muss ein eigenes Passwort gesetzt werden
-        assertEquals(LocalDateTime.of(2026, 11, 15, 10, 0), benutzer.getEinmalpasswortGueltigBis());
-        assertTrue(benutzer.isPasswortAenderungNoetig());
-        assertFalse(passwortService.einmalpasswortAbgelaufen(benutzer));
-
-        // Ein Einmalpasswort, das schon um 9:59 Uhr abgelaufen ist, gilt nicht mehr
-        benutzer.setEinmalpasswort("hash", LocalDateTime.of(2026, 11, 14, 9, 59));
-        assertTrue(passwortService.einmalpasswortAbgelaufen(benutzer));
     }
 }

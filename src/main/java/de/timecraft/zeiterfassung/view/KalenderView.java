@@ -24,13 +24,13 @@ import de.timecraft.zeiterfassung.model.Feiertag;
 import de.timecraft.zeiterfassung.service.AbwesenheitService;
 import de.timecraft.zeiterfassung.service.FeiertagService;
 import de.timecraft.zeiterfassung.view.Bausteine.Farbe;
-import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 
 /** @author Noah Cipa */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "abwesenheit", layout = HauptLayout.class)
 @PageTitle("Abwesenheit")
-@PermitAll
+@RolesAllowed({ "MITARBEITER", "PROJEKTLEITUNG", "GF" })
 public class KalenderView extends Div {
 
     private static final DateTimeFormatter MONAT_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.GERMANY);

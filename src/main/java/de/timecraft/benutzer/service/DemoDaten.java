@@ -27,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Legt beim Start erfundene Demo-Daten an, aber nur wenn die Tabelle {@code benutzer} noch leer ist:
- * die sieben Personen aus dem Mockup „Mitarbeiterliste“ (Tischlerei Hartmann).
+ * die sieben Personen aus dem Mockup „Mitarbeiterliste“ (Tischlerei Hartmann) und die Geschäftsführung
+ * Katharina Hartmann, also acht Personen.
  * Die Benutzernamen {@code mitarbeiter}, {@code projektleitung} und {@code admin} bleiben für das Team
  * erhalten; sie werden zuerst angelegt und bekommen in einer leeren Datenbank die IDs 1, 2 und 3
  * (wie früher die Platzhalter-Anmeldung des Gerüsts).

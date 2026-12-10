@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
  * Server und Zugangsdaten kommen aus {@code application.properties} bzw. Umgebungsvariablen.
  * Im Profil {@code fake} ist stattdessen der {@code LogMailService} aktiv.
  *
- * @author Leon-Selim Kannenberg
+ * @author Alper Sayar
  */
 @Service
 @Profile("!fake")

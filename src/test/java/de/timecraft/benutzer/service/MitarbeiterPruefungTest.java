@@ -3,37 +3,69 @@ package de.timecraft.benutzer.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * Testet den Urlaubsanspruch im Mitarbeiterformular (QA-M1-07) mit Äquivalenzklassen.
+ * Testet Urlaubsanspruch und Wochenstunden im Mitarbeiterformular (QA-M1-07) mit Äquivalenzklassen.
+ * Die Prüfung schreibt Fehler in die Map {@code fehler}; kein Eintrag heißt: Eingabe ist gültig.
  *
  * @author Leon-Selim Kannenberg
  */
 class MitarbeiterPruefungTest {
 
+    private final MitarbeiterDaten daten = new MitarbeiterDaten();
+    private final Map<String, String> fehler = new HashMap<>();
+
     @Test
     void urlaubsanspruch() {
-        // Gültig: 20 bis 365 Tage
-        assertNull(meldungFuerUrlaub(20));
-        assertNull(meldungFuerUrlaub(365));
+        // Gültig: untere Grenze 20 Tage
+        daten.setUrlaubsanspruch(20);
+        MitarbeiterPruefung.urlaubPruefen(daten, fehler);
+        assertNull(fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
+
+        // Gültig: obere Grenze 365 Tage
+        daten.setUrlaubsanspruch(365);
+        MitarbeiterPruefung.urlaubPruefen(daten, fehler);
+        assertNull(fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
 
         // Ungültig: weniger als 20 Tage
+        daten.setUrlaubsanspruch(19);
+        MitarbeiterPruefung.urlaubPruefen(daten, fehler);
         assertEquals("Der Urlaubsanspruch muss mindestens 20 Tage betragen (gesetzlicher Mindesturlaub).",
-                meldungFuerUrlaub(19));
+                fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
 
         // Ungültig: mehr als 365 Tage
-        assertEquals("Der Urlaubsanspruch darf höchstens 365 Tage betragen.", meldungFuerUrlaub(366));
+        daten.setUrlaubsanspruch(366);
+        MitarbeiterPruefung.urlaubPruefen(daten, fehler);
+        assertEquals("Der Urlaubsanspruch darf höchstens 365 Tage betragen.",
+                fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
     }
 
-    /** Prüft den Urlaubsanspruch und gibt die Fehlermeldung zurück (null = kein Fehler). */
-    private String meldungFuerUrlaub(int tage) {
-        MitarbeiterDaten daten = new MitarbeiterDaten();
-        daten.setUrlaubsanspruch(tage);
-        Map<String, String> fehler = new HashMap<>();
-        MitarbeiterPruefung.urlaubPruefen(daten, fehler);
-        return fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH);
+    @Test
+    void wochenstunden() {
+        // Gültig: untere Grenze 1 Stunde
+        daten.setWochenstunden(new BigDecimal("1"));
+        MitarbeiterPruefung.arbeitszeitPruefen(daten, fehler);
+        assertNull(fehler.get(MitarbeiterDaten.WOCHENSTUNDEN));
+
+        // Gültig: obere Grenze 60 Stunden
+        daten.setWochenstunden(new BigDecimal("60"));
+        MitarbeiterPruefung.arbeitszeitPruefen(daten, fehler);
+        assertNull(fehler.get(MitarbeiterDaten.WOCHENSTUNDEN));
+
+        // Ungültig: 0 Stunden
+        daten.setWochenstunden(new BigDecimal("0"));
+        MitarbeiterPruefung.arbeitszeitPruefen(daten, fehler);
+        assertEquals("Die Wochenstunden müssen größer als 0 und höchstens 60 sein.",
+                fehler.get(MitarbeiterDaten.WOCHENSTUNDEN));
+
+        // Ungültig: mehr als 60 Stunden
+        daten.setWochenstunden(new BigDecimal("61"));
+        MitarbeiterPruefung.arbeitszeitPruefen(daten, fehler);
+        assertEquals("Die Wochenstunden müssen größer als 0 und höchstens 60 sein.",
+                fehler.get(MitarbeiterDaten.WOCHENSTUNDEN));
     }
 }

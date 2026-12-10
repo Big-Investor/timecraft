@@ -35,7 +35,7 @@ public class MenuEintraege {
 
     @Bean
     static MenuEintrag abwesenheitMenuEintrag() {
-        return new Eintrag("Abwesenheit", "abwesenheit", 140, Set.of(Rolle.values()));
+        return new Eintrag("Abwesenheit", "abwesenheit", 140, ZEITERFASSUNG);
     }
 
     @Bean
