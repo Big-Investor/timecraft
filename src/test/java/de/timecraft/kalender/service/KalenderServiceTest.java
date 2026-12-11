@@ -2,28 +2,42 @@ package de.timecraft.kalender.service;
 
 import static de.timecraft.kalender.service.Testdaten.BERLIN;
 import static de.timecraft.kalender.service.Testdaten.instant;
+import static de.timecraft.kalender.service.Testdaten.person;
 import static de.timecraft.kalender.service.Testdaten.projekt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
-import de.timecraft.kalender.fake.FakeBuchungsAuskunft;
-import de.timecraft.kalender.fake.FakeMitarbeiterAuskunft;
-import de.timecraft.kalender.fake.FakeProjektAuskunft;
+import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.kalender.model.KalenderEintrag;
 import de.timecraft.kalender.model.KalenderFilter;
 import de.timecraft.kalender.model.KalenderInhalt;
 import de.timecraft.kalender.model.Kalenderansicht;
+import de.timecraft.projekte.api.ProjektAuskunft;
 import de.timecraft.zeiterfassung.api.BuchungInfo;
+import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import de.timecraft.zeiterfassung.api.Standort;
+import de.timecraft.zeiterfassung.api.ZeitSegment;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /**
  * Kalender lesen: Mitternachts-Split und Summen (FA-M6-04, QA-M6-01), Filter (FA-M6-06)
@@ -31,6 +45,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * @author Bennet Antonio Brinkmeier
  */
+@SpringJUnitConfig
 class KalenderServiceTest {
 
     private static final LocalDate MONTAG = LocalDate.of(2026, 10, 19);
@@ -50,31 +65,51 @@ class KalenderServiceTest {
     private static final long ARCHIV = 1001;   // Petra, archiviert: Nora
     private static final long FREMD = 2001;    // Otto, aktiv: Mia
 
-    private final FakeBuchungsAuskunft buchungen = new FakeBuchungsAuskunft();
-    private final FakeProjektAuskunft projekte = new FakeProjektAuskunft();
-    private final FakeMitarbeiterAuskunft personen = new FakeMitarbeiterAuskunft();
-    // Donnerstag, 22.10.2026, 10:28 Uhr
-    private final KalenderService service = new KalenderService(buchungen, projekte, personen,
-            Clock.fixed(Instant.parse("2026-10-22T08:28:00Z"), BERLIN));
+    private static final YearMonth OKTOBER = YearMonth.of(2026, 10);
 
-    KalenderServiceTest() {
-        personen.hinzufuegen(JONAS, "Jonas", "Becker", Rolle.MITARBEITER, true);
-        personen.hinzufuegen(PETRA_PL, "Petra", "Schulz", Rolle.PROJEKTLEITUNG, true);
-        personen.hinzufuegen(KARL_EHEMALIG, "Karl", "Engel", Rolle.MITARBEITER, false);
-        personen.hinzufuegen(MIA_FREMDES_TEAM, "Mia", "Fischer", Rolle.MITARBEITER, true);
-        personen.hinzufuegen(OTTO_PL, "Otto", "Graf", Rolle.PROJEKTLEITUNG, true);
-        personen.hinzufuegen(BEN_ENTFERNT, "Ben", "Becker", Rolle.MITARBEITER, true);
-        personen.hinzufuegen(NORA_NUR_ARCHIV, "Nora", "Hahn", Rolle.MITARBEITER, true);
+    /** Donnerstag, 22.10.2026, 10:28 Uhr. */
+    @Configuration
+    @Import(KalenderService.class)
+    static class Konfiguration {
+        @Bean
+        Clock clock() {
+            return Clock.fixed(Instant.parse("2026-10-22T08:28:00Z"), BERLIN);
+        }
+    }
 
-        projekte.hinzufuegen(projekt(KUECHE, "Einbauküche Wagner", PETRA_PL, true), JONAS, KARL_EHEMALIG);
-        projekte.hinzufuegen(projekt(TREPPE, "Treppe Lindenstraße", PETRA_PL, true), JONAS);
-        projekte.hinzufuegen(projekt(ARCHIV, "Altbau Sanierung", PETRA_PL, false), NORA_NUR_ARCHIV);
-        projekte.hinzufuegen(projekt(FREMD, "Dachstuhl Meier", OTTO_PL, true), MIA_FREMDES_TEAM);
+    @MockitoBean
+    private BuchungsAuskunft buchungen;
+    @MockitoBean
+    private ProjektAuskunft projekte;
+    @MockitoBean
+    private MitarbeiterAuskunft personen;
+    @Autowired
+    private KalenderService service;
+
+    @BeforeEach
+    void vorbereiten() {
+        // Nicht gestubbt bleibt: finde(999) = leer, istZugeordnet = false (Ben ist entfernt)
+        for (var p : List.of(person(MIA_FREMDES_TEAM, "Mia", "Fischer", Rolle.MITARBEITER, true),
+                person(BEN_ENTFERNT, "Ben", "Becker", Rolle.MITARBEITER, true),
+                person(NORA_NUR_ARCHIV, "Nora", "Hahn", Rolle.MITARBEITER, true),
+                person(KARL_EHEMALIG, "Karl", "Engel", Rolle.MITARBEITER, false))) {
+            when(personen.finde(p.mitarbeiterId())).thenReturn(Optional.of(p));
+        }
+        var einbaukueche = projekt(KUECHE, "Einbauküche Wagner", PETRA_PL, true);
+        var treppe = projekt(TREPPE, "Treppe Lindenstraße", PETRA_PL, true);
+        var altbau = projekt(ARCHIV, "Altbau Sanierung", PETRA_PL, false);
+        when(projekte.finde(KUECHE)).thenReturn(Optional.of(einbaukueche));
+        when(projekte.finde(TREPPE)).thenReturn(Optional.of(treppe));
+        when(projekte.verantworteteProjekte(PETRA_PL)).thenReturn(List.of(einbaukueche, treppe, altbau));
+        when(projekte.istZugeordnet(JONAS, KUECHE)).thenReturn(true);
+        when(projekte.istZugeordnet(NORA_NUR_ARCHIV, ARCHIV)).thenReturn(true);
+        when(projekte.istZugeordnet(MIA_FREMDES_TEAM, FREMD)).thenReturn(true);
     }
 
     @Test
     void buchungUeberMitternachtWirdAufBeideTageAufgeteilt() {
-        buchung(1, KUECHE, Standort.BUERO, "2026-10-20T22:00", "2026-10-21T02:30");
+        segmente(segment(1, KUECHE, Standort.BUERO, "2026-10-20", "2026-10-20T22:00", "2026-10-21T00:00", 120),
+                segment(1, KUECHE, Standort.BUERO, "2026-10-21", "2026-10-21T00:00", "2026-10-21T02:30", 150));
 
         KalenderInhalt inhalt = eigeneWoche(KalenderFilter.KEINER);
 
@@ -94,11 +129,11 @@ class KalenderServiceTest {
     void beideFilterWirkenGemeinsamAuchAufDieSummen() {
         // Mo Kueche unterwegs 4 h, Di Treppe Buero 3 h, Mi Kueche Buero 2 h,
         // Do Kueche unterwegs, laeuft seit 07:02 (bis jetzt 10:28 = 206 Minuten)
-        buchung(1, KUECHE, Standort.UNTERWEGS, "2026-10-19T08:00", "2026-10-19T12:00");
-        buchung(2, TREPPE, Standort.BUERO, "2026-10-20T08:00", "2026-10-20T11:00");
-        buchung(3, KUECHE, Standort.BUERO, "2026-10-21T08:00", "2026-10-21T10:00");
-        buchungen.hinzufuegen(new BuchungInfo(4, JONAS, KUECHE, Standort.UNTERWEGS,
-                instant("2026-10-22T07:02"), null, 0, 0, false));
+        segmente(segment(1, KUECHE, Standort.UNTERWEGS, "2026-10-19", "2026-10-19T08:00", "2026-10-19T12:00", 240),
+                segment(2, TREPPE, Standort.BUERO, "2026-10-20", "2026-10-20T08:00", "2026-10-20T11:00", 180),
+                segment(3, KUECHE, Standort.BUERO, "2026-10-21", "2026-10-21T08:00", "2026-10-21T10:00", 120));
+        when(buchungen.buchungen(any(Long.class), any(), any())).thenReturn(List.of(
+                new BuchungInfo(4, JONAS, KUECHE, Standort.UNTERWEGS, instant("2026-10-22T07:02"), null, 0, 0, false)));
 
         KalenderInhalt inhalt = eigeneWoche(new KalenderFilter(KUECHE, Standort.UNTERWEGS));
 
@@ -121,7 +156,13 @@ class KalenderServiceTest {
         return service.eigenerKalender(JONAS, Rolle.MITARBEITER, Kalenderansicht.WOCHE, MONTAG, filter);
     }
 
-    private void buchung(long id, long projektId, Standort standort, String beginn, String ende) {
-        buchungen.hinzufuegen(new BuchungInfo(id, JONAS, projektId, standort, instant(beginn), instant(ende), 0, 0, false));
+    private static ZeitSegment segment(long id, long projektId, Standort standort, String tag, String beginn,
+            String ende, int minuten) {
+        return new ZeitSegment(id, JONAS, projektId, standort, LocalDate.parse(tag), instant(beginn), instant(ende),
+                minuten);
+    }
+
+    private void segmente(ZeitSegment... segmente) {
+        when(buchungen.segmente(JONAS, OKTOBER)).thenReturn(List.of(segmente));
     }
 }

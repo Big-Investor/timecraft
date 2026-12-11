@@ -2,26 +2,39 @@ package de.timecraft.kalender.service;
 
 import static de.timecraft.kalender.service.Testdaten.BERLIN;
 import static de.timecraft.kalender.service.Testdaten.instant;
+import static de.timecraft.kalender.service.Testdaten.person;
 import static de.timecraft.kalender.service.Testdaten.projekt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.kalender.fake.FakeBuchungsAenderung;
-import de.timecraft.kalender.fake.FakeBuchungsAuskunft;
-import de.timecraft.kalender.fake.FakeMitarbeiterAuskunft;
-import de.timecraft.kalender.fake.FakeProjektAuskunft;
+import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.kalender.model.BuchungAenderungEingabe;
 import de.timecraft.kalender.service.UngueltigeAenderungException.Feld;
 import de.timecraft.zeiterfassung.api.AenderungsArt;
+import de.timecraft.projekte.api.ProjektAuskunft;
 import de.timecraft.zeiterfassung.api.BuchungInfo;
+import de.timecraft.zeiterfassung.api.BuchungsAenderung;
+import de.timecraft.zeiterfassung.api.BuchungsAuskunft;
 import de.timecraft.zeiterfassung.api.Standort;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /**
  * Aendern einer Buchung: Normalfall der Projektleitung (FA-M6-08, 12) und ungueltige Eingaben
@@ -29,6 +42,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  *
  * @author Bennet Antonio Brinkmeier
  */
+@SpringJUnitConfig
 class BuchungAenderungServiceTest {
 
     private static final long JONAS = 1;
@@ -38,21 +52,35 @@ class BuchungAenderungServiceTest {
     private static final long JONAS_KUECHE = 101;
     private static final String BEGRUENDUNG = "Ausstempeln vergessen";
 
-    private final FakeBuchungsAuskunft buchungen = new FakeBuchungsAuskunft();
-    private final FakeBuchungsAenderung aenderung = new FakeBuchungsAenderung();
-    private final FakeProjektAuskunft projekte = new FakeProjektAuskunft();
-    private final FakeMitarbeiterAuskunft personen = new FakeMitarbeiterAuskunft();
-    // Montag, 02.11.2026, 10:28 Uhr (Winterzeit)
-    private final BuchungAenderungService service = new BuchungAenderungService(buchungen, aenderung, projekte,
-            personen, Clock.fixed(Instant.parse("2026-11-02T09:28:00Z"), BERLIN));
+    /** Montag, 02.11.2026, 10:28 Uhr (Winterzeit). */
+    @Configuration
+    @Import(BuchungAenderungService.class)
+    static class Konfiguration {
+        @Bean
+        Clock clock() {
+            return Clock.fixed(Instant.parse("2026-11-02T09:28:00Z"), BERLIN);
+        }
+    }
 
-    BuchungAenderungServiceTest() {
-        personen.hinzufuegen(JONAS, "Jonas", "Becker", Rolle.MITARBEITER, true);
-        personen.hinzufuegen(PETRA_PL, "Petra", "Schulz", Rolle.PROJEKTLEITUNG, true);
-        personen.hinzufuegen(ADMIN, "Anna", "Adler", Rolle.ADMIN, true);
-        projekte.hinzufuegen(projekt(KUECHE, "Einbauküche Wagner", PETRA_PL, true), JONAS);
-        buchungen.hinzufuegen(new BuchungInfo(JONAS_KUECHE, JONAS, KUECHE, Standort.BUERO,
-                instant("2026-10-20T07:00"), instant("2026-10-20T15:30"), 0, 0, false));
+    @MockitoBean
+    private BuchungsAuskunft buchungen;
+    @MockitoBean
+    private BuchungsAenderung aenderung;
+    @MockitoBean
+    private ProjektAuskunft projekte;
+    @MockitoBean
+    private MitarbeiterAuskunft personen;
+    @Autowired
+    private BuchungAenderungService service;
+
+    @BeforeEach
+    void vorbereiten() {
+        when(personen.finde(JONAS)).thenReturn(Optional.of(person(JONAS, "Jonas", "Becker", Rolle.MITARBEITER, true)));
+        when(projekte.verantworteteProjekte(PETRA_PL))
+                .thenReturn(List.of(projekt(KUECHE, "Einbauküche Wagner", PETRA_PL, true)));
+        when(projekte.istZugeordnet(JONAS, KUECHE)).thenReturn(true);
+        when(buchungen.buchung(JONAS_KUECHE)).thenReturn(Optional.of(new BuchungInfo(JONAS_KUECHE, JONAS, KUECHE,
+                Standort.BUERO, instant("2026-10-20T07:00"), instant("2026-10-20T15:30"), 0, 0, false)));
     }
 
     @Test
@@ -62,9 +90,8 @@ class BuchungAenderungServiceTest {
         service.aendern(PETRA_PL, Rolle.PROJEKTLEITUNG, stand, eingabe("2026-10-20T07:30", "2026-10-20T16:00",
                 Standort.HOMEOFFICE, "  " + BEGRUENDUNG + "  "));
 
-        assertThat(aenderung.aufrufe()).singleElement().isEqualTo(new FakeBuchungsAenderung.Aufruf(JONAS_KUECHE,
-                instant("2026-10-20T07:30"), instant("2026-10-20T16:00"), Standort.HOMEOFFICE, KUECHE,
-                AenderungsArt.AENDERUNG, PETRA_PL, BEGRUENDUNG));
+        verify(aenderung).aendern(JONAS_KUECHE, instant("2026-10-20T07:30"), instant("2026-10-20T16:00"),
+                Standort.HOMEOFFICE, KUECHE, AenderungsArt.AENDERUNG, PETRA_PL, BEGRUENDUNG);
     }
 
     /** Aequivalenzklassen ungueltiger Eingaben: je Klasse ein Vertreter, Meldung am Feld, nichts gespeichert. */
@@ -87,7 +114,7 @@ class BuchungAenderungServiceTest {
                 .isInstanceOfSatisfying(UngueltigeAenderungException.class,
                         fehler -> assertThat(fehler.feld()).isEqualTo(feld))
                 .hasMessage(meldung);
-        assertThat(aenderung.aufrufe()).isEmpty();
+        verifyNoInteractions(aenderung);
     }
 
     private static BuchungAenderungEingabe eingabe(String beginn, String ende, Standort standort, String begruendung) {
