@@ -7,6 +7,7 @@ import static de.timecraft.kalender.service.Testdaten.projekt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.timecraft.benutzer.api.Rolle;
@@ -32,12 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /**
  * Kalender lesen: Mitternachts-Split und Summen (FA-M6-04, QA-M6-01), Filter (FA-M6-06)
@@ -45,7 +40,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
  *
  * @author Bennet Antonio Brinkmeier
  */
-@SpringJUnitConfig
 class KalenderServiceTest {
 
     private static final LocalDate MONTAG = LocalDate.of(2026, 10, 19);
@@ -67,24 +61,12 @@ class KalenderServiceTest {
 
     private static final YearMonth OKTOBER = YearMonth.of(2026, 10);
 
-    /** Donnerstag, 22.10.2026, 10:28 Uhr. */
-    @Configuration
-    @Import(KalenderService.class)
-    static class Konfiguration {
-        @Bean
-        Clock clock() {
-            return Clock.fixed(Instant.parse("2026-10-22T08:28:00Z"), BERLIN);
-        }
-    }
-
-    @MockitoBean
-    private BuchungsAuskunft buchungen;
-    @MockitoBean
-    private ProjektAuskunft projekte;
-    @MockitoBean
-    private MitarbeiterAuskunft personen;
-    @Autowired
-    private KalenderService service;
+    private final BuchungsAuskunft buchungen = mock(BuchungsAuskunft.class);
+    private final ProjektAuskunft projekte = mock(ProjektAuskunft.class);
+    private final MitarbeiterAuskunft personen = mock(MitarbeiterAuskunft.class);
+    // Donnerstag, 22.10.2026, 10:28 Uhr
+    private final KalenderService service = new KalenderService(buchungen, projekte, personen,
+            Clock.fixed(Instant.parse("2026-10-22T08:28:00Z"), BERLIN));
 
     @BeforeEach
     void vorbereiten() {
