@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.timecraft.benutzer.api.Rolle;
@@ -29,12 +30,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /**
  * Aendern einer Buchung: Normalfall der Projektleitung (FA-M6-08, 12) und ungueltige Eingaben
@@ -42,7 +37,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
  *
  * @author Bennet Antonio Brinkmeier
  */
-@SpringJUnitConfig
 class BuchungAenderungServiceTest {
 
     private static final long JONAS = 1;
@@ -52,26 +46,13 @@ class BuchungAenderungServiceTest {
     private static final long JONAS_KUECHE = 101;
     private static final String BEGRUENDUNG = "Ausstempeln vergessen";
 
-    /** Montag, 02.11.2026, 10:28 Uhr (Winterzeit). */
-    @Configuration
-    @Import(BuchungAenderungService.class)
-    static class Konfiguration {
-        @Bean
-        Clock clock() {
-            return Clock.fixed(Instant.parse("2026-11-02T09:28:00Z"), BERLIN);
-        }
-    }
-
-    @MockitoBean
-    private BuchungsAuskunft buchungen;
-    @MockitoBean
-    private BuchungsAenderung aenderung;
-    @MockitoBean
-    private ProjektAuskunft projekte;
-    @MockitoBean
-    private MitarbeiterAuskunft personen;
-    @Autowired
-    private BuchungAenderungService service;
+    private final BuchungsAuskunft buchungen = mock(BuchungsAuskunft.class);
+    private final BuchungsAenderung aenderung = mock(BuchungsAenderung.class);
+    private final ProjektAuskunft projekte = mock(ProjektAuskunft.class);
+    private final MitarbeiterAuskunft personen = mock(MitarbeiterAuskunft.class);
+    // Montag, 02.11.2026, 10:28 Uhr (Winterzeit)
+    private final BuchungAenderungService service = new BuchungAenderungService(buchungen, aenderung, projekte,
+            personen, Clock.fixed(Instant.parse("2026-11-02T09:28:00Z"), BERLIN));
 
     @BeforeEach
     void vorbereiten() {
