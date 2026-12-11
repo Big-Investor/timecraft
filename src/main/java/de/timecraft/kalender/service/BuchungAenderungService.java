@@ -30,13 +30,15 @@ import org.springframework.stereotype.Service;
  * (FA-M6-08, 09, 11, UC-M6-05). Prueft Rechte, Eingaben und Zielprojekt; die Integritaet
  * (Ueberschneidung …) prueft zusaetzlich M2 in BuchungsAenderung.aendern und schreibt Buchung
  * und Protokoll in einer Transaktion. Deren Fachausnahme geht unveraendert an die Oberflaeche.
+ * Mitarbeiter und Geschaeftsfuehrung aendern im Kalender nichts; die Geschaeftsfuehrung liest nur
+ * (Teamentscheidung 11.12.2026).
  *
  * @author Bennet Antonio Brinkmeier
  */
 @Service
 public class BuchungAenderungService {
 
-    private static final String KEINE_AENDERUNG_ALS_MITARBEITER = "Sie dürfen im Kalender keine Buchungen ändern.";
+    private static final String KEINE_AENDERUNG = "Sie dürfen im Kalender keine Buchungen ändern.";
     private static final String NUR_EIGENE_PROJEKTE = "Sie dürfen nur Buchungen auf Ihre aktiven Projekte ändern.";
 
     private final BuchungsAuskunft buchungsAuskunft;
@@ -127,8 +129,8 @@ public class BuchungAenderungService {
      */
     public BuchungInfo buchungZumAendern(long mitarbeiterId, Rolle rolle, long zeiteintragId) {
         KalenderRechte.pruefeAngemeldet(rolle);
-        if (rolle == Rolle.MITARBEITER) {
-            throw new ZugriffVerweigertException(KEINE_AENDERUNG_ALS_MITARBEITER);
+        if (rolle == Rolle.MITARBEITER || rolle == Rolle.GF) {
+            throw new ZugriffVerweigertException(KEINE_AENDERUNG);
         }
         BuchungInfo buchung = buchungsAuskunft.buchung(zeiteintragId).orElseThrow(() -> rolle == Rolle.ADMIN
                 ? new NichtGefundenException("Diese Buchung gibt es nicht.")
@@ -136,7 +138,7 @@ public class BuchungAenderungService {
         if (buchung.mitarbeiterId() == mitarbeiterId) {
             throw new ZugriffVerweigertException("Ihre eigenen Buchungen können Sie im Kalender nicht ändern.");
         }
-        if (rolle.istLeitung() && !rechte
+        if (rolle == Rolle.PROJEKTLEITUNG && !rechte
                 .sichtbareProjekteFuerProjektleitung(mitarbeiterId, rolle, buchung.mitarbeiterId())
                 .contains(buchung.projektId())) {
             throw new ZugriffVerweigertException(NUR_EIGENE_PROJEKTE);
