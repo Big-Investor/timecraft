@@ -1,23 +1,27 @@
 package de.timecraft.antraege.service;
 
-import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.ADMIN;
-import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.JONAS;
-import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.LENA;
-import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.PETER;
+import static de.timecraft.antraege.Beispiele.ADMIN;
+import static de.timecraft.antraege.Beispiele.JONAS;
+import static de.timecraft.antraege.Beispiele.LENA;
+import static de.timecraft.antraege.Beispiele.PETER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.reset;
 
+import de.timecraft.antraege.Beispiele;
 import de.timecraft.antraege.M5Testumgebung;
-import de.timecraft.antraege.fake.FakeZeiterfassung;
 import de.timecraft.antraege.model.Antragsstatus;
 import de.timecraft.antraege.model.Urlaubsart;
 import de.timecraft.antraege.repository.AntragRepository;
+import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
+import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,8 +30,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Äquivalenzklassentest: Wer darf den Urlaubsantrag von Jonas genehmigen (FA-M5-19, QA-M5-03, QA-A-01)?
- * Zuständig ist sein Vorgesetzter (Lena). Die Rechte prüft der Service, auch ohne Oberfläche.
+ * Äquivalenzklassentest zu QA-M5-03 (Rollentest): Wer darf den Urlaubsantrag von Jonas genehmigen
+ * (FA-M5-19, QA-A-01)? Zuständig ist seine Vorgesetzte Lena. Die Rechte prüft der Service, auch ohne
+ * Oberfläche. M1 und M2 sind Mockito-Mocks (siehe M5Testumgebung).
  * <pre>
  * Person                                   Ergebnis
  * zuständige Projektleitung (Lena)         genehmigt
@@ -54,12 +59,20 @@ class EntscheidungsrechteTest {
     private AntragRepository repository;
 
     @Autowired
-    private FakeZeiterfassung zeiterfassung;
+    private MitarbeiterAuskunft mitarbeiter;
+
+    @Autowired
+    private AbwesenheitsUebernahme abwesenheiten;
+
+    @BeforeEach
+    void auskuenfte() {
+        reset(mitarbeiter, abwesenheiten);
+        Beispiele.auskuenfte(mitarbeiter, abwesenheiten, 30);
+    }
 
     @AfterEach
     void aufraeumen() {
         repository.deleteAll();
-        zeiterfassung.leeren();
     }
 
     @ParameterizedTest

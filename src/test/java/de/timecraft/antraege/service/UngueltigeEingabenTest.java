@@ -1,18 +1,20 @@
 package de.timecraft.antraege.service;
 
-import static de.timecraft.antraege.fake.FakeMitarbeiterAuskunft.JONAS;
+import static de.timecraft.antraege.Beispiele.JONAS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.reset;
 
+import de.timecraft.antraege.Beispiele;
 import de.timecraft.antraege.M5Testumgebung;
-import de.timecraft.antraege.fake.FakeMitarbeiterAuskunft;
 import de.timecraft.antraege.model.Urlaubsart;
 import de.timecraft.antraege.repository.AntragRepository;
+import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
-import de.timecraft.benutzer.api.UrlaubsDaten;
 import de.timecraft.geruest.common.FachlicheException;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
+import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +27,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Äquivalenzklassentest zu QA-M5-06 (Negativtest): Ungültige Eingaben erzeugen verständliche Hinweise
- * ohne Teilspeicherung. Jonas stellt einen Urlaubsantrag; er hat 2026 einen Anspruch von 5 Tagen.
+ * ohne Teilspeicherung. Jonas stellt einen Urlaubsantrag; er hat 2026 einen Anspruch von 5 Tagen
+ * (M1 und M2 sind Mockito-Mocks).
  * Montag 07.12. bis Freitag 11.12. sind genau 5 Arbeitstage, 12./13.12. ist ein Wochenende.
  * <pre>
  * Eingabe        gültig (wird gespeichert)        ungültig (Meldung, nichts gespeichert)
@@ -49,17 +52,20 @@ class UngueltigeEingabenTest {
     private AntragRepository repository;
 
     @Autowired
-    private FakeMitarbeiterAuskunft mitarbeiter;
+    private MitarbeiterAuskunft mitarbeiter;
+
+    @Autowired
+    private AbwesenheitsUebernahme abwesenheiten;
 
     @BeforeEach
     void wenigUrlaub() {
-        mitarbeiter.setzeUrlaubsdaten(JONAS, new UrlaubsDaten(2026, 5, 0));
+        reset(mitarbeiter, abwesenheiten);
+        Beispiele.auskuenfte(mitarbeiter, abwesenheiten, 5);
     }
 
     @AfterEach
     void aufraeumen() {
         repository.deleteAll();
-        mitarbeiter.setzeUrlaubsdaten(JONAS, new UrlaubsDaten(2026, 30, 0));
     }
 
     @ParameterizedTest
