@@ -5,6 +5,7 @@ import static de.timecraft.zeiterfassung.service.Testdaten.jonas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -13,12 +14,6 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
@@ -30,27 +25,17 @@ import de.timecraft.zeiterfassung.model.Urlaubskonto;
 import de.timecraft.zeiterfassung.repository.AbwesenheitRepository;
 
 /** @author Noah Cipa */
-@SpringJUnitConfig
 class AbwesenheitServiceTest {
 
     private static final LocalDate MONTAG = LocalDate.of(2026, 10, 19);
     private static final LocalDate SONNTAG = LocalDate.of(2026, 10, 25);
 
-    @Configuration
-    @Import({AbwesenheitService.class, ZugriffsPruefung.class})
-    static class Konfiguration {
-    }
-
-    @MockitoBean
-    private AbwesenheitRepository abwesenheitRepository;
-    @MockitoBean
-    private FeiertagService feiertagService;
-    @MockitoBean
-    private MitarbeiterAuskunft mitarbeiterAuskunft;
-    @MockitoBean
-    private ProjektAuskunft projektAuskunft;
-    @Autowired
-    private AbwesenheitService service;
+    private final AbwesenheitRepository abwesenheitRepository = mock(AbwesenheitRepository.class);
+    private final FeiertagService feiertagService = mock(FeiertagService.class);
+    private final MitarbeiterAuskunft mitarbeiterAuskunft = mock(MitarbeiterAuskunft.class);
+    private final ProjektAuskunft projektAuskunft = mock(ProjektAuskunft.class);
+    private final AbwesenheitService service = new AbwesenheitService(abwesenheitRepository, feiertagService,
+            mitarbeiterAuskunft, new ZugriffsPruefung(projektAuskunft, mitarbeiterAuskunft));
 
     @BeforeEach
     void jonasHat30UrlaubstageUndZweiUebertrag() {

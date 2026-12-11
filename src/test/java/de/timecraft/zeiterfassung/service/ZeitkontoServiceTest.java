@@ -5,6 +5,7 @@ import static de.timecraft.zeiterfassung.service.Testdaten.jonas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -17,12 +18,6 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
 import de.timecraft.benutzer.api.Rolle;
@@ -35,31 +30,20 @@ import de.timecraft.zeiterfassung.repository.AbwesenheitRepository;
  *
  * @author Noah Cipa
  */
-@SpringJUnitConfig
 class ZeitkontoServiceTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
-    @Configuration
-    @Import({ZeitkontoService.class, AbwesenheitService.class, ZugriffsPruefung.class})
-    static class Konfiguration {
-        @Bean
-        Clock clock() {
-            return Clock.fixed(Instant.parse("2026-01-07T07:30:00Z"), BERLIN);
-        }
-    }
 
-    @MockitoBean
-    private ZeiteintragService zeiteintragService;
-    @MockitoBean
-    private FeiertagService feiertagService;
-    @MockitoBean
-    private AbwesenheitRepository abwesenheitRepository;
-    @MockitoBean
-    private MitarbeiterAuskunft mitarbeiterAuskunft;
-    @MockitoBean
-    private ProjektAuskunft projektAuskunft;
-    @Autowired
-    private ZeitkontoService service;
+    private final ZeiteintragService zeiteintragService = mock(ZeiteintragService.class);
+    private final FeiertagService feiertagService = mock(FeiertagService.class);
+    private final AbwesenheitRepository abwesenheitRepository = mock(AbwesenheitRepository.class);
+    private final MitarbeiterAuskunft mitarbeiterAuskunft = mock(MitarbeiterAuskunft.class);
+    private final ProjektAuskunft projektAuskunft = mock(ProjektAuskunft.class);
+    private final ZugriffsPruefung zugriffsPruefung = new ZugriffsPruefung(projektAuskunft, mitarbeiterAuskunft);
+    private final AbwesenheitService abwesenheitService = new AbwesenheitService(abwesenheitRepository,
+            feiertagService, mitarbeiterAuskunft, zugriffsPruefung);
+    private final ZeitkontoService service = new ZeitkontoService(zeiteintragService, abwesenheitService,
+            mitarbeiterAuskunft, zugriffsPruefung, Clock.fixed(Instant.parse("2026-01-07T07:30:00Z"), BERLIN));
 
     @BeforeEach
     void jonasArbeitetVierzigStundenMontagBisFreitag() {
