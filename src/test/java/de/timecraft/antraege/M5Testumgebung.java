@@ -1,8 +1,9 @@
 package de.timecraft.antraege;
 
-import de.timecraft.antraege.fake.FakeMitarbeiterAuskunft;
-import de.timecraft.antraege.fake.FakeProjektAuskunft;
-import de.timecraft.antraege.fake.FakeZeiterfassung;
+import static org.mockito.Mockito.mock;
+
+import de.timecraft.benutzer.api.MitarbeiterAuskunft;
+import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import java.time.Clock;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -10,9 +11,9 @@ import org.springframework.context.annotation.Primary;
 
 /**
  * Testumgebung fuer die Spring-Tests von M5, nur per {@code @Import(M5Testumgebung.class)} eingebunden:
- * feste Uhr ({@link Beispiele#FESTE_UHR}) und aufzeichnende Fakes fuer M1, M2 und M3. Sie stehen mit
- * {@code @Primary} vor den echten Modulen, damit die Tests eigene Beispieldaten und den Fehlermodus
- * nutzen koennen. Ausserhalb dieser Tests sind die Fakes keine Beans.
+ * feste Uhr ({@link Beispiele#FESTE_UHR}) und Mockito-Mocks fuer M1 und M2. Die Mocks sind zusaetzliche
+ * Beans mit {@code @Primary}: M5 bekommt sie ueber die Schnittstelle, die echten Module bleiben im Kontext
+ * (M2 bindet seine eigene Klasse direkt ein). Die Tests setzen sie vor jedem Lauf mit {@code reset} zurueck.
  *
  * @author Alper Sayar
  */
@@ -27,20 +28,13 @@ public class M5Testumgebung {
 
     @Bean
     @Primary
-    public FakeMitarbeiterAuskunft m5FakeMitarbeiterAuskunft() {
-        return FakeMitarbeiterAuskunft.beispiel();
+    public MitarbeiterAuskunft m5MitarbeiterAuskunft() {
+        return mock(MitarbeiterAuskunft.class);
     }
 
     @Bean
     @Primary
-    public FakeProjektAuskunft m5FakeProjektAuskunft() {
-        return FakeProjektAuskunft.beispiel();
-    }
-
-    /** Ein Fake fuer BuchungsAuskunft, AbwesenheitsUebernahme und BuchungsAenderung (gemeinsamer Speicher). */
-    @Bean
-    @Primary
-    public FakeZeiterfassung m5FakeZeiterfassung() {
-        return new FakeZeiterfassung();
+    public AbwesenheitsUebernahme m5AbwesenheitsUebernahme() {
+        return mock(AbwesenheitsUebernahme.class);
     }
 }
