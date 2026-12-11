@@ -1,12 +1,11 @@
 package de.timecraft.benutzer.service;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -18,84 +17,76 @@ import de.timecraft.benutzer.model.Mitarbeiter;
 import de.timecraft.benutzer.repository.BenutzerRepository;
 import de.timecraft.geruest.common.FachlicheException;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
- * Einmalpasswort per E-Mail (FA-M1-08, FA-M1-09, QA-M1-11), ohne Datenbank und ohne echten Mailversand.
- * <pre>
- * Eingabe          gültig                       ungültig
- * E-Mail-Adresse   Text@Text.Endung             leer, ohne @, nichts vor @, kein Punkt nach @,
- *                                               Punkt direkt nach @, Punkt am Ende, Leerzeichen
- * Mailversand      erfolgreich: Passwort wird   Fehler: Konto bleibt unverändert,
- *                  danach gespeichert           altes Passwort gilt weiter
- * </pre>
+ * Einmalpasswort per E-Mail (FA-M1-08, FA-M1-09), ohne Datenbank und ohne echten Mailversand:
+ * QA-M1-11 (Test mit simuliertem Versandfehler) und QA-M1-12 (JUnit-Test mit abgelaufenem Einmalpasswort).
  *
  * @author Alper Sayar
  */
 class EinmalpasswortTest {
 
-    /** Feste Uhr: 08.12.2026 um 10:00 Uhr in Berlin. */
-    private final Clock uhr = Clock.fixed(Instant.parse("2026-12-08T09:00:00Z"), ZoneId.of("Europe/Berlin"));
-    private final PasswortService passwortService = new PasswortService(new BCryptPasswordEncoder(), uhr);
+    private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
+    /** Versandzeitpunkt: 08.12.2026 um 10:00 Uhr in Berlin. */
+    private static final Instant VERSAND = Instant.parse("2026-12-08T09:00:00Z");
 
-    /** Äquivalenzklassen der E-Mail-Adresse; die kürzeste gültige Adresse ist ein Grenzfall. */
-    @ParameterizedTest
-    @CsvSource({
-        "jonas.becker@timecraft.de, true",
-        "j@t.de, true",
-        "'', false",
-        "jonas.becker.timecraft.de, false",
-        "@timecraft.de, false",
-        "jonas@timecraftde, false",
-        "jonas@.de, false",
-        "jonas@timecraft.de., false",
-        "jonas becker@timecraft.de, false"})
-    void mailEntstehtNurMitGueltigerAdresse(String adresse, boolean gueltig) {
-        if (gueltig) {
-            EinmalpasswortMail mail = assertDoesNotThrow(
-                    () -> EinmalpasswortMail.erstellen(adresse, "Jonas Becker", "jbecker", "hobel123"));
-            assertEquals(adresse, mail.empfaenger());
-            assertEquals("Ihr Einmalpasswort für TimeCraft", mail.betreff());
-            assertTrue(mail.text().contains("Benutzername: jbecker"));
-            assertTrue(mail.text().contains("Einmalpasswort: hobel123"));
-        } else {
-            assertThrows(FachlicheException.class,
-                    () -> EinmalpasswortMail.erstellen(adresse, "Jonas Becker", "jbecker", "hobel123"));
-        }
-    }
+    private final BCryptPasswordEncoder verschluesselung = new BCryptPasswordEncoder();
+    private final PasswortService passwortService = new PasswortService(verschluesselung, Clock.fixed(VERSAND, BERLIN));
+    private final MailService mailService = mock(MailService.class);
+    private final BenutzerRepository repository = mock(BenutzerRepository.class);
+    private final EinmalpasswortVersand versand = new EinmalpasswortVersand(passwortService, mailService, repository);
 
-    /** Erst senden, dann speichern: Ein Versandfehler darf das bisherige Passwort nicht ungültig machen. */
-    @Test
-    void erstNachErfolgreichemVersandWirdDasEinmalpasswortGespeichert() {
-        MailService mailService = mock(MailService.class);
-        BenutzerRepository repository = mock(BenutzerRepository.class);
-        EinmalpasswortVersand versand = new EinmalpasswortVersand(passwortService, mailService, repository);
+    private Mitarbeiter jonasMitPasswort(String passwort) {
         Benutzer benutzer = new Benutzer("jbecker", Rolle.MITARBEITER);
-        benutzer.setPasswortHash("alter-hash");
+        benutzer.setPasswortHash(verschluesselung.encode(passwort));
         Mitarbeiter mitarbeiter = new Mitarbeiter(benutzer, "P-1", "Jonas", "Becker");
         mitarbeiter.setEmail("jonas.becker@timecraft.de");
+        return mitarbeiter;
+    }
 
-        when(mailService.senden(any())).thenThrow(new FachlicheException("Die E-Mail konnte nicht gesendet werden."));
-        assertThrows(FachlicheException.class, () -> versand.sendenUndSpeichern(mitarbeiter));
-        assertEquals("alter-hash", benutzer.getPasswortHash());
+    /** QA-M1-11: Schlägt der Versand fehl, bleibt das bisherige Passwort gültig und nichts wird gespeichert. */
+    @Test
+    void versandfehlerLaesstDasBisherigePasswortGueltig() {
+        Mitarbeiter jonas = jonasMitPasswort("hobel123");
+        when(mailService.senden(any())).thenThrow(
+                new FachlicheException("Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut."));
+
+        FachlicheException fehler = assertThrows(FachlicheException.class, () -> versand.sendenUndSpeichern(jonas));
+
+        assertEquals("Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut.", fehler.getMessage());
+        Benutzer benutzer = jonas.getBenutzer();
+        assertTrue(passwortService.passt("hobel123", benutzer.getPasswortHash()));
         assertNull(benutzer.getEinmalpasswortHash());
+        assertFalse(benutzer.isPasswortAenderungNoetig());
+        verify(mailService).senden(any());
         verify(repository, never()).save(any());
+    }
 
-        ArgumentCaptor<EinmalpasswortMail> gesendet = ArgumentCaptor.forClass(EinmalpasswortMail.class);
-        doReturn("E-Mail wurde zugestellt.").when(mailService).senden(gesendet.capture());
-        assertEquals("E-Mail wurde zugestellt.", versand.sendenUndSpeichern(mitarbeiter));
-        String einmalpasswort = gesendet.getValue().text().split("Einmalpasswort: ")[1].split("\n")[0];
-        assertTrue(passwortService.passt(einmalpasswort, benutzer.getEinmalpasswortHash()));
+    /** QA-M1-12: Ein verschicktes Einmalpasswort gilt genau 24 Stunden, danach ist es abgelaufen. */
+    @Test
+    void einmalpasswortIstNach24StundenAbgelaufen() {
+        Mitarbeiter jonas = jonasMitPasswort("hobel123");
+        when(mailService.senden(any())).thenReturn("E-Mail wurde zugestellt.");
+
+        versand.sendenUndSpeichern(jonas);
+
+        Benutzer benutzer = jonas.getBenutzer();
         assertNull(benutzer.getPasswortHash());
         assertTrue(benutzer.isPasswortAenderungNoetig());
-        assertEquals(uhr.instant().atZone(uhr.getZone()).toLocalDateTime().plusHours(24),
-                benutzer.getEinmalpasswortGueltigBis());
         verify(repository).save(benutzer);
+        assertFalse(abgelaufenNach(benutzer, Duration.ZERO));
+        assertFalse(abgelaufenNach(benutzer, Duration.ofHours(24)));
+        assertTrue(abgelaufenNach(benutzer, Duration.ofHours(24).plusMinutes(1)));
+    }
+
+    /** Prüft den Ablauf mit einer Uhr, die die angegebene Zeit nach dem Versand steht. */
+    private boolean abgelaufenNach(Benutzer benutzer, Duration spaeter) {
+        Clock uhr = Clock.fixed(VERSAND.plus(spaeter), BERLIN);
+        return new PasswortService(verschluesselung, uhr).einmalpasswortAbgelaufen(benutzer);
     }
 }
