@@ -116,7 +116,7 @@ public class DemoDaten implements ApplicationRunner {
 
     /**
      * Legt eine Person vollständig an: Benutzerkonto, Mitarbeiter, Arbeitszeitmodell (40 Stunden,
-     * Montag bis Freitag), Zeitkonto (Startsaldo 0 zum Jahresanfang) und Urlaubskonto (30 Tage).
+     * Montag bis Freitag), Zeitkonto (Startsaldo 0 zum Jahresanfang oder späteren Eintritt) und Urlaubskonto (30 Tage).
      */
     private Mitarbeiter person(String benutzername, Rolle rolle, String personalnummer, String vorname,
             String nachname, String mailName, Qualifikation qualifikation, LocalDate geburtsdatum,
@@ -139,7 +139,10 @@ public class DemoDaten implements ApplicationRunner {
         arbeitszeitmodellRepository.save(new Arbeitszeitmodell(mitarbeiter, VOLLZEIT, montagBisFreitag));
 
         int jahr = LocalDate.now(clock).getYear();
-        zeitkontoRepository.save(new Zeitkonto(mitarbeiter, LocalDate.of(jahr, 1, 1), 0));
+        // Wer im laufenden Jahr eintritt, hat vor dem Eintritt kein Soll.
+        LocalDate jahresanfang = LocalDate.of(jahr, 1, 1);
+        LocalDate kontoBeginn = eintrittsdatum.isAfter(jahresanfang) ? eintrittsdatum : jahresanfang;
+        zeitkontoRepository.save(new Zeitkonto(mitarbeiter, kontoBeginn, 0));
         urlaubskontoRepository.save(new Urlaubskonto(mitarbeiter, jahr, URLAUBSANSPRUCH, 0));
         return mitarbeiter;
     }
