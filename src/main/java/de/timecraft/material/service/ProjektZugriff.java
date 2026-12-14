@@ -44,7 +44,7 @@ class ProjektZugriff {
     }
 
     /**
-     * Planen und Entscheiden darf nur die verantwortliche Projektleitung (Admin nicht).
+     * Planen und Entscheiden darf nur die verantwortliche Projektleitung (Geschaeftsfuehrung und Admin nicht).
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet
@@ -55,13 +55,13 @@ class ProjektZugriff {
         Rechte.pruefeAngemeldet(rolle);
         ProjektInfo projekt = projekt(projektId);
         if (!istVerantwortlich(mitarbeiterId, rolle, projekt)) {
-            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung oder die Geschäftsführung.");
+            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung.");
         }
         return projekt;
     }
 
     /**
-     * Kosten lesen duerfen die verantwortliche Projektleitung und der Admin.
+     * Kosten lesen duerfen die verantwortliche Projektleitung, die Geschaeftsfuehrung und der Admin.
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet
@@ -71,7 +71,7 @@ class ProjektZugriff {
     ProjektInfo pruefeKostensicht(long mitarbeiterId, Rolle rolle, long projektId) {
         Rechte.pruefePreissicht(rolle);
         ProjektInfo projekt = projekt(projektId);
-        if (rolle != Rolle.ADMIN && !istVerantwortlich(mitarbeiterId, rolle, projekt)) {
+        if (rolle == Rolle.PROJEKTLEITUNG && !istVerantwortlich(mitarbeiterId, rolle, projekt)) {
             throw new ZugriffVerweigertException("Sie sind nicht die verantwortliche Projektleitung dieses Projekts.");
         }
         return projekt;
@@ -79,7 +79,7 @@ class ProjektZugriff {
 
     /**
      * Mehrbedarf beantragen und geplante Materialien (ohne Preise) sehen duerfen alle Personen,
-     * die dem Projekt zugeordnet sind, und die verantwortliche Projektleitung. Der Admin nicht.
+     * die dem Projekt zugeordnet sind, und die verantwortliche Projektleitung. Geschaeftsfuehrung und Admin nicht.
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet
@@ -89,7 +89,7 @@ class ProjektZugriff {
     ProjektInfo pruefeTeilnahme(long mitarbeiterId, Rolle rolle, long projektId) {
         Rechte.pruefeAngemeldet(rolle);
         ProjektInfo projekt = projekt(projektId);
-        if (rolle == Rolle.ADMIN || !(istVerantwortlich(mitarbeiterId, rolle, projekt)
+        if (rolle == Rolle.GF || rolle == Rolle.ADMIN || !(istVerantwortlich(mitarbeiterId, rolle, projekt)
                 || projektAuskunft.istZugeordnet(mitarbeiterId, projektId))) {
             throw new ZugriffVerweigertException("Sie sind diesem Projekt nicht zugeordnet.");
         }
@@ -97,7 +97,7 @@ class ProjektZugriff {
     }
 
     /**
-     * Projekte mit Kostensicht: die verantworteten der Projektleitung, beim Admin alle.
+     * Projekte mit Kostensicht: die verantworteten der Projektleitung, bei Geschaeftsfuehrung und Admin alle.
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person (Projektleitung, Geschaeftsfuehrung oder Admin)
@@ -113,16 +113,16 @@ class ProjektZugriff {
      * Aktive Projekte, fuer die die Person Mehrbedarf beantragen darf (zugeordnet oder verantwortlich).
      *
      * @param mitarbeiterId angemeldete Person
-     * @param rolle Rolle der angemeldeten Person (nicht Admin)
+     * @param rolle Rolle der angemeldeten Person (Mitarbeiter oder Projektleitung)
      * @return aktive Projekte, denen die Person zugeordnet ist oder die sie verantwortet
      */
     List<ProjektInfo> projekteFuerMehrbedarf(long mitarbeiterId, Rolle rolle) {
         Rechte.pruefeAngemeldet(rolle);
-        if (rolle == Rolle.ADMIN) {
-            throw new ZugriffVerweigertException("Administratoren stellen keinen Mehrbedarf.");
+        if (rolle == Rolle.GF || rolle == Rolle.ADMIN) {
+            throw new ZugriffVerweigertException("Mehrbedarf beantragen nur Mitarbeiter und Projektleitungen.");
         }
         Set<ProjektInfo> projekte = new LinkedHashSet<>(projektAuskunft.aktiveProjekteVon(mitarbeiterId));
-        if (rolle.istLeitung()) {
+        if (rolle == Rolle.PROJEKTLEITUNG) {
             for (ProjektInfo projekt : projekteMitKostensicht(mitarbeiterId, rolle)) {
                 if (projekt.aktiv()) {
                     projekte.add(projekt);
@@ -136,11 +136,10 @@ class ProjektZugriff {
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person
      * @param projekt Projekt
-     * @return true fuer die verantwortliche Projektleitung und die Geschaeftsfuehrung (alle Projekte)
+     * @return true nur fuer die verantwortliche Projektleitung
      */
     static boolean istVerantwortlich(long mitarbeiterId, Rolle rolle, ProjektInfo projekt) {
-        return rolle == Rolle.GF
-                || rolle == Rolle.PROJEKTLEITUNG && projekt.projektleitungId() == mitarbeiterId;
+        return rolle == Rolle.PROJEKTLEITUNG && projekt.projektleitungId() == mitarbeiterId;
     }
 
     /**
