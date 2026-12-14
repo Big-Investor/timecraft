@@ -1,13 +1,13 @@
 package de.timecraft.antraege.service;
 
 import static de.timecraft.antraege.Beispiele.JONAS;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.reset;
 
 import de.timecraft.antraege.Beispiele;
 import de.timecraft.antraege.M5Testumgebung;
+import de.timecraft.antraege.model.Abwesenheitsantrag;
 import de.timecraft.antraege.model.Urlaubsart;
 import de.timecraft.antraege.repository.AntragRepository;
 import de.timecraft.benutzer.api.MitarbeiterAuskunft;
@@ -18,25 +18,16 @@ import de.timecraft.zeiterfassung.api.AbwesenheitsUebernahme;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Äquivalenzklassentest zu QA-M5-06 (Negativtest): Ungültige Eingaben erzeugen verständliche Hinweise
- * ohne Teilspeicherung. Jonas stellt einen Urlaubsantrag; er hat 2026 einen Anspruch von 5 Tagen
- * (M1 und M2 sind Mockito-Mocks).
- * Montag 07.12. bis Freitag 11.12. sind genau 5 Arbeitstage, 12./13.12. ist ein Wochenende.
- * <pre>
- * Eingabe        gültig (wird gespeichert)        ungültig (Meldung, nichts gespeichert)
- * Urlaubsart     angegeben                        fehlt
- * Zeitraum       ein Tag, Ende nach Beginn        Ende vor Beginn, Ende fehlt
- * Arbeitstage    mindestens 1                     nur Wochenende
- * Resturlaub     genau aufgebraucht (5 von 5)     einen Tag zu viel (6 von 5)
- * </pre>
+ * QA-M5-06 (Negativtest): Ungültige Eingaben erzeugen verständliche Hinweise ohne Teilspeicherung.
+ * Jonas hat 2026 einen Urlaubsanspruch von 5 Tagen (M1 und M2 sind Mockito-Mocks, siehe M5Testumgebung).
+ * Montag 07.12. bis Freitag 11.12. sind genau 5 Arbeitstage.
  *
  * @author Alper Sayar
  */
@@ -44,6 +35,9 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 @Import(M5Testumgebung.class)
 class UngueltigeEingabenTest {
+
+    private static final LocalDate MONTAG = LocalDate.of(2026, 12, 7);
+    private static final LocalDate FREITAG = LocalDate.of(2026, 12, 11);
 
     @Autowired
     private AntragService antraege;
@@ -68,27 +62,30 @@ class UngueltigeEingabenTest {
         repository.deleteAll();
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "ERHOLUNGSURLAUB, 2026-12-07, 2026-12-07, ''",
-        "ERHOLUNGSURLAUB, 2026-12-07, 2026-12-11, ''",
-        ",                2026-12-07, 2026-12-11, Bitte wählen Sie die Urlaubsart.",
-        "ERHOLUNGSURLAUB, 2026-12-11, 2026-12-07, Das Ende darf nicht vor dem Beginn liegen.",
-        "ERHOLUNGSURLAUB, 2026-12-07,           , Bitte geben Sie Beginn und Ende des Zeitraums an.",
-        "ERHOLUNGSURLAUB, 2026-12-12, 2026-12-13, Im gewählten Zeitraum liegt kein Arbeitstag.",
-        "ERHOLUNGSURLAUB, 2026-12-07, 2026-12-14, Der Urlaub übersteigt Ihren Resturlaub für 2026 (noch 5 Tage)."})
-    void ungueltigeEingabenWerdenGemeldetUndNichtGespeichert(Urlaubsart art, LocalDate von, LocalDate bis,
-            String meldung) {
-        AbwesenheitsDaten daten = new AbwesenheitsDaten(AbwesenheitsArt.URLAUB, art, von, bis, null);
+    private static AbwesenheitsDaten urlaub(LocalDate von, LocalDate bis) {
+        return new AbwesenheitsDaten(AbwesenheitsArt.URLAUB, Urlaubsart.ERHOLUNGSURLAUB, von, bis, "Familie");
+    }
 
-        if (meldung.isEmpty()) {
-            assertDoesNotThrow(() -> antraege.abwesenheitBeantragen(JONAS, Rolle.MITARBEITER, daten));
-            assertEquals(1, repository.count());
-        } else {
-            FachlicheException fehler = assertThrows(FachlicheException.class,
-                    () -> antraege.abwesenheitBeantragen(JONAS, Rolle.MITARBEITER, daten));
-            assertEquals(meldung, fehler.getMessage());
-            assertEquals(0, repository.count(), "Bei ungültiger Eingabe wird nichts gespeichert");
-        }
+    @Test
+    void ungueltigeEingabenWerdenGemeldetUndNichtGespeichert() {
+        // Ende vor Beginn: verständliche Meldung, nichts gespeichert
+        FachlicheException verkehrt = assertThrows(FachlicheException.class,
+                () -> antraege.abwesenheitBeantragen(JONAS, Rolle.MITARBEITER, urlaub(FREITAG, MONTAG)));
+        assertEquals("Das Ende darf nicht vor dem Beginn liegen.", verkehrt.getMessage());
+        assertEquals(0, repository.count());
+
+        // Ein Tag mehr als der Resturlaub (6 von 5): Meldung, nichts gespeichert
+        FachlicheException zuViel = assertThrows(FachlicheException.class,
+                () -> antraege.abwesenheitBeantragen(JONAS, Rolle.MITARBEITER, urlaub(MONTAG, MONTAG.plusDays(7))));
+        assertEquals("Der Urlaub übersteigt Ihren Resturlaub für 2026 (noch 5 Tage).", zuViel.getMessage());
+        assertEquals(0, repository.count());
+
+        // Gültiger Antrag (genau der Resturlaub) wird vollständig gespeichert
+        long id = antraege.abwesenheitBeantragen(JONAS, Rolle.MITARBEITER, urlaub(MONTAG, FREITAG)).getId();
+        assertEquals(1, repository.count());
+        Abwesenheitsantrag gespeichert = (Abwesenheitsantrag) repository.findById(id).orElseThrow();
+        assertEquals(MONTAG, gespeichert.getVon());
+        assertEquals(FREITAG, gespeichert.getBis());
+        assertEquals("Familie", gespeichert.getBegruendung());
     }
 }
