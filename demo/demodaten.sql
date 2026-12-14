@@ -1,4 +1,4 @@
--- Erfundener Betriebsalltag der Tischlerei Hartmann seit Jahresanfang. Aufruf siehe INSTALLATION.md.
+-- Erfundener Betriebsalltag der Tischlerei Hartmann von Anfang 2026 bis heute. Aufruf siehe INSTALLATION.md.
 -- Voraussetzung: TimeCraft wurde einmal mit leerer Datenbank gestartet und es gibt noch keine Buchung.
 \set ON_ERROR_STOP on
 SET client_encoding = 'UTF8';
@@ -41,6 +41,23 @@ INSERT INTO zeitkonto (mitarbeiter_id, startdatum, anfangssaldo_min)
 INSERT INTO urlaubskonto (mitarbeiter_id, jahr, anspruch_tage, uebertrag_tage)
   SELECT pg_temp.person('1006'), jahr, anspruch_tage, 0 FROM urlaubskonto WHERE mitarbeiter_id = pg_temp.person('1004');
 
+-- TimeCraft legt Zeitkonto, Urlaubskonto und Feiertage nur ab dem Jahr des ersten Starts an.
+-- Die Demo-Daten beginnen fest 2026 (Sophies Austritt ist auch fest), also hier nachtragen.
+UPDATE zeitkonto SET startdatum = DATE '2026-01-01';
+INSERT INTO urlaubskonto (mitarbeiter_id, jahr, anspruch_tage, uebertrag_tage)
+  SELECT k.mitarbeiter_id, j.jahr, max(k.anspruch_tage), 0
+  FROM urlaubskonto k CROSS JOIN (VALUES (2026), (2027)) AS j(jahr)
+  WHERE NOT EXISTS (SELECT 1 FROM urlaubskonto x WHERE x.mitarbeiter_id = k.mitarbeiter_id AND x.jahr = j.jahr)
+  GROUP BY k.mitarbeiter_id, j.jahr;
+-- Feiertage NRW 2026, nur wenn fuer das Jahr noch keiner da ist
+INSERT INTO feiertag (datum, name)
+  SELECT v.datum::date, v.name FROM (VALUES
+    ('2026-01-01','Neujahr'), ('2026-04-03','Karfreitag'), ('2026-04-06','Ostermontag'),
+    ('2026-05-01','Tag der Arbeit'), ('2026-05-14','Christi Himmelfahrt'), ('2026-05-25','Pfingstmontag'),
+    ('2026-06-04','Fronleichnam'), ('2026-10-03','Tag der Deutschen Einheit'), ('2026-11-01','Allerheiligen'),
+    ('2026-12-25','1. Weihnachtstag'), ('2026-12-26','2. Weihnachtstag')) AS v(datum, name)
+  WHERE NOT EXISTS (SELECT 1 FROM feiertag WHERE datum BETWEEN '2026-01-01' AND '2026-12-31');
+
 -- 2. Projekte: Zeitraum in Tagen relativ zu heute, Team als Personalnummern, Material als Artikelnummer:Menge
 CREATE TEMP TABLE plan (name text, leitung text, von int, bis int, status text, beschreibung text, team text,
     material text) ON COMMIT DROP;
@@ -80,29 +97,33 @@ UPDATE projekt p SET startdatum = current_date + plan.von, zieldatum = current_d
 INSERT INTO projekt (name, projektleitung_id, startdatum, zieldatum, status, beschreibung)
   SELECT name, pg_temp.person(leitung), current_date + von, current_date + bis, status, beschreibung
   FROM plan WHERE name NOT IN (SELECT name FROM projekt);
+-- Daueraufgaben decken immer den ganzen Zeitraum ab, egal wie spaet geladen wird
+UPDATE projekt SET startdatum = least(startdatum, DATE '2026-01-01') WHERE zieldatum - startdatum > 365;
 INSERT INTO projektzuordnung (mitarbeiter_id, projekt_id, zugeordnet_am)
   SELECT pg_temp.person(nummer), p.projekt_id, p.startdatum + TIME '07:00'
   FROM plan JOIN projekt p USING (name), regexp_split_to_table(plan.team, ' ') AS nummer
   ON CONFLICT DO NOTHING;
 
--- 3. Urlaub und Krankheit: ab dem ersten Montag ab "MM-TT", Anzahl Arbeitstage
+-- 3. Urlaub und Krankheit: ab dem ersten Montag ab dem Datum, Anzahl Arbeitstage
 DO $$
 DECLARE
   z record; v date; b date; a bigint; chef bigint; eingereicht timestamptz;
 BEGIN
   FOR z IN SELECT * FROM (VALUES
-      ('1012','URLAUB','03-02',5),('1012','URLAUB','07-06',15),('1012','URLAUB','10-12',5),('1012','URLAUB','12-21',4),
-      ('1015','URLAUB','04-07',4),('1015','URLAUB','07-27',15),('1015','URLAUB','09-28',5),
-      ('1018','URLAUB','02-09',5),('1018','URLAUB','08-10',15),('1018','URLAUB','10-19',5),
-      ('1021','URLAUB','03-30',4),('1021','URLAUB','06-29',15),('1021','URLAUB','10-12',5),
-      ('1004','URLAUB','04-13',5),('1004','URLAUB','08-03',10),('1004','URLAUB','10-19',5),
-      ('1006','URLAUB','03-16',5),('1006','URLAUB','07-13',15),
-      ('1002','URLAUB','06-08',10),('1002','URLAUB','09-07',5),
-      ('1009','URLAUB','02-16',5),('1009','URLAUB','05-18',4),
-      ('1012','KRANKHEIT','01-19',3),('1015','KRANKHEIT','11-09',2),('1018','KRANKHEIT','05-04',4),
-      ('1021','KRANKHEIT','09-14',1),('1004','KRANKHEIT','02-23',2)) AS t(nummer, art, ab, tage)
+      ('1012','URLAUB','2026-03-02',5),('1012','URLAUB','2026-07-06',15),('1012','URLAUB','2026-10-12',5),('1012','URLAUB','2026-12-21',4),
+      ('1015','URLAUB','2026-04-07',4),('1015','URLAUB','2026-07-27',15),('1015','URLAUB','2026-09-28',5),
+      ('1018','URLAUB','2026-02-09',5),('1018','URLAUB','2026-08-10',15),('1018','URLAUB','2026-10-19',5),
+      ('1021','URLAUB','2026-03-30',4),('1021','URLAUB','2026-06-29',15),('1021','URLAUB','2026-10-12',5),
+      ('1004','URLAUB','2026-04-13',5),('1004','URLAUB','2026-08-03',10),('1004','URLAUB','2026-10-19',5),
+      ('1006','URLAUB','2026-03-16',5),('1006','URLAUB','2026-07-13',15),
+      ('1002','URLAUB','2026-06-08',10),('1002','URLAUB','2026-09-07',5),
+      ('1009','URLAUB','2026-02-16',5),('1009','URLAUB','2026-05-18',4),
+      ('1012','KRANKHEIT','2026-01-19',3),('1015','KRANKHEIT','2026-11-09',2),('1018','KRANKHEIT','2026-05-04',4),
+      ('1021','KRANKHEIT','2026-09-14',1),('1004','KRANKHEIT','2026-02-23',2),
+      ('1018','URLAUB','2027-01-04',5),('1015','URLAUB','2027-01-25',5),('1012','URLAUB','2027-02-15',5),
+      ('1021','KRANKHEIT','2027-01-11',2)) AS t(nummer, art, ab, tage)
   LOOP
-    v := (extract(year FROM current_date) || '-' || z.ab)::date;
+    v := z.ab::date;
     v := v + ((8 - extract(isodow FROM v)::int) % 7);
     b := v + ((z.tage - 1) / 5) * 7 + (z.tage - 1) % 5;
     CONTINUE WHEN z.art = 'KRANKHEIT' AND v > current_date;
@@ -128,7 +149,7 @@ DO $$
 DECLARE
   z record; v date; a bigint; zwischen date; montag date;
 BEGIN
-  zwischen := make_date(extract(year FROM current_date)::int, 12, 28);
+  zwischen := DATE '2026-12-28';
   montag := current_date + 21 + ((8 - extract(isodow FROM current_date + 21)::int) % 7);
   FOR z IN SELECT * FROM (VALUES
       ('1018', 'OFFEN', 4, 'Familienbesuch', NULL),
@@ -157,9 +178,9 @@ CREATE TEMP TABLE tage ON COMMIT DROP AS
   FROM mitarbeiter m
   JOIN benutzer b USING (benutzer_id)
   JOIN zeitkonto k USING (mitarbeiter_id),
-  -- Ausgeschiedene (Sophie) buchen bis Ende Juni
+  -- Ausgeschiedene (Sophie) buchen bis zu ihrem Austritt
   generate_series(k.startdatum::timestamp,
-    CASE WHEN m.aktiv THEN current_date ELSE make_date(extract(year FROM current_date)::int, 6, 30) END,
+    least(current_date, m.austrittsdatum),
     INTERVAL '1 day') AS t
   WHERE b.rolle <> 'ADMIN' AND extract(isodow FROM t) <= 5
     AND NOT EXISTS (SELECT 1 FROM feiertag f WHERE f.datum = t::date)
