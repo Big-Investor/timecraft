@@ -40,7 +40,7 @@ import java.util.Map;
  */
 @Route(value = AnpassungsantragView.ROUTE, layout = HauptLayout.class)
 @PageTitle("Mehrbedarf anfordern")
-@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG", "GF"})
+@RolesAllowed({"MITARBEITER", "PROJEKTLEITUNG"})
 public class AnpassungsantragView extends Div {
 
     static final String ROUTE = "material/mehrbedarf";
@@ -123,7 +123,7 @@ public class AnpassungsantragView extends Div {
     }
 
     private Component meineKarte() {
-        Paragraph hinweis = new Paragraph("Preise sind nur für Projektleitung und Admin sichtbar.");
+        Paragraph hinweis = new Paragraph("Preise sind nur für Projektleitung, Geschäftsführung und Admin sichtbar.");
         hinweis.getStyle().set("font-size", "var(--lumo-font-size-s)").set("color", "var(--tc-text-gedaempft)");
         Div karte = new Div(new H3("Meine Mehrbedarfe"), meine, hinweis);
         karte.addClassName("karte");

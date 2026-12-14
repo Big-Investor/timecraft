@@ -136,7 +136,7 @@ public class AnpassungsantragService implements MaterialantragPruefung {
     }
 
     /**
-     * Offene Antraege eines Projekts fuer die verantwortliche Projektleitung (Admin darf lesen).
+     * Offene Antraege eines Projekts fuer die verantwortliche Projektleitung (Geschaeftsfuehrung und Admin duerfen lesen).
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet
@@ -153,8 +153,8 @@ public class AnpassungsantragService implements MaterialantragPruefung {
 
     /**
      * Fuer die gemeinsame Seite "Anträge prüfen" (M5): alle Antraege der Projekte, fuer die die Person
-     * entscheiden darf (verantwortete Projekte der Projektleitung, bei der Geschaeftsfuehrung alle),
-     * neueste zuerst. Nur Projektleitung und Geschaeftsfuehrung.
+     * entscheiden darf (verantwortete Projekte der Projektleitung), neueste zuerst. Fuer die
+     * Geschaeftsfuehrung leer: Sie nutzt die Seite fuer andere Antraege, entscheidet aber keinen Mehrbedarf.
      *
      * @author Alper Sayar
      */
@@ -163,7 +163,10 @@ public class AnpassungsantragService implements MaterialantragPruefung {
     public List<MaterialantragInfo> antraegeZurPruefung(long mitarbeiterId, Rolle rolle) {
         Rechte.pruefeAngemeldet(rolle);
         if (!rolle.istLeitung()) {
-            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung oder die Geschäftsführung.");
+            throw new ZugriffVerweigertException("Das darf nur die verantwortliche Projektleitung.");
+        }
+        if (rolle == Rolle.GF) {
+            return List.of();
         }
         Map<Long, String> projektnamen = new LinkedHashMap<>();
         for (ProjektInfo projekt : projektZugriff.projekteMitKostensicht(mitarbeiterId, rolle)) {

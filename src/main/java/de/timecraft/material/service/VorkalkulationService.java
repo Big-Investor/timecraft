@@ -79,7 +79,7 @@ public class VorkalkulationService {
     }
 
     /**
-     * Vorkalkulation mit Preisen: verantwortliche Projektleitung und Admin.
+     * Vorkalkulation mit Preisen: verantwortliche Projektleitung, Geschaeftsfuehrung und Admin.
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet
@@ -93,11 +93,11 @@ public class VorkalkulationService {
     }
 
     /**
-     * Projekte fuer die Materialuebersicht: verantwortete (Projektleitung) bzw. alle (Admin).
+     * Projekte fuer die Materialuebersicht: verantwortete (Projektleitung) bzw. alle (Geschaeftsfuehrung, Admin).
      *
      * @param mitarbeiterId angemeldete Person
-     * @param rolle Rolle der angemeldeten Person (Projektleitung oder Admin)
-     * @return verantwortete Projekte (Projektleitung) bzw. alle (Admin)
+     * @param rolle Rolle der angemeldeten Person (Projektleitung, Geschaeftsfuehrung oder Admin)
+     * @return verantwortete Projekte (Projektleitung) bzw. alle (Geschaeftsfuehrung, Admin)
      */
     @Transactional(readOnly = true)
     public List<Projektkopf> projekte(long mitarbeiterId, Rolle rolle) {
@@ -106,10 +106,10 @@ public class VorkalkulationService {
     }
 
     /**
-     * Kopf der Materialplanung eines Projekts: verantwortliche Projektleitung und Admin.
+     * Kopf der Materialplanung eines Projekts: verantwortliche Projektleitung, Geschaeftsfuehrung und Admin.
      *
      * @param mitarbeiterId angemeldete Person
-     * @param rolle Rolle der angemeldeten Person (Projektleitung oder Admin)
+     * @param rolle Rolle der angemeldeten Person (Projektleitung, Geschaeftsfuehrung oder Admin)
      * @param projektId Projekt
      * @return Kopfdaten der Materialplanung
      */

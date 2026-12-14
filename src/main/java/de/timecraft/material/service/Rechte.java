@@ -44,7 +44,7 @@ final class Rechte {
     static void pruefePreissicht(Rolle rolle) {
         pruefeAngemeldet(rolle);
         if (!rolle.istLeitung() && rolle != Rolle.ADMIN) {
-            throw new ZugriffVerweigertException("Preise und Kosten sind nur für Projektleitung und Admin sichtbar.");
+            throw new ZugriffVerweigertException("Preise und Kosten sind nur für Projektleitung, Geschäftsführung und Admin sichtbar.");
         }
     }
 }
