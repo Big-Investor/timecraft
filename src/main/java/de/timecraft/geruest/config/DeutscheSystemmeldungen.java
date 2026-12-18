@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Vaadins Meldungen "Session Expired" und "Internal error" sind sonst englisch.
+ * Setzt außerdem {@link FehlerAlsMeldung} als Fehlerbehandlung jeder Sitzung.
  * Die Sitzung endet nach 30 Minuten (application.properties), die Meldung kann also in der Vorführung kommen.
  *
  * @author Tim Stukenbröker
@@ -16,6 +17,7 @@ public class DeutscheSystemmeldungen implements VaadinServiceInitListener {
 
     @Override
     public void serviceInit(ServiceInitEvent ereignis) {
+        ereignis.getSource().addSessionInitListener(sitzung -> sitzung.getSession().setErrorHandler(new FehlerAlsMeldung()));
         ereignis.getSource().setSystemMessagesProvider(info -> {
             CustomizedSystemMessages meldungen = new CustomizedSystemMessages();
             meldungen.setSessionExpiredCaption("Sitzung abgelaufen");
