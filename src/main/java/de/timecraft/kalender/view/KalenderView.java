@@ -114,7 +114,7 @@ public class KalenderView extends Div {
         gruppe.add(knopf);
     }
 
-    /** „Person wählen“ für Projektleitung und Admin (FA-M6-07, UC-M6-04). */
+    /** „Person waehlen“ fuer Projektleitung und Admin (FA-M6-07, UC-M6-04). */
     private Component personWahl() {
         Span beschriftung = new Span("Person");
         beschriftung.getStyle().set("font-weight", "700").set("font-size", "0.875rem");
@@ -145,7 +145,7 @@ public class KalenderView extends Div {
         return bereich;
     }
 
-    /** Filter nach Projekt und Standort, gemeinsam wirksam und zurücksetzbar (FA-M6-06). */
+    /** Filter nach Projekt und Standort, gemeinsam wirksam und zuruecksetzbar (FA-M6-06). */
     private Div filterleiste() {
         Span beschriftung = new Span("Filter:");
         beschriftung.getStyle().set("font-weight", "700").set("font-size", "0.875rem");

@@ -14,6 +14,8 @@ import java.util.Set;
 /**
  * Gemeinsame Rechteregeln von KalenderService und BuchungAenderungService (FA-M6-07, 08, 11):
  * Welche Personen und welche Projekte darf eine Projektleitung im Kalender sehen und aendern?
+ * Die Geschaeftsfuehrung (GF) bekommt dieselben Leserechte, aber ueber alle aktiven Projekte;
+ * aendern darf sie nichts (das prueft der BuchungAenderungService).
  * Keine Spring-Bean: Die Services legen sie mit ihren Auskuenften selbst an.
  *
  * @author Bennet Antonio Brinkmeier
@@ -34,7 +36,10 @@ class KalenderRechte {
         }
     }
 
-    /** Aktive Mitarbeiter, die mindestens einem aktiven verantworteten Projekt zugeordnet sind. */
+    /**
+     * Aktive Mitarbeiter, die mindestens einem aktiven verantworteten Projekt zugeordnet sind
+     * (Geschaeftsfuehrung: einem beliebigen aktiven Projekt).
+     */
     List<MitarbeiterInfo> teamDerProjektleitung(long projektleitungId, Rolle rolle) {
         Set<Long> ids = new HashSet<>();
         for (ProjektInfo projekt : aktiveLeitungsProjekte(projektleitungId, rolle)) {
@@ -49,7 +54,8 @@ class KalenderRechte {
 
     /**
      * Projekte, deren Buchungen die Projektleitung im Kalender der Person sieht und aendern darf:
-     * ihre aktiven Projekte, denen die Person noch zugeordnet ist. Leer, wenn die Person nicht
+     * ihre aktiven Projekte, denen die Person noch zugeordnet ist. Fuer die Geschaeftsfuehrung alle
+     * aktiven Projekte der Person (nur zum Lesen). Leer, wenn die Person nicht
      * (mehr) waehlbar ist (deaktiviert, entfernt, fremdes Team, unbekannt).
      */
     Set<Long> sichtbareProjekteFuerProjektleitung(long projektleitungId, Rolle rolle, long personId) {

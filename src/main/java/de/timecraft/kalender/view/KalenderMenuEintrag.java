@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Menüpunkt „Kalender“ für alle Rollen (FA-M6-01), Gruppe Zeit, im Mockup nach „Zeitkonto“.
+ * Menuepunkt „Kalender“ fuer alle Rollen (FA-M6-01), Gruppe Zeit, im Mockup nach „Zeitkonto“.
  *
  * @author Bennet Antonio Brinkmeier
  */

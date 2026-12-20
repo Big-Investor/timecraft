@@ -47,7 +47,7 @@ public class BuchungAenderungService {
     private final Clock clock;
     private final KalenderRechte rechte;
 
-    /** "@Lazy": M1, M2 und M3 gibt es in diesem Branch noch nicht (wie im KalenderService). */
+    /** "@Lazy": aus der Zeit, als M1, M2 und M3 im Branch fehlten; kann entfallen (wie im KalenderService). */
     public BuchungAenderungService(@Lazy BuchungsAuskunft buchungsAuskunft, @Lazy BuchungsAenderung buchungsAenderung,
             @Lazy ProjektAuskunft projektAuskunft, @Lazy MitarbeiterAuskunft mitarbeiterAuskunft, Clock clock) {
         this.buchungsAuskunft = buchungsAuskunft;

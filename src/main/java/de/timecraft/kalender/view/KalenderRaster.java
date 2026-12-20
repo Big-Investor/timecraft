@@ -12,7 +12,7 @@ import java.util.function.LongConsumer;
 /**
  * Tages- und Wochenansicht nach dem Mockup „Kalender – Wochenansicht“: Spalte je Tag mit Kopf
  * (Datum, Tagessumme), Stundenleiste links, jede Buchung als Block auf ihrer Uhrzeit (FA-M6-03, 04).
- * Gestaltung per Inline-Styles (Entscheidung Bennet, 2026-11-18).
+ * Gestaltung per Inline-Styles (Entscheidung Bennet, 18.11.2026).
  *
  * @author Bennet Antonio Brinkmeier
  */
@@ -103,7 +103,7 @@ class KalenderRaster extends Div {
         return spalte;
     }
 
-    /** Ein Block mit Projektname, Projekt-ID, Standort, Beginn und Ende bzw. „läuft“ und „geändert“. */
+    /** Ein Block mit Projektname, Projekt-ID, Standort, Beginn und Ende bzw. „laeuft“ und „geaendert“. */
     private Div block(KalenderEintrag eintrag) {
         Span projekt = new Span(eintrag.projektName());
         projekt.getStyle().set("font-weight", "700").set("display", "block");

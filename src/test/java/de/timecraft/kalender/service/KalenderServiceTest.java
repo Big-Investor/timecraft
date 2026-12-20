@@ -70,7 +70,7 @@ class KalenderServiceTest {
 
     @BeforeEach
     void vorbereiten() {
-        // Nicht gestubbt bleibt: finde(999) = leer, istZugeordnet = false (Ben ist entfernt)
+        // Nicht vorbelegt bleibt: finde(999) = leer, istZugeordnet = false (Ben ist entfernt)
         for (var p : List.of(person(MIA_FREMDES_TEAM, "Mia", "Fischer", Rolle.MITARBEITER, true),
                 person(BEN_ENTFERNT, "Ben", "Becker", Rolle.MITARBEITER, true),
                 person(NORA_NUR_ARCHIV, "Nora", "Hahn", Rolle.MITARBEITER, true),

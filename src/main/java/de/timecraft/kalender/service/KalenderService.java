@@ -64,8 +64,8 @@ public class KalenderService {
 
     /**
      * "@Lazy": Spring holt BuchungsAuskunft (M2), ProjektAuskunft (M3) und MitarbeiterAuskunft (M1)
-     * erst beim ersten Aufruf. So startet die Anwendung auch in diesem Branch, in dem es M1, M2 und M3
-     * noch nicht gibt (gleiche Loesung wie in M3).
+     * erst beim ersten Aufruf. Eingefuehrt, als es M1, M2 und M3 im Branch noch nicht gab; seit dem
+     * Merge mit main (21.12.2026) sind sie vorhanden, das @Lazy kann entfallen (siehe Status).
      */
     public KalenderService(@Lazy BuchungsAuskunft buchungsAuskunft, @Lazy ProjektAuskunft projektAuskunft,
             @Lazy MitarbeiterAuskunft mitarbeiterAuskunft, Clock clock) {
@@ -99,7 +99,7 @@ public class KalenderService {
         };
     }
 
-    /** Bezugstag nach „Vor“ (schritte = 1) oder „Zurück“ (schritte = -1). */
+    /** Bezugstag nach „Vor“ (schritte = 1) oder „Zurueck“ (schritte = -1). */
     public LocalDate blaettern(Kalenderansicht ansicht, LocalDate bezugstag, int schritte) {
         return switch (ansicht) {
             case TAG -> bezugstag.plusDays(schritte);
@@ -120,8 +120,9 @@ public class KalenderService {
     }
 
     /**
-     * Personen fuer „Person wählen“ (FA-M6-07, UC-M6-04), sortiert nach Nachname und Vorname.
+     * Personen fuer „Person waehlen“ (FA-M6-07, UC-M6-04), sortiert nach Nachname und Vorname.
      * Projektleitung: aktive Mitarbeiter, die einem ihrer aktiven verantworteten Projekte zugeordnet sind.
+     * Geschaeftsfuehrung: aktive Mitarbeiter, die irgendeinem aktiven Projekt zugeordnet sind.
      * Admin: alle Benutzer, auch ehemalige. Die angemeldete Person selbst fehlt („Mein Kalender“).
      * Eine leere Liste heisst: den Projekten ist niemand zugeordnet (UC-M6-04 2a).
      */
@@ -142,8 +143,8 @@ public class KalenderService {
     /**
      * Kalender einer anderen Person (FA-M6-07, 11, QA-M6-04). Die Rechte gelten auch bei direktem Aufruf:
      * Ein Mitarbeiter darf keinen fremden Kalender sehen. Die Projektleitung nur von Personen aus
-     * „Person wählen“ und nur deren Buchungen auf ihre aktiven Projekte, denen die Person zugeordnet ist.
-     * Der Admin sieht alle Buchungen jeder vorhandenen Person.
+     * „Person waehlen“ und nur deren Buchungen auf ihre aktiven Projekte, denen die Person zugeordnet ist.
+     * Die Geschaeftsfuehrung ebenso, aber ueber alle aktiven Projekte. Der Admin sieht alle Buchungen jeder vorhandenen Person.
      */
     public KalenderInhalt fremderKalender(long mitarbeiterId, Rolle rolle, long personId, Kalenderansicht ansicht,
             LocalDate bezugstag, KalenderFilter filter) {
@@ -167,7 +168,7 @@ public class KalenderService {
     /**
      * Detailfenster einer Buchung mit Projektleitung, Dauer und Aenderungshistorie (FA-M6-05, 10).
      * Sichtbar fuer jede Person die eigenen Buchungen, fuer die Projektleitung die Buchungen, die sie
-     * im fremden Kalender sieht, fuer den Admin alle (FA-M6-07, 11, QA-M6-04), auch bei direktem Aufruf.
+     * im fremden Kalender sieht (ebenso die Geschaeftsfuehrung), fuer den Admin alle (FA-M6-07, 11, QA-M6-04), auch bei direktem Aufruf.
      */
     public BuchungDetails details(long mitarbeiterId, Rolle rolle, long zeiteintragId) {
         KalenderRechte.pruefeAngemeldet(rolle);

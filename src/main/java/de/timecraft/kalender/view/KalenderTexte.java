@@ -29,7 +29,7 @@ final class KalenderTexte {
         return minuten / 60 + ":" + String.format("%02d", minuten % 60) + " h";
     }
 
-    /** Standort wie im Dokument: Büro, Homeoffice, unterwegs. */
+    /** Standort wie im Dokument: Buero, Homeoffice, unterwegs. */
     static String standort(Standort standort) {
         return switch (standort) {
             case BUERO -> "Büro";
