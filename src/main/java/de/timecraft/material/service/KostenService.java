@@ -61,7 +61,7 @@ public class KostenService {
     }
 
     /**
-     * Gesamtauftragskosten und Kostendeckung: verantwortliche Projektleitung und Admin.
+     * Gesamtauftragskosten und Kostendeckung: verantwortliche Projektleitung, Geschaeftsfuehrung und Admin.
      *
      * @param mitarbeiterId angemeldete Person
      * @param rolle Rolle der angemeldeten Person, null heisst nicht angemeldet

@@ -18,7 +18,7 @@ import com.vaadin.flow.router.RouteParameters;
 import jakarta.annotation.security.RolesAllowed;
 
 /**
- * Einstieg "Material" fuer Projektleitung (verantwortete Projekte) und Admin (alle Projekte):
+ * Einstieg "Material" fuer Projektleitung (verantwortete Projekte), Geschaeftsfuehrung und Admin (alle Projekte):
  * fuehrt zur Materialplanung je Projekt. Die Projektleitung kann von hier auch selbst Mehrbedarf anfordern.
  *
  * @author Tharsan Arumuganathar
@@ -45,7 +45,7 @@ public class MaterialUebersichtView extends Div {
                 .setAutoWidth(true);
         liste.setAllRowsVisible(true);
         add(titel, liste);
-        if (sitzung.rolle().istLeitung()) {
+        if (sitzung.rolle() == Rolle.PROJEKTLEITUNG) {
             Button mehrbedarf = new Button("Mehrbedarf anfordern",
                     ereignis -> getUI().ifPresent(ui -> ui.navigate(AnpassungsantragView.class)));
             mehrbedarf.addThemeVariants(ButtonVariant.LUMO_TERTIARY);

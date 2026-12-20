@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * "Material" fuer Projektleitung und Admin: Projektliste mit Materialplanung und Kosten (Gruppe Betrieb).
+ * "Material" fuer Projektleitung, Geschaeftsfuehrung und Admin: Projektliste mit Materialplanung und Kosten (Gruppe Betrieb).
  *
  * @author Tharsan Arumuganathar
  */

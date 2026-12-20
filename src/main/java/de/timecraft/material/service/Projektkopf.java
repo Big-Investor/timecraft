@@ -4,7 +4,7 @@ import de.timecraft.benutzer.api.Rolle;
 import de.timecraft.projekte.api.ProjektInfo;
 
 /**
- * Kopfdaten eines Projekts fuer die Materialplanung (Projektleitung und Admin).
+ * Kopfdaten eines Projekts fuer die Materialplanung (Projektleitung, Geschaeftsfuehrung und Admin).
  *
  * @param projektId Projekt
  * @param name Projektname

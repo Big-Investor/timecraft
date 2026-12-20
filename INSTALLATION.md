@@ -68,7 +68,7 @@ Beim **ersten Mal** dauert das je nach Internetverbindung etwa 5 bis 15 Minuten.
 
 ### Vollständige Demo-Daten laden (einmalig, empfohlen)
 
-Frisch gestartet enthält TimeCraft nur die Personen: keine Projekte, und die Zeitkonten stehen weit im Minus. Diese zwei Befehle füllen den ganzen Betrieb: Buchungen seit Jahresanfang, Projekte mit Angebotspreis, Urlaub, Anträge und Material.
+Frisch gestartet enthält TimeCraft nur die Personen: keine Projekte, und die Zeitkonten stehen weit im Minus. Diese zwei Befehle füllen den ganzen Betrieb: Buchungen von Anfang 2026 bis zum Ladetag, Projekte mit Angebotspreis, Urlaub, Anträge und Material.
 
 ```
 docker compose cp demo/demodaten.sql db:/tmp/demodaten.sql
