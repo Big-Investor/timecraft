@@ -41,6 +41,7 @@ class EinmalpasswortTest {
     private final BenutzerRepository repository = mock(BenutzerRepository.class);
     private final EinmalpasswortVersand versand = new EinmalpasswortVersand(passwortService, mailService, repository);
 
+    /** Testmitarbeiter Jonas mit E-Mail-Adresse und dem angegebenen Passwort als Hash. */
     private Mitarbeiter jonasMitPasswort(String passwort) {
         Benutzer benutzer = new Benutzer("jbecker", Rolle.MITARBEITER);
         benutzer.setPasswortHash(verschluesselung.encode(passwort));

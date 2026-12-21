@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Menüpunkt „Passwort ändern“ für alle Rollen, als letzter Punkt der Gruppe „Verwaltung“
- * (Entscheidung Leon, 2026-11-15; das Mockup zeigt dafür keinen Menüpunkt).
+ * (Entscheidung Leon, 2026-11-15, da das Mockup dafür keinen Menüpunkt zeigt).
  *
  * @author Leon-Selim Kannenberg
  */

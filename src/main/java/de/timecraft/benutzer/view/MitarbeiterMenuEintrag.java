@@ -6,8 +6,8 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Menüpunkt „Mitarbeiter“ für Projektleitung und Admin, erster Punkt der Gruppe „Verwaltung“
- * (Mockup „Mitarbeiterliste“).
+ * Menüpunkt „Mitarbeiter“ für Projektleitung, Geschäftsführung und Admin, erster Punkt der Gruppe
+ * „Verwaltung“ (Mockup „Mitarbeiterliste“).
  *
  * @author Leon-Selim Kannenberg
  */

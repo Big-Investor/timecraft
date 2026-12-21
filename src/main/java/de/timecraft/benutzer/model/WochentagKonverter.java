@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 @Converter
 public class WochentagKonverter implements AttributeConverter<DayOfWeek, Short> {
 
+    /** Wochentag → Zahl für die Datenbank (Montag = 1). */
     @Override
     public Short convertToDatabaseColumn(DayOfWeek wochentag) {
         if (wochentag == null) {
@@ -22,6 +23,7 @@ public class WochentagKonverter implements AttributeConverter<DayOfWeek, Short> 
         return (short) nummer;
     }
 
+    /** Zahl aus der Datenbank → Wochentag. */
     @Override
     public DayOfWeek convertToEntityAttribute(Short nummer) {
         if (nummer == null) {

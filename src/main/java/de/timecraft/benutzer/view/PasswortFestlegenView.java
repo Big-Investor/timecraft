@@ -22,7 +22,7 @@ import jakarta.annotation.security.PermitAll;
  * (FA-M1-09, US-M1-02). Bis dahin leitet {@link PasswortPflicht} jede andere Seite hierher um.
  *
  * <p>Die Seite sieht aus wie die Anmeldeseite (ohne Menü), weil die Person noch keine anderen
- * Seiten nutzen darf (Entscheidung Leon, 2026-11-15; es gibt kein Mockup dafür).
+ * Seiten nutzen darf (Entscheidung Leon, 2026-11-15, da es kein Mockup dafür gibt).
  *
  * @author Alper Sayar
  */
@@ -58,6 +58,7 @@ public class PasswortFestlegenView extends Div implements BeforeEnterObserver {
         }
     }
 
+    /** Rechte Hälfte der Seite mit den Feldern für das neue Passwort und dem Abmelden-Link. */
     private Div formularbereich(AuthenticationContext anmeldung) {
         Button festlegen = new Button("Passwort festlegen", ereignis -> festlegen());
         festlegen.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

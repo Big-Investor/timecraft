@@ -52,13 +52,13 @@ import java.util.Map;
 
 /**
  * Mitarbeiterformular nach dem Mockup „Mitarbeiter anlegen“: neuen Mitarbeiter samt Benutzerkonto
- * anlegen (UC-M1-04) oder einen Mitarbeiter bearbeiten (UC-M1-05). Drei Karten: Stammdaten;
- * Arbeitszeit, Urlaub &amp; Vorgesetzte/r; Benutzerkonto. Beim Bearbeiten hat der Admin im Bereich
+ * anlegen (UC-M1-04) oder einen Mitarbeiter bearbeiten (UC-M1-05). Drei Karten: „Stammdaten“,
+ * „Arbeitszeit, Urlaub &amp; Vorgesetzte/r“ und „Benutzerkonto“. Beim Bearbeiten hat der Admin im Bereich
  * „Benutzerkonto“ zusätzlich „Einmalpasswort senden“ (UC-M1-10), „Konto sperren/entsperren“ (UC-M1-09)
  * und „Mitarbeiter deaktivieren“ (UC-M1-06).
  *
- * <p>Geprüft wird nur im {@link MitarbeiterService}; dessen Meldungen erscheinen am Feld (QA-M1-07).
- * Ändern darf nur der Admin; Projektleitung und Geschäftsführung sehen alles nur lesend.
+ * <p>Geprüft wird nur im {@link MitarbeiterService}. Dessen Meldungen erscheinen am Feld (QA-M1-07).
+ * Ändern darf nur der Admin. Projektleitung und Geschäftsführung sehen alles nur lesend.
  *
  * @author Leon-Selim Kannenberg
  */
@@ -148,7 +148,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
                 knoepfe);
     }
 
-    /** Ohne Parameter: neuer Mitarbeiter; mit ID: diesen Mitarbeiter bearbeiten. */
+    /** Ohne Parameter: neuer Mitarbeiter. Mit ID: diesen Mitarbeiter bearbeiten. */
     @Override
     public void setParameter(BeforeEvent ereignis, @OptionalParameter Long id) {
         boolean geoeffnet = formularOeffnen(id);
@@ -179,7 +179,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     /**
      * Leeres Formular für einen neuen Mitarbeiter. Vaadin verwendet die Seite weiter, wenn man von
-     * einer Bearbeitung direkt hierher wechselt; deshalb werden alle Felder zuerst geleert.
+     * einer Bearbeitung direkt hierher wechselt. Deshalb werden alle Felder zuerst geleert.
      */
     private void neuesFormular() {
         mitarbeiterId = null;
@@ -195,6 +195,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         kontoHinweisAktualisieren();
     }
 
+    /** Füllt das Formular mit einem vorhandenen Mitarbeiter (Bearbeiten statt Anlegen). */
     private void vorhandenenMitarbeiterAnzeigen(MitarbeiterDaten daten) {
         mitarbeiterId = daten.getMitarbeiterId();
         alleFelderLeeren();
@@ -296,7 +297,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
 
     /**
      * Überträgt die Felder in ein {@link MitarbeiterDaten}-Objekt. Nur die Form der Eingabe wird
-     * hier geprüft (Startsaldo als Stunden:Minuten, Datum im Bereich des Datumsfelds); die fachlichen
+     * hier geprüft (Startsaldo als Stunden:Minuten, Datum im Bereich des Datumsfelds). Die fachlichen
      * Regeln prüft der Service. Ist die Form falsch, erscheint die Meldung am Feld und es kommt {@code null}.
      */
     private MitarbeiterDaten datenAusFormular() {
@@ -439,7 +440,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         urlaubsanspruch.setManualValidation(true);
         urlaubsuebertrag.setManualValidation(true);
 
-        // Ohne Adminrechte nur lesen; Stammdaten und Arbeitszeit sperrt nurAnzeigen(...)
+        // Ohne Adminrechte nur lesen. Stammdaten und Arbeitszeit sperrt nurAnzeigen(...)
         boolean nurLesen = !istAdmin;
         // Der Stundensatz ist vertraulich: nur der Admin sieht ihn (US-M1-17)
         stundensatz.setVisible(istAdmin);
@@ -482,7 +483,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         fehlerZeigen(null);
     }
 
-    /** Zeigt die Meldungen des Service an den Feldern; {@code null} entfernt alle Meldungen. */
+    /** Zeigt die Meldungen des Service an den Feldern. {@code null} entfernt alle Meldungen. */
     private void fehlerZeigen(EingabeFehlerException fehler) {
         for (Map.Entry<String, HasValidation> eintrag : felder.entrySet()) {
             String meldung = null;
@@ -494,6 +495,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         Eingabefelder.fehlerZeigen(startsaldo, null);
     }
 
+    /** Lädt die wählbaren Vorgesetzten vom Service in die Auswahlliste. */
     private void vorgesetzteLaden() {
         List<Long> ids = new ArrayList<>();
         for (MitarbeiterZeile zeile : mitarbeiterService.vorgesetzteAuswahl(sitzung.rolle())) {
@@ -531,6 +533,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
                 + " (24 Stunden gültig).");
     }
 
+    /** Text zum Konto im Bereich „Benutzerkonto“, z. B. „Konto gesperrt. Ausgetreten am …“. */
     private String kontoStatus(MitarbeiterDaten daten) {
         String status = "Konto aktiv.";
         if (daten.isGesperrt()) {
@@ -542,6 +545,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         return status;
     }
 
+    /** Beschriftet den Knopf passend zum Konto: „Konto sperren“ oder „Konto entsperren“. */
     private void sperrenKnopfAktualisieren() {
         if (gesperrt) {
             sperren.setText("Konto entsperren");
@@ -598,6 +602,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         return komponente;
     }
 
+    /** Textfeld in voller Breite. Die Fehlermeldung setzt das Formular selbst. */
     private static TextField textFeld(String beschriftung) {
         TextField feld = new TextField(beschriftung);
         feld.setWidthFull();
@@ -605,6 +610,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         return feld;
     }
 
+    /** True, wenn das eingegebene Datum vor dem kleinsten oder nach dem größten erlaubten Datum liegt. */
     private boolean ausserhalbDesBereichs(DatePicker feld) {
         LocalDate datum = feld.getValue();
         return datum != null && (datum.isBefore(feld.getMin()) || datum.isAfter(feld.getMax()));
@@ -655,10 +661,12 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         return ohneNullen;
     }
 
+    /** Zahl mit einer Nachkommastelle und Komma, z. B. 40 → „40,0“. */
     private static String kommazahl(BigDecimal zahl) {
         return mitEinerNachkommastelle(zahl).toPlainString().replace('.', ',');
     }
 
+    /** Leerer Text statt {@code null}, weil Vaadin-Textfelder kein {@code null} annehmen. */
     private static String textOderLeer(String text) {
         if (text == null) {
             return "";
@@ -666,6 +674,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
         return text;
     }
 
+    /** Wechselt zur angegebenen Seite. */
     private void oeffnen(String route) {
         getUI().ifPresent(ui -> ui.navigate(route));
     }

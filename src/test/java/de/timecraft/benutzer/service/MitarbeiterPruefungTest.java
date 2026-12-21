@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Testet Urlaubsanspruch und Wochenstunden im Mitarbeiterformular (QA-M1-07) mit Äquivalenzklassen.
- * Die Prüfung schreibt Fehler in die Map {@code fehler}; kein Eintrag heißt: Eingabe ist gültig.
+ * Die Prüfung schreibt Fehler in die Map {@code fehler}. Kein Eintrag heißt: Eingabe ist gültig.
  *
  * @author Leon-Selim Kannenberg
  */
@@ -19,6 +19,7 @@ class MitarbeiterPruefungTest {
     private final MitarbeiterDaten daten = new MitarbeiterDaten();
     private final Map<String, String> fehler = new HashMap<>();
 
+    /** Äquivalenzklassen: 20–365 Tage gültig, unter 20 und über 365 ungültig, Grenzwerte geprüft. */
     @Test
     void urlaubsanspruch() {
         // Gültig: untere Grenze 20 Tage
@@ -44,6 +45,7 @@ class MitarbeiterPruefungTest {
                 fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
     }
 
+    /** Äquivalenzklassen: 1–60 Stunden gültig, 0 und über 60 ungültig, Grenzwerte geprüft. */
     @Test
     void wochenstunden() {
         // Gültig: untere Grenze 1 Stunde

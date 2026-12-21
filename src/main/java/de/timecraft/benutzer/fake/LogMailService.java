@@ -22,6 +22,7 @@ public class LogMailService implements MailService {
 
     private static final Logger LOG = LoggerFactory.getLogger(LogMailService.class);
 
+    /** Schreibt die Mail nur ins Log und meldet eine simulierte Zustellung zurück (Profil {@code fake}). */
     @Override
     public String senden(EinmalpasswortMail mail) {
         LOG.info("Testbetrieb, keine echte E-Mail. An: {} | Betreff: {}\n{}",

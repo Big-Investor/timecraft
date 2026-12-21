@@ -18,7 +18,7 @@ import org.springframework.security.web.WebAttributes;
  * Anmeldeseite (UC-M1-01, FA-M1-01, Mockup „M1 · Anmeldung“). Ersetzt die provisorische
  * Anmeldeseite des Gerüsts.
  *
- * <p>Das Formular schickt Benutzername und Passwort an Spring Security; geprüft wird im
+ * <p>Das Formular schickt Benutzername und Passwort an Spring Security. Geprüft wird im
  * {@code AnmeldeService}. Schlägt die Anmeldung fehl, leitet Spring Security auf
  * {@code /login?error} zurück und legt die Ausnahme in der Sitzung ab. Welchen Text wir dann
  * zeigen, entscheidet {@link AnmeldeService#meldungFuer(Object)}.
@@ -53,6 +53,7 @@ public class AnmeldeView extends Div implements BeforeEnterObserver {
         anmeldeformular.setError(fehlgeschlagen);
     }
 
+    /** Rechte Hälfte der Seite mit dem Anmeldeformular, wie im Mockup. */
     private Div formularbereich() {
         Div karte = new Div(new H2("Anmelden"), new Paragraph("Mit Benutzername und Passwort."), anmeldeformular);
         karte.addClassName("login-karte");

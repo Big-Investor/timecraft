@@ -68,7 +68,7 @@ public class PasswortAendernView extends Div {
         }
     }
 
-    /** Zeigt die Meldungen an den Feldern; ohne Fehler ({@code null}) werden alle Meldungen entfernt. */
+    /** Zeigt die Meldungen an den Feldern. Ohne Fehler ({@code null}) werden alle Meldungen entfernt. */
     private void fehlerZeigen(EingabeFehlerException fehler) {
         String meldungAlt = null;
         String meldungNeu = null;
