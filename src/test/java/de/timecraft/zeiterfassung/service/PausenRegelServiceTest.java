@@ -8,8 +8,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Prüft die Pausenregel für Erwachsene (FA-M2-13): Pausen unter 15 Minuten zählen nicht, bei zu kurzer Pause fehlt
- * nur der Rest.
+ * Prüft die Pausenregel für Erwachsene (FA-M2-13) mit Äquivalenzklassen und Grenzwerten: Pausen unter 15 Minuten
+ * zählen nicht, ab 15 Minuten zählen sie. Bei zu kurzer Pause fehlt nur der Rest (Testfall M2-1).
  *
  * @author Noah Cipa
  */
@@ -19,9 +19,16 @@ class PausenRegelServiceTest {
 
     @Test
     void fehlendePauseWirdBerechnet() {
-        // 7 Stunden Arbeit, nur 10 Minuten Pause (zählt nicht) -> 30 Minuten fehlen
+        // Jeweils 7 Stunden Arbeit, dafür sind 30 Minuten Pause Pflicht
+
+        // Klasse "zählt nicht": 10 Minuten Pause -> 30 Minuten fehlen
         assertThat(regeln.fehlendePauseMinuten(7 * 60, List.of(Duration.ofMinutes(10)), false)).isEqualTo(30);
-        // 7 Stunden Arbeit, 20 Minuten Pause -> 10 Minuten fehlen
+        // Klasse "zählt nicht", Grenzwert: 14 Minuten Pause -> 30 Minuten fehlen
+        assertThat(regeln.fehlendePauseMinuten(7 * 60, List.of(Duration.ofMinutes(14)), false)).isEqualTo(30);
+
+        // Klasse "zählt", Grenzwert: 15 Minuten Pause -> 15 Minuten fehlen
+        assertThat(regeln.fehlendePauseMinuten(7 * 60, List.of(Duration.ofMinutes(15)), false)).isEqualTo(15);
+        // Klasse "zählt": 20 Minuten Pause -> 10 Minuten fehlen
         assertThat(regeln.fehlendePauseMinuten(7 * 60, List.of(Duration.ofMinutes(20)), false)).isEqualTo(10);
     }
 }
