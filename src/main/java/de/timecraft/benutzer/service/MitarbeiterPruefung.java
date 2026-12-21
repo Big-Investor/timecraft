@@ -25,7 +25,7 @@ class MitarbeiterPruefung {
 
     /** Gesetzlicher Mindesturlaub, pauschal 20 Tage (Teamentscheidung 04.11.2026). */
     static final int MINDESTURLAUB_TAGE = 20;
-    /** Obergrenze für Urlaubstage. Größere Zahlen passen nicht sicher in die Spalten (SMALLINT). */
+    /** Obergrenze für Urlaubsanspruch und Übertrag: mehr als 365 Tage sind nicht sinnvoll (QA-M1-07). */
     static final int HOECHSTENS_URLAUBSTAGE = 365;
     /** Größter sinnvoller Wert. In die Spalte NUMERIC(4,2) passen höchstens 99,99 Stunden. */
     static final BigDecimal HOECHSTENS_WOCHENSTUNDEN = new BigDecimal("60");
@@ -35,6 +35,7 @@ class MitarbeiterPruefung {
     private final BenutzerRepository benutzerRepository;
     private final MitarbeiterRepository mitarbeiterRepository;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     MitarbeiterPruefung(BenutzerRepository benutzerRepository, MitarbeiterRepository mitarbeiterRepository) {
         this.benutzerRepository = benutzerRepository;
         this.mitarbeiterRepository = mitarbeiterRepository;
@@ -139,6 +140,7 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** Prüft die Wochenstunden (größer als 0, höchstens 60) und mindestens einen Arbeitstag (QA-M1-07). */
     static void arbeitszeitPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         BigDecimal wochenstunden = daten.getWochenstunden();
         if (wochenstunden == null) {
@@ -152,6 +154,7 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** Prüft Urlaubsanspruch (20 bis 365 Tage) und Resturlaub aus dem Vorjahr (0 bis 365 Tage, QA-M1-07). */
     static void urlaubPruefen(MitarbeiterDaten daten, Map<String, String> fehler) {
         Integer anspruch = daten.getUrlaubsanspruch();
         if (anspruch == null) {

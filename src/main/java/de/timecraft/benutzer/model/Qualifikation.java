@@ -13,6 +13,7 @@ public enum Qualifikation {
 
     private final String anzeigename;
 
+    /** Legt den Text fest, den die Oberfläche für die Qualifikation zeigt. */
     Qualifikation(String anzeigename) {
         this.anzeigename = anzeigename;
     }

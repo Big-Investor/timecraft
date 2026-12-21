@@ -53,6 +53,7 @@ public class DemoDaten implements ApplicationRunner {
     private final Clock clock;
     private final String demoPasswort;
 
+    /** Spring übergibt Repositories, Uhr und das Demo-Passwort aus application.properties. */
     public DemoDaten(BenutzerRepository benutzerRepository, MitarbeiterRepository mitarbeiterRepository,
             ArbeitszeitmodellRepository arbeitszeitmodellRepository, ZeitkontoRepository zeitkontoRepository,
             UrlaubskontoRepository urlaubskontoRepository, PasswortService passwortService, Clock clock,

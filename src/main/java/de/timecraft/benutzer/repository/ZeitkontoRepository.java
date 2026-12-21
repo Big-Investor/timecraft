@@ -12,5 +12,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface ZeitkontoRepository extends JpaRepository<Zeitkonto, Long> {
 
+    /** Zeitkonto eines Mitarbeiters. Leer, wenn noch keins angelegt ist. */
     Optional<Zeitkonto> findByMitarbeiter(Mitarbeiter mitarbeiter);
 }

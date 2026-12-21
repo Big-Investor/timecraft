@@ -21,6 +21,7 @@ public class AnmeldeProvider implements AuthenticationProvider {
 
     private final AnmeldeService anmeldeService;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public AnmeldeProvider(AnmeldeService anmeldeService) {
         this.anmeldeService = anmeldeService;
     }

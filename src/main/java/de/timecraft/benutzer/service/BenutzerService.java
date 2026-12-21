@@ -41,6 +41,7 @@ public class BenutzerService {
     private final MitarbeiterRepository mitarbeiterRepository;
     private final PasswortService passwortService;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public BenutzerService(BenutzerRepository benutzerRepository, MitarbeiterRepository mitarbeiterRepository,
             PasswortService passwortService) {
         this.benutzerRepository = benutzerRepository;

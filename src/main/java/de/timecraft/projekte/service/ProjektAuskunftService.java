@@ -35,6 +35,7 @@ public class ProjektAuskunftService implements ProjektAuskunft {
         this.zuordnungRepository = zuordnungRepository;
     }
 
+    /** Ein Projekt, auch wenn es archiviert ist. Eine unbekannte ID ergibt ein leeres Optional. */
     @Override
     public Optional<ProjektInfo> finde(long projektId) {
         return repository.findById(projektId).map(ProjektAuskunftService::alsInfo);
@@ -53,16 +54,22 @@ public class ProjektAuskunftService implements ProjektAuskunft {
         return alsInfos(repository.filtern(filter));
     }
 
+    /** Alle Projekte dieser Projektleitung, aktive und archivierte. */
     @Override
     public List<ProjektInfo> verantworteteProjekte(long projektleitungId) {
         return alsInfos(repository.findByProjektleitungIdOrderByProjektId(projektleitungId));
     }
 
+    /** Alle Projekte, aktive und archivierte. */
     @Override
     public List<ProjektInfo> alle() {
         return alsInfos(repository.filtern(new ProjektFilter()));
     }
 
+    /**
+     * IDs der dem Projekt zugeordneten Mitarbeiter, aufsteigend sortiert. Die Projektleitung ist keine Zuordnung
+     * und fehlt hier.
+     */
     @Override
     public List<Long> zugeordneteMitarbeiter(long projektId) {
         return zuordnungRepository.findByProjektId(projektId).stream()
@@ -71,6 +78,7 @@ public class ProjektAuskunftService implements ProjektAuskunft {
                 .toList();
     }
 
+    /** Ist der Mitarbeiter dem Projekt zugeordnet? Das gilt auch bei einem archivierten Projekt. */
     @Override
     public boolean istZugeordnet(long mitarbeiterId, long projektId) {
         return zuordnungRepository.existsByMitarbeiterIdAndProjektId(mitarbeiterId, projektId);

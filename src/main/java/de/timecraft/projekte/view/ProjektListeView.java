@@ -67,6 +67,7 @@ public class ProjektListeView extends Div {
         aktualisieren();
     }
 
+    /** Die Filter: Name, Status und die beiden Zeiträume. Jede Änderung lädt die Liste neu. */
     private Div filterKarte() {
         name.setPlaceholder("z. B. Küche");
         name.setValueChangeMode(ValueChangeMode.LAZY);
@@ -110,6 +111,7 @@ public class ProjektListeView extends Div {
         return ProjektAnzeige.feldMitTitel(ueberschrift, new HorizontalLayout(von, bis));
     }
 
+    /** Die Zeile über der Tabelle: Zahl der Treffer, für den Admin zusätzlich "+ Neues Projekt". */
     private HorizontalLayout kopfzeile() {
         HorizontalLayout zeile = new HorizontalLayout(anzahl);
         if (sitzung.rolle() == Rolle.ADMIN) {
@@ -124,6 +126,7 @@ public class ProjektListeView extends Div {
         return zeile;
     }
 
+    /** Die Tabelle mit den Projekten. Ohne Treffer steht darunter ein Hinweis. */
     private Div tabellenKarte() {
         liste.addComponentColumn(projekt -> text(ProjektAnzeige.id(projekt.getProjektId()), projekt))
                 .setHeader("Projekt-ID").setAutoWidth(true).setFlexGrow(0);

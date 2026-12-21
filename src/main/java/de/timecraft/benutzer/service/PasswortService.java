@@ -34,6 +34,7 @@ public class PasswortService {
     private final Clock clock;
     private final SecureRandom zufall = new SecureRandom();
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public PasswortService(PasswordEncoder passwortVerschluesselung, Clock clock) {
         this.passwortVerschluesselung = passwortVerschluesselung;
         this.clock = clock;

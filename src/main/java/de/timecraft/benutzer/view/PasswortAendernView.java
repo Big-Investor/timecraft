@@ -36,6 +36,7 @@ public class PasswortAendernView extends Div {
     final PasswordField neuesPasswort = Eingabefelder.passwortFeld("Neues Passwort");
     final PasswordField wiederholung = Eingabefelder.passwortFeld("Neues Passwort wiederholen");
 
+    /** Baut die Karte mit altem Passwort, neuem Passwort, Wiederholung und dem Knopf „Passwort ändern“ auf. */
     public PasswortAendernView(BenutzerService benutzerService, AktuelleSitzung sitzung) {
         this.benutzerService = benutzerService;
         this.sitzung = sitzung;

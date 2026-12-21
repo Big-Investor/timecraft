@@ -14,21 +14,25 @@ import org.springframework.stereotype.Component;
 @Component
 public class PasswortAendernMenuEintrag implements MenuEintrag {
 
+    /** Text im Menü. */
     @Override
     public String bezeichnung() {
         return "Passwort ändern";
     }
 
+    /** Seite, die der Menüpunkt öffnet. */
     @Override
     public String route() {
         return "passwort";
     }
 
+    /** Alle Rollen sehen den Menüpunkt. */
     @Override
     public Set<Rolle> erlaubteRollen() {
         return Set.of(Rolle.values());
     }
 
+    /** Position im Menü. Das Layout sortiert die Menüpunkte nach dieser Zahl. */
     @Override
     public int reihenfolge() {
         return 390;

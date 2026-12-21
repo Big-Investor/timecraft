@@ -18,5 +18,6 @@ public record MitarbeiterInfo(
         BigDecimal wochenstunden, Set<DayOfWeek> arbeitstage,
         LocalDate zeitkontoStartdatum, int startsaldoMinuten) {
 
+    /** Vor- und Nachname zusammen, z. B. „Lena Schröder“. */
     public String name() { return vorname + " " + nachname; }
 }

@@ -61,6 +61,10 @@ public class TeamTab extends Div {
         aktualisieren();
     }
 
+    /**
+     * Filter (Status, Standort), "Aktualisieren" und "+ Mitarbeiter zuordnen". Gibt es nur in der Vollansicht der
+     * verantwortlichen Projektleitung.
+     */
     private HorizontalLayout werkzeugleiste() {
         statusFilter.setItems(true, false);
         statusFilter.setItemLabelGenerator(wert -> wert == null ? "Alle" : wert ? "eingestempelt" : "nicht eingestempelt");
@@ -89,6 +93,10 @@ public class TeamTab extends Div {
         return leiste;
     }
 
+    /**
+     * Die Tabelle. Den Namen sehen alle, Status, Standort, Beginn und "Entfernen" nur die Vollansicht. Darunter
+     * steht der Hinweis für eine leere Liste.
+     */
     private Div tabellenKarte() {
         liste.addComponentColumn(this::namensZelle).setHeader("Name").setFlexGrow(2);
         if (vollansicht) {
@@ -117,6 +125,7 @@ public class TeamTab extends Div {
         return name;
     }
 
+    /** Der Knopf "Entfernen" einer Zeile. Er öffnet zuerst die Rückfrage. */
     private Button entfernenKnopf(TeamEintrag eintrag) {
         Button knopf = new Button("Entfernen", ereignis -> entfernenBestaetigen(eintrag));
         knopf.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
@@ -139,6 +148,7 @@ public class TeamTab extends Div {
         }
     }
 
+    /** Öffnet den Dialog zum Zuordnen. Danach lädt der Reiter das Team neu. */
     private void zuordnen() {
         try {
             new ZuordnungsDialog(projektService, sitzung, projektId, this::aktualisieren).open();
@@ -147,6 +157,10 @@ public class TeamTab extends Div {
         }
     }
 
+    /**
+     * Öffnet die Rückfrage. Das Öffnen kann scheitern, weil der Service dabei prüft, ob die Person eingestempelt
+     * ist. Dann erscheint die Meldung.
+     */
     private void entfernenBestaetigen(TeamEintrag eintrag) {
         try {
             entfernenDialog(eintrag).open();
@@ -179,6 +193,7 @@ public class TeamTab extends Div {
         return dialog;
     }
 
+    /** Entfernt die Zuordnung nach der Bestätigung und lädt das Team neu. */
     private void entfernen(TeamEintrag eintrag) {
         try {
             projektService.entfernen(sitzung.mitarbeiterId(), sitzung.rolle(), projektId, eintrag.mitarbeiterId());

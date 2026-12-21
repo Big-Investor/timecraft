@@ -23,6 +23,7 @@ public class PasswortPflicht implements VaadinServiceInitListener {
     private final BenutzerService benutzerService;
     private final AktuelleSitzung sitzung;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public PasswortPflicht(BenutzerService benutzerService, AktuelleSitzung sitzung) {
         this.benutzerService = benutzerService;
         this.sitzung = sitzung;

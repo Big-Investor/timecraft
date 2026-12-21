@@ -5,7 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Eine oder mehrere Eingaben im Mitarbeiterformular sind ungültig (QA-M1-07, UC-M1-04 5a/5b).
+ * Eine oder mehrere Eingaben im Mitarbeiterformular oder in den Passwort-Masken sind ungültig
+ * (QA-M1-07, UC-M1-04 5a/5b).
  * Zu jedem Feld (z. B. {@code "personalnummer"}) gibt es eine deutsche Meldung, die die
  * Oberfläche direkt am Feld anzeigen kann. Als Text der Ausnahme dient die erste Meldung.
  * Ist diese Ausnahme aufgetreten, wurde nichts gespeichert.
@@ -16,6 +17,7 @@ public class EingabeFehlerException extends FachlicheException {
 
     private final Map<String, String> fehlerJeFeld;
 
+    /** Erwartet je fehlerhaftem Feld eine Meldung. Die erste Meldung wird der Text der Ausnahme. */
     public EingabeFehlerException(Map<String, String> fehlerJeFeld) {
         super(ersteMeldung(fehlerJeFeld));
         this.fehlerJeFeld = new LinkedHashMap<>(fehlerJeFeld);

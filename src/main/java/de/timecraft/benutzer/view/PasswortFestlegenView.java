@@ -22,7 +22,7 @@ import jakarta.annotation.security.PermitAll;
  * (FA-M1-09, US-M1-02). Bis dahin leitet {@link PasswortPflicht} jede andere Seite hierher um.
  *
  * <p>Die Seite sieht aus wie die Anmeldeseite (ohne Menü), weil die Person noch keine anderen
- * Seiten nutzen darf (Entscheidung Leon; es gibt kein Mockup dafür).
+ * Seiten nutzen darf (Entscheidung Leon, da es kein Mockup dafür gibt).
  *
  * @author Alper Sayar
  */
@@ -41,6 +41,7 @@ public class PasswortFestlegenView extends Div implements BeforeEnterObserver {
     final PasswordField neuesPasswort = Eingabefelder.passwortFeld("Neues Passwort");
     final PasswordField wiederholung = Eingabefelder.passwortFeld("Neues Passwort wiederholen");
 
+    /** Baut die Seite wie die Anmeldeseite auf: links der Markenbereich, rechts die Passwortfelder. */
     public PasswortFestlegenView(BenutzerService benutzerService, AktuelleSitzung sitzung,
             AuthenticationContext anmeldung) {
         this.benutzerService = benutzerService;

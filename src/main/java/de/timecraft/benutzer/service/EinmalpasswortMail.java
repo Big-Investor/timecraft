@@ -16,7 +16,10 @@ public record EinmalpasswortMail(String empfaenger, String betreff, String text)
 
     static final String BETREFF = "Ihr Einmalpasswort für TimeCraft";
 
-    /** Baut die Mail für eine Person. Wirft eine {@link FachlicheException}, wenn die Adresse fehlt oder ungültig ist. */
+    /**
+     * Baut die Mail für eine Person. Wirft eine {@link FachlicheException}, wenn die Adresse
+     * fehlt oder ungültig ist.
+     */
     public static EinmalpasswortMail erstellen(String empfaenger, String name, String benutzername,
             String einmalpasswort) {
         pruefeAdresse(empfaenger);

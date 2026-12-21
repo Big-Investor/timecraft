@@ -59,6 +59,7 @@ public class ProjektFormular extends Dialog {
         }
     }
 
+    /** Richtet die Eingabefelder ein (Pflichtfelder, Länge des Namens, deutsches Datum) und ordnet sie an. */
     private FormLayout felder() {
         name.setMaxLength(ProjektService.MAX_NAME_LAENGE);
         name.setRequiredIndicatorVisible(true);
@@ -91,6 +92,7 @@ public class ProjektFormular extends Dialog {
         return speichern;
     }
 
+    /** Füllt die Auswahl mit den möglichen Projektleitungen. Beim Ändern ist die bisherige vorgewählt. */
     private void projektleitungenLaden() {
         try {
             List<MitarbeiterInfo> auswahl = service.projektleitungenZurAuswahl(sitzung.rolle());
@@ -104,6 +106,9 @@ public class ProjektFormular extends Dialog {
         }
     }
 
+    /**
+     * Trägt die Werte eines vorhandenen Projekts ein. Die Projektleitung wählt {@link #projektleitungenLaden} vor.
+     */
     private void felderFuellen(Projekt vorhanden) {
         name.setValue(vorhanden.getName());
         beschreibung.setValue(vorhanden.getBeschreibung() == null ? "" : vorhanden.getBeschreibung());
@@ -111,12 +116,17 @@ public class ProjektFormular extends Dialog {
         zieldatum.setValue(vorhanden.getZieldatum());
     }
 
+    /** Liest die Felder aus. Ohne gewählte Projektleitung ist deren ID null, den Fehler meldet dann der Service. */
     private ProjektDaten datenAusFeldern() {
         MitarbeiterInfo leitung = projektleitung.getValue();
         return new ProjektDaten(name.getValue(), beschreibung.getValue(), startdatum.getValue(),
                 zieldatum.getValue(), leitung == null ? null : leitung.mitarbeiterId());
     }
 
+    /**
+     * Legt das Projekt an oder ändert es, je nachdem ob schon eines vorliegt. Bei einem Eingabefehler bleibt der
+     * Dialog offen und das betroffene Feld zeigt die Meldung.
+     */
     private void speichern(ProjektDaten daten) {
         for (HasValidation feld : List.of(name, startdatum, zieldatum, projektleitung)) {
             feld.setInvalid(false);

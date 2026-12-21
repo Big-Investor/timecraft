@@ -35,6 +35,7 @@ public class AnmeldeView extends Div implements BeforeEnterObserver {
 
     final LoginForm anmeldeformular = new LoginForm();
 
+    /** Baut die Anmeldeseite mit deutschen Texten und dem Markenbereich links auf. */
     public AnmeldeView() {
         addClassName("login-view");
         anmeldeformular.setI18n(deutscheTexte(AnmeldeService.FALSCHE_DATEN));
@@ -43,6 +44,7 @@ public class AnmeldeView extends Div implements BeforeEnterObserver {
         add(new Markenbereich(), formularbereich());
     }
 
+    /** Zeigt nach einer abgelehnten Anmeldung die passende Meldung im Anmeldeformular an (US-M1-01). */
     @Override
     public void beforeEnter(BeforeEnterEvent ereignis) {
         boolean fehlgeschlagen = ereignis.getLocation().getQueryParameters().getParameters().containsKey("error");

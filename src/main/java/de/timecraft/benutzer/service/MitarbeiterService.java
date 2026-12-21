@@ -54,6 +54,7 @@ public class MitarbeiterService {
     private final EinmalpasswortVersand einmalpasswortVersand;
     private final Clock clock;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public MitarbeiterService(MitarbeiterRepository mitarbeiterRepository, BenutzerRepository benutzerRepository,
             ArbeitszeitmodellRepository arbeitszeitmodellRepository, ZeitkontoRepository zeitkontoRepository,
             UrlaubskontoRepository urlaubskontoRepository, MitarbeiterPruefung pruefung,
@@ -291,7 +292,7 @@ public class MitarbeiterService {
         return minutenProTag.intValue();
     }
 
-    /** Überträgt die Stammdaten aus dem Formular in den Mitarbeiter (darf auch die Projektleitung). */
+    /** Überträgt die Stammdaten aus dem Formular in den Mitarbeiter. */
     private void stammdatenUebernehmen(MitarbeiterDaten daten, Mitarbeiter mitarbeiter) {
         mitarbeiter.setPersonalnummer(daten.getPersonalnummer());
         mitarbeiter.setVorname(daten.getVorname());

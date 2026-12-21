@@ -87,7 +87,7 @@ public class StempelView extends Div {
     private final ProgressBar wocheBalken = new ProgressBar();
 
     /**
-     * Baut die Startseite auf: die Karte zum Stempeln und daneben Zeitkonto, Woche und Anträge.
+     * Baut die Startseite auf: die Karte zum Stempeln und daneben Zeitkonto und Woche.
      * <p>
      * Mitautor: Tharsan Arumuganathar (Parameter materialrueckmeldung für FA-M4-K2).
      */
@@ -159,10 +159,7 @@ public class StempelView extends Div {
         Div wocheKarte = Bausteine.karte(Bausteine.text("Diese Woche", "m2-kartentitel"),
                 new Div(wocheText, wocheSollText), wocheBalken);
 
-        Div antraegeKarte = Bausteine.karte(Bausteine.text("Meine Anträge", "m2-kartentitel"),
-                Bausteine.gedaempft("Anträge werden hier noch nicht angezeigt."));
-
-        add(stempelKarte, Bausteine.bereich("m2-spalte", zeitkontoKarte, wocheKarte, antraegeKarte));
+        add(stempelKarte, Bausteine.bereich("m2-spalte", zeitkontoKarte, wocheKarte));
         // Sichtbar wird nur, was zum geladenen Status passt; scheitert das Laden, bleibt alles verborgen
         einstempelZeile.setVisible(false);
         trennlinie.setVisible(false);

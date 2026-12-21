@@ -45,10 +45,10 @@ class MitarbeiterPruefungTest {
                 fehler.get(MitarbeiterDaten.URLAUBSANSPRUCH));
     }
 
-    /** Äquivalenzklassen: 1–60 Stunden gültig, 0 und über 60 ungültig, Grenzwerte geprüft. */
+    /** Äquivalenzklassen: über 0 bis 60 Stunden gültig, 0 und über 60 ungültig, Grenzwerte geprüft. */
     @Test
     void wochenstunden() {
-        // Gültig: untere Grenze 1 Stunde
+        // Gültig: wenige Stunden (1 Stunde)
         daten.setWochenstunden(new BigDecimal("1"));
         MitarbeiterPruefung.arbeitszeitPruefen(daten, fehler);
         assertNull(fehler.get(MitarbeiterDaten.WOCHENSTUNDEN));

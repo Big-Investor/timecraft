@@ -88,6 +88,7 @@ public class MitarbeiterDaten {
         benutzername = ohneRandLeerzeichen(benutzername);
     }
 
+    /** Entfernt Leerzeichen am Anfang und am Ende einer Eingabe. Aus {@code null} bleibt {@code null}. */
     private static String ohneRandLeerzeichen(String text) {
         if (text == null) {
             return null;
