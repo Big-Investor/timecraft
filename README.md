@@ -2,7 +2,7 @@
 
 Digitale Zeiterfassung mit Projektübersicht (Softwareprojekt Wirtschaftsinformatik, Hochschule Bielefeld). Läuft nur lokal und nur mit erfundenen Testdaten.
 
-Dieses Repository enthält das **Gerüst**: Anmeldung (Benutzerverwaltung aus M1), Layout mit Menü, Startseite, Datenbank. Die sieben Module (Benutzer, Zeiterfassung, Projekte, Material, Anträge, Kalender, Auswertung) bauen darauf auf.
+Dieses Repository enthält die ganze Anwendung: das **Gerüst** (Anmeldung, Layout mit Menü, Datenbank) und sechs Module: M1 Benutzer, M2 Zeiterfassung, M3 Projekte, M4 Material, M5 Anträge und M6 Kalender. Das geplante Modul M7 (Auswertung) wurde nicht entwickelt und ist nicht Teil der Abgabe.
 
 **Nur installieren und ausprobieren?** [INSTALLATION.md](INSTALLATION.md) braucht nur Docker. Die folgenden Abschnitte sind für die Entwicklung.
 
@@ -82,12 +82,18 @@ Basispaket `de.timecraft`:
 ```
 de.timecraft
 ├─ TimeCraftApplication
-├─ geruest
-│  ├─ config    ClockKonfiguration, SicherheitsKonfiguration
-│  ├─ layout    HauptLayout, SeitenMenue, MenuEintrag, StartView
-│  └─ common    Fehlerklassen, AktuelleSitzung, TimeCraftBenutzer, Meldungen
-└─ benutzer    M1: api (Rolle, MitarbeiterAuskunft), model, repository, service,
-                view (u. a. AnmeldeView = Anmeldeseite, Passwort ändern/festlegen)
+├─ geruest         Gerüst
+│  ├─ config       ClockKonfiguration, SicherheitsKonfiguration
+│  ├─ layout       HauptLayout, SeitenMenue, MenuEintrag, StartMenuEintrag, Rollenanzeige
+│  └─ common       Fehlerklassen, AktuelleSitzung, TimeCraftBenutzer, Meldungen
+├─ benutzer        M1: api (Rolle, MitarbeiterAuskunft), model, repository, service, view
+│                  (u. a. AnmeldeView = Anmeldeseite, Passwort ändern/festlegen),
+│                  fake (LogMailService: Profil "fake" schreibt Mails nur ins Log)
+├─ zeiterfassung   M2: api, model, repository, service, view
+├─ projekte        M3: api, model, repository, service, view
+├─ material        M4: api, model, repository, service, view
+├─ antraege        M5: model, repository, service, view
+└─ kalender        M6: model, service, view
 ```
 
 Die Optik (Farben, Schrift, Abstände) liegt einmal in `src/main/frontend/themes/timecraft/styles.css` und gilt für alle Module. Die Designs liegen als Bilder in `Mockups/`.
@@ -117,7 +123,7 @@ Als Vorlage dient ein fertiges Modul, z. B. Projekte (`projekte`). Es zeigt den 
 
 ## Arbeitsweise im Team
 
-- Gerüst auf `main`; jedes Modul auf einem eigenen Branch: `modul/m1-benutzer`, `modul/m2-zeiterfassung`, `modul/m3-projekte`, `modul/m4-material`, `modul/m5-antraege`, `modul/m6-kalender`, `modul/m7-auswertung`.
+- Gerüst auf `main`; jedes Modul auf einem eigenen Branch: `M1` bis `M6` (M7 entfällt).
 - Kleine Commits mit klarer Nachricht. Kein Push auf `main`, kein Force-Push. Zusammenführen nur per Pull Request mit Durchsicht durch eine zweite Person.
 - `mvn test` muss für das ganze Projekt grün sein, ohne `@Disabled`.
 - Bezeichner und Kommentare deutsch mit ASCII-Umlauten (`ae`, `oe`, `ue`, `ss`), Texte in der Oberfläche deutsch mit richtigen Umlauten.
