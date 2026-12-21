@@ -5,12 +5,13 @@ import java.util.Set;
 import de.timecraft.geruest.common.FachlicheException;
 
 /**
- * Ungueltige Eingabe, die zu bestimmten Feldern gehoert: Die Oberflaeche markiert diese Felder (QA-A-02).
+ * Ungültige Eingabe, die zu bestimmten Feldern gehört: Die Oberfläche markiert diese Felder (QA-A-02).
  *
  * @author Noah Cipa
  */
 public class EingabeFehler extends FachlicheException {
 
+    /** Die Eingabefelder der Formulare in M2, die markiert werden können. */
     public enum Feld { DATUM, BEGINN, ENDE, PAUSE_VON, PAUSE_BIS, STANDORT, PROJEKT, VON, BIS, NAME }
 
     private final Set<Feld> felder;

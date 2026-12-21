@@ -13,6 +13,7 @@ public final class ProjektText {
         // Nur statische Methoden
     }
 
+    /** Projekt-ID wie im Mockup, z. B. "P-1024". */
     public static String id(long projektId) {
         return "P-" + projektId;
     }
@@ -22,7 +23,7 @@ public final class ProjektText {
         return name == null ? id(projektId) : id(projektId) + " " + name;
     }
 
-    /** Text in der Projektauswahl, die leere Auswahl heisst "ohne Projekt". */
+    /** Text in der Projektauswahl, die leere Auswahl heißt "ohne Projekt". */
     public static String auswahlText(ProjektInfo projekt) {
         if (projekt == null) {
             return "ohne Projekt";

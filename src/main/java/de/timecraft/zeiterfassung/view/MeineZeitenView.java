@@ -43,7 +43,16 @@ import de.timecraft.zeiterfassung.service.ZeiteintragService;
 import de.timecraft.zeiterfassung.view.Bausteine.Farbe;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Noah Cipa */
+/**
+ * Die Seite "Meine Zeiten" (FA-M2-06 bis FA-M2-10): die Übersicht der Zeiteinträge mit Filter und das Formular "Zeit
+ * nachtragen".
+ * <p>
+ * Regeln und Rechte prüft allein der {@link ZeiteintragService}. Die View zeigt seine Werte und Meldungen an und
+ * erkennt nur selbst, ob eine Uhrzeit lesbar ist. Projektleitung und Geschäftsführung können eine andere Person
+ * auswählen, deren Zeiten aber nicht ändern.
+ *
+ * @author Noah Cipa
+ */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "meine-zeiten", layout = HauptLayout.class)
 @PageTitle("Meine Zeiten")
@@ -92,6 +101,7 @@ public class MeineZeitenView extends Div {
     private final Button speichernKnopf = new Button("Speichern", ereignis -> nachtragen());
     private final Button abbrechenKnopf = new Button("Abbrechen", ereignis -> formularZeigen(false));
 
+    /** Baut die Seite auf und zeigt zuerst die laufende Woche (Montag bis heute). */
     public MeineZeitenView(ZeiteintragService zeiteintragService, MitarbeiterAuswahlService auswahlService,
             AktuelleSitzung sitzung, Clock clock) {
         this.zeiteintragService = zeiteintragService;
@@ -124,6 +134,7 @@ public class MeineZeitenView extends Div {
         aktualisieren();
     }
 
+    /** Legt die Spalten der Tabelle an. Den Inhalt liefern die Methoden im Abschnitt "Zellen der Tabelle". */
     private void tabelleAufbauen() {
         spalte(tabelle.addComponentColumn(this::datumZelle), "Datum");
         spalte(tabelle.addComponentColumn(this::standortZelle), "Standort");
@@ -144,6 +155,7 @@ public class MeineZeitenView extends Div {
         return spalte.setHeader(titel).setAutoWidth(true).setFlexGrow(0);
     }
 
+    /** CSS-Klasse, damit Summen, Markierungen und der laufende Eintrag anders aussehen. Null heißt: normale Zeile. */
     private String zeilenKlasse(Zeile zeile) {
         if (zeile.summe() != null) {
             return "m2-zeile-summe";
@@ -161,10 +173,14 @@ public class MeineZeitenView extends Div {
         aktualisieren();
     }
 
+    /** ID der Person, deren Zeiten gerade angezeigt werden. */
     private long gewaehlteId() {
         return mitarbeiterAuswahl.gewaehlteId(sitzung.mitarbeiterId());
     }
 
+    // ---- Formular "Zeit nachtragen" ----
+
+    /** Baut das Formular "Zeit nachtragen" auf. Es bleibt verborgen, bis die Schaltfläche es öffnet. */
     private void formularAufbauen() {
         datumFeld.setLocale(Locale.GERMANY);
         datumFeld.setRequiredIndicatorVisible(true);
@@ -181,6 +197,7 @@ public class MeineZeitenView extends Div {
         speichernKnopf.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         abbrechenKnopf.addClassName("m2-knopf-weiss");
         fehlerText.addClassName("m2-fehler");
+        // Ungültig wird ein Feld nur durch diese View; die eingebaute Prüfung würde die Markierung wieder löschen.
         datumFeld.setManualValidation(true);
         standortAuswahl.setManualValidation(true);
         projektAuswahl.setManualValidation(true);
@@ -198,6 +215,10 @@ public class MeineZeitenView extends Div {
         formular.setVisible(false);
     }
 
+    /**
+     * Speichert den Eintrag aus dem Formular. Bei einem Fehler bleibt das Formular mit den Eingaben offen und es
+     * wird nichts gespeichert.
+     */
     private void nachtragen() {
         fehlerZuruecksetzen();
         List<ZeitFeld> unlesbare = Stream.of(beginnFeld, endeFeld, pauseVonFeld, pauseBisFeld)
@@ -226,6 +247,10 @@ public class MeineZeitenView extends Div {
         hinweisZeigen(eintrag);
     }
 
+    /**
+     * Zeigt die Meldung des Service und markiert die betroffenen Felder. Ist das gewählte Projekt nicht mehr
+     * erlaubt, wird die Projektauswahl neu geladen.
+     */
     private void eingabeFehlerZeigen(EingabeFehler fehler) {
         if (fehler.felder().contains(Feld.PROJEKT)) {
             projekteLaden();
@@ -234,6 +259,7 @@ public class MeineZeitenView extends Div {
         fehler.felder().forEach(feld -> formularFelder().get(feld).setInvalid(true));
     }
 
+    /** Ordnet jedem Feld aus {@link EingabeFehler} das Eingabefeld im Formular zu. */
     private Map<Feld, HasValidation> formularFelder() {
         return Map.of(Feld.DATUM, datumFeld, Feld.BEGINN, beginnFeld, Feld.ENDE, endeFeld,
                 Feld.PAUSE_VON, pauseVonFeld, Feld.PAUSE_BIS, pauseBisFeld, Feld.STANDORT, standortAuswahl,
@@ -245,7 +271,7 @@ public class MeineZeitenView extends Div {
         formularFelder().values().forEach(feld -> feld.setInvalid(false));
     }
 
-    /** Der Eintrag ist schon gespeichert, ein Fehler hier darf das Formular nicht wieder oeffnen. */
+    /** Der Eintrag ist schon gespeichert, ein Fehler hier darf das Formular nicht wieder öffnen. */
     private void hinweisZeigen(Zeiteintrag eintrag) {
         try {
             Hinweis.zeigen(zeiteintragService.hinweis(sitzung.mitarbeiterId(), sitzung.rolle(), eintrag));
@@ -254,6 +280,7 @@ public class MeineZeitenView extends Div {
         }
     }
 
+    /** Öffnet oder schließt das Formular. Beim Schließen werden alle Eingaben geleert. */
     private void formularZeigen(boolean sichtbar) {
         formular.setVisible(sichtbar);
         fehlerZuruecksetzen();
@@ -282,6 +309,12 @@ public class MeineZeitenView extends Div {
         }
     }
 
+    // ---- Übersicht laden und anzeigen ----
+
+    /**
+     * Lädt die Tabelle für die gewählte Person und den Zeitraum neu. Ein falscher Zeitraum wird am Feld gemeldet,
+     * ohne Zeiteinträge erscheint ein Hinweis (FA-M2-09).
+     */
     private void aktualisieren() {
         vonFeld.setInvalid(false);
         bisFeld.setInvalid(false);
@@ -305,7 +338,7 @@ public class MeineZeitenView extends Div {
         }
     }
 
-    /** Keine alten Zeilen stehen lassen, sie koennten zu einer anderen Person oder einem anderen Zeitraum gehoeren. */
+    /** Keine alten Zeilen stehen lassen, sie könnten zu einer anderen Person oder einem anderen Zeitraum gehören. */
     private void tabelleLeeren() {
         tabelle.setItems(List.of());
         keineTrefferText.setVisible(false);
@@ -316,7 +349,10 @@ public class MeineZeitenView extends Div {
         feld.setInvalid(true);
     }
 
-    /** Eine Tagessumme steht nur bei mehreren Eintraegen da, sonst ist sie schon die Spalte Netto. */
+    /**
+     * Macht aus der Übersicht die Tabellenzeilen: je Tag die Markierungen und Einträge, am Ende jeder Woche die
+     * Summe. Eine Tagessumme steht nur bei mehreren Einträgen da, sonst ist sie schon die Spalte Netto.
+     */
     private List<Zeile> zeilen(Zeitenuebersicht uebersicht) {
         List<Zeile> zeilen = new ArrayList<>();
         for (UebersichtWoche woche : uebersicht.wochen()) {
@@ -344,6 +380,9 @@ public class MeineZeitenView extends Div {
         return zeilen;
     }
 
+    // ---- Zellen der Tabelle ----
+
+    /** Spalte "Datum". In einer Summenzeile steht hier der Titel der Summe. */
     private Span datumZelle(Zeile zeile) {
         if (zeile.summe() != null) {
             return Bausteine.fett(zeile.summenTitel());
@@ -351,6 +390,7 @@ public class MeineZeitenView extends Div {
         return new Span(zeile.datum().format(DATUM_FORMATTER));
     }
 
+    /** Spalte "Standort". Bei einer Markierung steht hier der Feiertag oder die Abwesenheit. */
     private Span standortZelle(Zeile zeile) {
         if (zeile.markierung() != null) {
             return Bausteine.schild(zeile.markierung(), Farbe.BLAU);
@@ -361,6 +401,7 @@ public class MeineZeitenView extends Div {
         return new Span(StandortText.text(zeile.eintrag().eintrag().getStandort()));
     }
 
+    /** Spalte "Projekt". Bei einer Markierung steht hier, was für das Soll gilt. */
     private Span projektZelle(Zeile zeile) {
         if (zeile.eintrag() == null) {
             return Bausteine.gedaempft(zeile.sollText() == null ? "" : zeile.sollText());
@@ -372,6 +413,7 @@ public class MeineZeitenView extends Div {
         return new Span(ProjektText.listenText(projektId, zeile.eintrag().projektName()));
     }
 
+    /** Spalte "Ende". Ein laufender Eintrag bekommt das Schild "läuft". */
     private Span endeZelle(Zeile zeile) {
         if (zeile.eintrag() == null) {
             return new Span("");
@@ -382,6 +424,7 @@ public class MeineZeitenView extends Div {
         return new Span(uhrzeitFormatter.format(zeile.eintrag().eintrag().getEnde()));
     }
 
+    /** Spalte "Netto". Fehlt Pflichtpause, steht der Abzug als Schild daneben (FA-M2-13). */
     private Span nettoZelle(Zeile zeile) {
         if (zeile.summe() != null) {
             return Bausteine.fett(DauerFormat.text(zeile.summe()));

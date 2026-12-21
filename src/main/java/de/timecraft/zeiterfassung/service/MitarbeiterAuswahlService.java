@@ -32,7 +32,7 @@ public class MitarbeiterAuswahlService {
 
     /**
      * Zuerst die angemeldete Person, danach nach Nachname sortiert die Personen, die sie als Projektleitung oder
-     * Geschaeftsfuehrung zusaetzlich lesen darf. Mitarbeiter, die M1 nicht kennt, fehlen.
+     * Geschäftsführung zusätzlich lesen darf. Mitarbeiter, die M1 nicht kennt, fehlen.
      */
     @Transactional(readOnly = true)
     public List<MitarbeiterEintrag> lesbareMitarbeiter(long angemeldeteId, Rolle rolle) {
@@ -43,6 +43,7 @@ public class MitarbeiterAuswahlService {
                 mitarbeiterAuskunft.finde(mitarbeiterId).ifPresent(andere::add);
             }
         }
+        // Deutsche Sortierung: Umlaute stehen beim Grundbuchstaben (Ä bei A) und nicht hinter Z.
         Collator deutsch = Collator.getInstance(Locale.GERMANY);
         andere.sort(Comparator.comparing(MitarbeiterInfo::nachname, deutsch)
                 .thenComparing(MitarbeiterInfo::vorname, deutsch));

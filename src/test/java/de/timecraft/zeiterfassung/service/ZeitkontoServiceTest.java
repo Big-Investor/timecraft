@@ -26,6 +26,9 @@ import de.timecraft.zeiterfassung.model.ZeitkontoMonat;
 import de.timecraft.zeiterfassung.repository.AbwesenheitRepository;
 
 /**
+ * Vergleicht den Saldo mit einer Handrechnung (FA-M2-16, QA-M2-02), ohne Datenbank. Die Uhr steht fest auf dem
+ * 07.01.2026, gerechnet wird also bis zum 06.01.
+ * <p>
  * Jonas Becker: 40 Stunden, Montag bis Freitag, Konto ab 01.01.2026, Startsaldo 0.
  *
  * @author Noah Cipa

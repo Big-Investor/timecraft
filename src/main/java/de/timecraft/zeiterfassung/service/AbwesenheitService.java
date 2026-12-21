@@ -25,7 +25,17 @@ import de.timecraft.zeiterfassung.model.AbwesenheitsTag;
 import de.timecraft.zeiterfassung.model.Urlaubskonto;
 import de.timecraft.zeiterfassung.repository.AbwesenheitRepository;
 
-/** @author Noah Cipa */
+/**
+ * Die Fachlogik für genehmigte Abwesenheiten: übernehmen, aufheben, Kalender, Urlaubstage und Resturlaub (FA-M2-18
+ * bis FA-M2-21, FA-M2-K5).
+ * <p>
+ * Beantragt und entschieden wird in M5. M5 nutzt dafür die Schnittstelle {@link AbwesenheitsUebernahme}. Deren
+ * Methoden prüfen hier keine Rechte, das macht M5 vor dem Aufruf.
+ * <p>
+ * Datensparsamkeit: Die Art einer Abwesenheit sehen nur der Betroffene und sein Vorgesetzter.
+ *
+ * @author Noah Cipa
+ */
 @Service
 public class AbwesenheitService implements AbwesenheitsUebernahme {
 
@@ -42,14 +52,14 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         this.zugriffsPruefung = zugriffsPruefung;
     }
 
-    /** Arbeitstag laut Arbeitszeitmodell aus M1 und kein Feiertag. Ohne Rechtepruefung. */
+    /** Arbeitstag laut Arbeitszeitmodell aus M1 und kein Feiertag. Ohne Rechteprüfung. */
     boolean istArbeitstag(MitarbeiterInfo mitarbeiter, LocalDate tag) {
         return mitarbeiter.arbeitstage().contains(tag.getDayOfWeek()) && !feiertagService.istFeiertag(tag);
     }
 
     /**
      * Tage mit Soll im Zeitkonto: Arbeitstage ohne Feiertag und ohne genehmigte Abwesenheit. Feiertage und
-     * Abwesenheiten werden einmal fuer den ganzen Zeitraum geladen (QA-A-03). Ohne Rechtepruefung.
+     * Abwesenheiten werden einmal für den ganzen Zeitraum geladen (QA-A-03). Ohne Rechteprüfung.
      */
     int anzahlSollTage(MitarbeiterInfo mitarbeiter, LocalDate von, LocalDate bis) {
         if (von.isAfter(bis)) {
@@ -67,11 +77,16 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return tage;
     }
 
+    /** Liegt der Tag in einer dieser Abwesenheiten? Der erste und der letzte Tag zählen mit. */
     private boolean liegtIn(List<Abwesenheit> abwesenheiten, LocalDate tag) {
         return abwesenheiten.stream()
                 .anyMatch(abwesenheit -> !tag.isBefore(abwesenheit.getVon()) && !tag.isAfter(abwesenheit.getBis()));
     }
 
+    /**
+     * Zahl der Urlaubstage im Zeitraum, für den Urlaubsantrag in M5 (FA-M2-19). Feiertage und arbeitsfreie Tage laut
+     * Arbeitszeitmodell zählen nicht mit.
+     */
     @Override
     @Transactional(readOnly = true)
     public int urlaubstage(long mitarbeiterId, LocalDate von, LocalDate bis) {
@@ -81,8 +96,8 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
     }
 
     /**
-     * Eigenes Urlaubskonto: Resturlaub ist Anspruch plus Uebertrag aus M1 minus alle genehmigten Urlaubstage
-     * des Jahres, auch kuenftige (FA-M2-K5). Fremde Konten gibt es nicht, daraus ginge die Art "Urlaub"
+     * Eigenes Urlaubskonto: Resturlaub ist Anspruch plus Übertrag aus M1 minus alle genehmigten Urlaubstage
+     * des Jahres, auch künftige (FA-M2-K5). Fremde Konten gibt es nicht, daraus ginge die Art "Urlaub"
      * hervor (FA-M2-20).
      */
     @Transactional(readOnly = true)
@@ -98,6 +113,10 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return new Urlaubskonto(jahr, daten.anspruchTage(), daten.uebertragTage(), genommen, rest);
     }
 
+    /**
+     * Genehmigte Urlaubstage in diesem Jahr, ohne Krankheit und Sonstiges. Geht ein Urlaub über den Jahreswechsel,
+     * zählt nur der Teil in diesem Jahr.
+     */
     private int genehmigteUrlaubstage(long mitarbeiterId, int jahr) {
         LocalDate jahresAnfang = LocalDate.of(jahr, 1, 1);
         LocalDate jahresEnde = LocalDate.of(jahr, 12, 31);
@@ -113,6 +132,7 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return tage;
     }
 
+    /** Gibt es in diesem Zeitraum schon eine genehmigte Abwesenheit? M5 fragt das bei der Prüfung eines Antrags. */
     @Override
     @Transactional(readOnly = true)
     public boolean ueberschneidetAbwesenheit(long mitarbeiterId, LocalDate von, LocalDate bis) {
@@ -120,11 +140,18 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return !beruehrende(mitarbeiterId, von, bis).isEmpty();
     }
 
-    /** Ohne Rechtepruefung, nur fuer andere Services dieses Moduls. */
+    /**
+     * Hat die Person an diesem Tag eine genehmigte Abwesenheit? Ohne Rechteprüfung, nur für andere Services dieses
+     * Moduls.
+     */
     boolean istAbwesend(long mitarbeiterId, LocalDate tag) {
         return !beruehrende(mitarbeiterId, tag, tag).isEmpty();
     }
 
+    /**
+     * Legt die Abwesenheit zu einem genehmigten Antrag aus M5 an und gibt ihre ID zurück (FA-M2-18). Gibt es im
+     * Zeitraum schon eine, kommt eine Meldung und nichts wird gespeichert.
+     */
     @Override
     @Transactional
     public long uebernehmen(long antragId, long mitarbeiterId, AbwesenheitsArt art, LocalDate von, LocalDate bis) {
@@ -132,8 +159,9 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
             throw new FachlicheException("Bitte geben Sie die Art der Abwesenheit an.");
         }
         pruefeZeitraum(von, bis);
+        // Nur als Prüfung: Kennt M1 die Person nicht, bricht der Aufruf hier mit einer Meldung ab.
         mitarbeiter(mitarbeiterId);
-        // Ein zweiter Aufruf fuer dieselbe Person wartet hier; vor der ersten Abwesenheit gibt es nichts zu sperren
+        // Ein zweiter Aufruf für dieselbe Person wartet hier; vor der ersten Abwesenheit gibt es nichts zu sperren
         abwesenheitRepository.findWithLockByMitarbeiterId(mitarbeiterId);
         if (ueberschneidetAbwesenheit(mitarbeiterId, von, bis)) {
             throw new FachlicheException("In diesem Zeitraum gibt es schon eine Abwesenheit.");
@@ -142,6 +170,7 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return gespeichert.getId();
     }
 
+    /** Löscht eine Abwesenheit wieder. M5 ruft das bei einem Storno oder einer genehmigten Änderung auf. */
     @Override
     @Transactional
     public void aufheben(long abwesenheitId) {
@@ -150,6 +179,7 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         abwesenheitRepository.delete(abwesenheit);
     }
 
+    /** Die ID der Abwesenheit, die aus diesem Antrag entstanden ist. Leer, wenn es keine gibt. */
     @Override
     @Transactional(readOnly = true)
     public Optional<Long> abwesenheitZuAntrag(long antragId) {
@@ -157,9 +187,11 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
     }
 
     /**
-     * Die Art sehen nur der Betroffene und sein Vorgesetzter, alle anderen sehen "abwesend" (FA-M2-20).
-     * Abwesenheiten von Mitarbeitern, die M1 nicht kennt, fehlen im Kalender, statt ihn scheitern zu lassen.
-     * Admins sehen den Kalender nicht (Datensparsamkeit, Entscheidung Noah 09.12.2026).
+     * Alle genehmigten Abwesenheiten eines Monats für den Kalender (FA-M2-20). Die Art sehen nur der Betroffene und
+     * sein Vorgesetzter, alle anderen sehen "abwesend".
+     * <p>
+     * Abwesenheiten von Mitarbeitern, die M1 nicht kennt, fehlen im Kalender, statt ihn scheitern zu lassen. Admins
+     * sehen den Kalender nicht (Datensparsamkeit, Entscheidung Noah 09.12.2026).
      */
     @Transactional(readOnly = true)
     public List<AbwesenheitImKalender> kalender(long angemeldeteId, Rolle rolle, YearMonth monat) {
@@ -184,8 +216,8 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
     }
 
     /**
-     * Arbeitstage mit genehmigter Abwesenheit im Zeitraum fuer die Zeitenuebersicht. Das Leserecht prueft der
-     * Aufrufer. Die Art ist nur fuer den Betroffenen und seinen Vorgesetzten gesetzt.
+     * Arbeitstage mit genehmigter Abwesenheit im Zeitraum für die Zeitenübersicht. Das Leserecht prüft der
+     * Aufrufer. Die Art ist nur für den Betroffenen und seinen Vorgesetzten gesetzt.
      */
     List<AbwesenheitsTag> abwesenheitsTage(long betrachterId, long mitarbeiterId, LocalDate von, LocalDate bis) {
         List<AbwesenheitsTag> ergebnis = new ArrayList<>();
@@ -199,7 +231,7 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return ergebnis;
     }
 
-    /** Arbeitstage der Abwesenheit von {@code von} bis einschliesslich {@code bis}. */
+    /** Arbeitstage der Abwesenheit von {@code von} bis einschließlich {@code bis}. */
     private List<LocalDate> arbeitstage(MitarbeiterInfo mitarbeiter, Abwesenheit abwesenheit, LocalDate von,
             LocalDate bis) {
         LocalDate erster = abwesenheit.getVon().isBefore(von) ? von : abwesenheit.getVon();
@@ -214,17 +246,19 @@ public class AbwesenheitService implements AbwesenheitsUebernahme {
         return darfArtSehen ? abwesenheit.getArt() : null;
     }
 
-    /** Abwesenheiten der Person, die den Zeitraum von bis einschliesslich beruehren. */
+    /** Abwesenheiten der Person, die den Zeitraum von bis einschließlich berühren. */
     private List<Abwesenheit> beruehrende(long mitarbeiterId, LocalDate von, LocalDate bis) {
         return abwesenheitRepository.findByMitarbeiterIdAndVonLessThanEqualAndBisGreaterThanEqual(mitarbeiterId, bis,
                 von);
     }
 
+    /** Holt die Person aus M1. Kennt M1 sie nicht, gibt es eine Meldung. */
     private MitarbeiterInfo mitarbeiter(long mitarbeiterId) {
         return mitarbeiterAuskunft.finde(mitarbeiterId)
                 .orElseThrow(() -> new NichtGefundenException("Der Mitarbeiter wurde nicht gefunden."));
     }
 
+    /** Beide Daten sind Pflicht, und das Bis-Datum darf nicht vor dem Von-Datum liegen. */
     private void pruefeZeitraum(LocalDate von, LocalDate bis) {
         if (von == null || bis == null) {
             throw new FachlicheException("Bitte geben Sie einen Zeitraum ein.");

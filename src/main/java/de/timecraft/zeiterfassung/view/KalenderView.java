@@ -26,7 +26,14 @@ import de.timecraft.zeiterfassung.service.FeiertagService;
 import de.timecraft.zeiterfassung.view.Bausteine.Farbe;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Noah Cipa */
+/**
+ * Die Seite "Abwesenheit": genehmigte Abwesenheiten und Feiertage eines Monats (FA-M2-20, FA-M2-27).
+ * <p>
+ * Welche Art eine Person sehen darf, entscheidet allein der {@link AbwesenheitService}. Die View zeigt nur an, was
+ * er liefert. Der Admin hat keinen Zugriff auf die Seite.
+ *
+ * @author Noah Cipa
+ */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "abwesenheit", layout = HauptLayout.class)
 @PageTitle("Abwesenheit")
@@ -47,12 +54,14 @@ public class KalenderView extends Div {
     private final Span feiertageTitel = new Span();
     private final Div feiertagListe = new Div();
 
+    /** Baut die Seite auf: Monatsauswahl, zwei Kacheln, die Tabelle der Abwesenheiten und daneben die Feiertage. */
     public KalenderView(AbwesenheitService abwesenheitService, FeiertagService feiertagService, AktuelleSitzung sitzung) {
         this.abwesenheitService = abwesenheitService;
         this.feiertagService = feiertagService;
         this.sitzung = sitzung;
         addClassName("m2-seite");
 
+        // Zur Auswahl stehen alle Monate vom vorigen bis zum nächsten Jahr.
         YearMonth aktuellerMonat = feiertagService.aktuellerMonat();
         List<YearMonth> monate = new ArrayList<>();
         YearMonth letzterMonat = YearMonth.of(aktuellerMonat.getYear() + 1, 12);
@@ -95,6 +104,10 @@ public class KalenderView extends Div {
         aktualisieren();
     }
 
+    /**
+     * Lädt Abwesenheiten und Feiertage des gewählten Monats neu. Ohne Abwesenheiten steht statt der Tabelle ein
+     * Hinweis.
+     */
     private void aktualisieren() {
         try {
             YearMonth monat = monatAuswahl.getValue();
@@ -124,6 +137,7 @@ public class KalenderView extends Div {
         return anzahl + (anzahl == 1 ? " Tag" : " Tage");
     }
 
+    /** Eine Zeile der Feiertagsliste: Datum und Name. */
     private Div feiertagZeile(Feiertag feiertag) {
         Div zeile = Bausteine.bereich("m2-wertzeile",
                 Bausteine.gedaempft(feiertag.getDatum().format(DATUM_FORMATTER)), new Span(feiertag.getName()));
@@ -131,6 +145,7 @@ public class KalenderView extends Div {
         return zeile;
     }
 
+    /** Schild mit der Art: Urlaub blau, Krankheit orange, alles andere grau (auch "abwesend" bei Kollegen). */
     private Span artSchild(AbwesenheitsArt art) {
         Farbe farbe = Farbe.GRAU;
         if (art == AbwesenheitsArt.URLAUB) {

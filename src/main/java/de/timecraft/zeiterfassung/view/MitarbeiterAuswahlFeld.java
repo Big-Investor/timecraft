@@ -10,7 +10,7 @@ import de.timecraft.zeiterfassung.model.MitarbeiterEintrag;
 import de.timecraft.zeiterfassung.service.MitarbeiterAuswahlService;
 
 /**
- * Auswahlfeld "Mitarbeiter". Sichtbar nur, wenn es ausser der eigenen Person jemanden zu waehlen gibt.
+ * Auswahlfeld "Mitarbeiter". Sichtbar nur, wenn es außer der eigenen Person jemanden zu wählen gibt.
  *
  * @author Noah Cipa
  */
@@ -22,7 +22,7 @@ class MitarbeiterAuswahlFeld extends Select<MitarbeiterEintrag> {
         setVisible(false);
     }
 
-    /** Laedt die lesbaren Mitarbeiter, vorausgewaehlt ist die angemeldete Person. */
+    /** Lädt die lesbaren Mitarbeiter, vorausgewählt ist die angemeldete Person. */
     void laden(MitarbeiterAuswahlService auswahlService, AktuelleSitzung sitzung) {
         try {
             List<MitarbeiterEintrag> eintraege = auswahlService.lesbareMitarbeiter(sitzung.mitarbeiterId(),
@@ -36,6 +36,7 @@ class MitarbeiterAuswahlFeld extends Select<MitarbeiterEintrag> {
         }
     }
 
+    /** ID der gewählten Person. Ist nichts gewählt, gilt die angemeldete Person. */
     long gewaehlteId(long angemeldeteId) {
         return getValue() == null ? angemeldeteId : getValue().mitarbeiterId();
     }
