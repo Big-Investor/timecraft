@@ -5,7 +5,12 @@ import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 
 /**
- * Rollenprüfungen der M5-Services (QA-A-01). Rolle null heißt: niemand angemeldet.
+ * Rollenprüfungen der M5-Services (QA-A-01).
+ * <p>
+ * Die Prüfung liegt im Service und nicht nur in der Oberfläche: Ein ausgeblendeter Knopf schützt nicht,
+ * wenn jemand den Service direkt aufruft. Die Person kommt als Parameter von der View; Rolle null heißt,
+ * dass niemand angemeldet ist. Ob jemand für einen bestimmten Antrag zuständig ist, prüft
+ * {@link AntragRegelnService#istZustaendig}.
  *
  * @author Alper Sayar
  */

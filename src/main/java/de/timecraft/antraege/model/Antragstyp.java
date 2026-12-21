@@ -1,10 +1,16 @@
 package de.timecraft.antraege.model;
 
 /**
- * Antragstyp aus Sicht der Person (FA-M5-01). In der Datenbank steht der Typ als Diskriminator
- * (ZEITKORREKTUR, ABWESENHEIT, STORNO); Urlaub, Krankheit und sonstige Abwesenheit unterscheidet
- * abwesenheitsantrag.art. Eine Änderung ist ein Antrag dieser Typen mit Bezugsantrag.
- * MATERIALANPASSUNG stellt M4 bereit (Schnittstelle MaterialantragPruefung); {@link #von} liefert dafür null.
+ * Antragstyp aus Sicht der Person (FA-M5-01), so wie er in Formular, Liste und Filter erscheint.
+ * <p>
+ * In der Datenbank steht er nicht als eigene Spalte: Der Diskriminator in {@code antrag.typ} kennt nur
+ * ZEITKORREKTUR, ABWESENHEIT und STORNO, Urlaub, Krankheit und sonstige Abwesenheit unterscheidet
+ * {@code abwesenheitsantrag.art}. {@link #von} leitet den Typ deshalb aus der Klasse und der Art ab.
+ * Eine Änderung hat keinen eigenen Typ, sie ist ein Antrag dieser Typen mit Bezugsantrag.
+ * <p>
+ * MATERIALANPASSUNG gibt es nur für Anzeige und Filter in „Anträge prüfen“. Gestellt wird ein
+ * Mehrbedarf in M4, die Daten kommen über die Schnittstelle {@code MaterialantragPruefung}; {@link #von}
+ * liefert dafür null.
  *
  * @author Alper Sayar
  */

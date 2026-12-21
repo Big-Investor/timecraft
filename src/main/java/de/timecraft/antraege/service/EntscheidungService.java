@@ -21,10 +21,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Genehmigen und Ablehnen durch die zuständige Projektleitung (UC-M5-08, UC-M5-09).
- * Der Antrag wird gesperrt gelesen, damit niemand gleichzeitig entscheidet (FA-M5-16).
- * Bei Genehmigung ändern sich Antrag und Fachdaten in M2 in einer Transaktion (FA-M5-13,
- * QA-M5-02); jeder Fehler rollt alles zurück und der Antrag bleibt offen.
+ * Genehmigen und Ablehnen durch die zuständige Projektleitung bzw. Geschäftsführung (UC-M5-08, UC-M5-09).
+ * <p>
+ * Der Antrag wird gesperrt gelesen, damit ihn niemand gleichzeitig entscheidet (FA-M5-16). Vor der
+ * Genehmigung prüft der Service Zuständigkeit, Status und Fachregeln erneut.
+ * <p>
+ * Bei einer Genehmigung ändern sich Antrag und Fachdaten in M2 in einer Transaktion (FA-M5-13,
+ * QA-M5-02): Abwesenheit anlegen oder aufheben, Buchung korrigieren. Wirft M2 einen Fehler, rollt alles
+ * zurück und der Antrag bleibt offen. Eine Ablehnung ändert keine Fachdaten (FA-M5-14).
+ * Materialanträge entscheidet M4 selbst; dieser Service reicht sie nur nach der Rollenprüfung weiter.
  *
  * @author Alper Sayar
  */
@@ -50,7 +55,13 @@ public class EntscheidungService {
         this.materialantraege = materialantraege;
     }
 
-    /** Prüft Zuständigkeit, Status und Fachregeln erneut und übernimmt die Fachdaten in M2. */
+    /**
+     * Genehmigt einen offenen Antrag (UC-M5-08).
+     * <p>
+     * Zuständigkeit, Status und Fachregeln werden erneut geprüft. Danach ändert M2 die Fachdaten und der
+     * Antrag bekommt Status, Entscheider und Zeitpunkt, alles in einer Transaktion. So ist nie nur eines
+     * davon gespeichert (QA-M5-02).
+     */
     @Transactional
     public void genehmigen(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         Antrag antrag = offenerZustaendigerAntrag(entscheiderId, rolle, antragId, hinweis);
@@ -61,7 +72,12 @@ public class EntscheidungService {
         entscheiden(antrag, Antragsstatus.GENEHMIGT, entscheiderId, hinweis);
     }
 
-    /** Fachdaten bleiben unverändert (FA-M5-14); der Hinweis ist für den Antragsteller sichtbar. */
+    /**
+     * Lehnt einen offenen Antrag ab (UC-M5-09).
+     * <p>
+     * Fachdaten bleiben unverändert (FA-M5-14). Der optionale Hinweis ist für den Antragsteller in
+     * „Meine Anträge“ sichtbar (FA-M5-18).
+     */
     @Transactional
     public void ablehnen(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         Antrag antrag = offenerZustaendigerAntrag(entscheiderId, rolle, antragId, hinweis);
@@ -99,9 +115,12 @@ public class EntscheidungService {
     private Antrag offenerZustaendigerAntrag(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         AntragRechte.pruefeProjektleitung(rolle);
         AntragRegelnService.pruefeTextlaenge(hinweis, "Der Entscheidungshinweis");
+        // Zuerst sperren, dann den Status prüfen: Ein zweiter gleichzeitiger Aufruf wartet und sieht danach,
+        // dass der Antrag schon entschieden ist (keine doppelte Entscheidung, FA-M5-16).
         Antrag antrag = repository.findeZumAendern(antragId)
                 .filter(gefunden -> Antragstyp.von(gefunden) != null)
                 .orElseThrow(() -> new NichtGefundenException("Der Antrag wurde nicht gefunden."));
+        // Zuständig ist nur die Vorgesetzte des Antragstellers, nie die Person selbst.
         if (antrag.getAntragstellerId() == entscheiderId) {
             throw new ZugriffVerweigertException("Eigene Anträge können Sie nicht selbst entscheiden.");
         }

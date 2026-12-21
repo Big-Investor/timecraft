@@ -11,9 +11,15 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * Antrag auf Korrektur einer abgeschlossenen Buchung (Tabelle zeitkorrekturantrag).
- * Die alten Werte liest das System beim Erstellen aus M2; die neuen Werte sind der gewünschte
- * Stand der Buchung. Buchung und Projekt sind nur IDs (gehören M2 bzw. M3).
+ * Antrag auf Korrektur einer abgeschlossenen Buchung (Tabelle zeitkorrekturantrag, FA-M5-03).
+ * <p>
+ * Beim Erstellen liest das System die alten Werte (Beginn, Ende, Standort) aus der Buchung in M2 und
+ * speichert sie im Antrag. So bleiben die Originalwerte auch nach der Genehmigung nachvollziehbar
+ * (FA-M5-17), und vor der Genehmigung lässt sich erkennen, ob jemand die Buchung inzwischen geändert hat.
+ * <p>
+ * Die neuen Werte sind der vollständige gewünschte Stand der Buchung, auch wenn sich nur ein Wert
+ * ändert. {@code neuesProjektId} null heißt „ohne Projekt“. Buchung und Projekt sind nur IDs, weil sie
+ * anderen Modulen gehören (M2 bzw. M3).
  *
  * @author Alper Sayar
  */

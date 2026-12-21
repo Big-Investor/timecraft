@@ -17,7 +17,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Deutsche Anzeigetexte und Status-Kennzeichen für die Views von M5 (nur Darstellung, keine Fachregeln).
+ * Deutsche Anzeigetexte und Status-Kennzeichen für die Views von M5.
+ * <p>
+ * Hier steht nur Darstellung (Datumsformate, Kurztitel, Statustexte wie im Mockup), keine Fachregel.
+ * Die Texte sind an einer Stelle gesammelt, damit Liste und Prüfansicht gleich aussehen.
  *
  * @author Alper Sayar
  */

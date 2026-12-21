@@ -2,7 +2,9 @@ package de.timecraft.antraege.service;
 
 /**
  * Urlaubstage eines geplanten Urlaubs und der danach verbleibende Resturlaub im Jahr des Beginns.
- * resturlaubDanach ist null, wenn der Urlaub nicht gegen den Anspruch zählt (unbezahlter Urlaub).
+ * <p>
+ * Das Formular zeigt das schon während der Eingabe an, damit die Person sieht, ob ihr Urlaub reicht.
+ * {@code resturlaubDanach} ist null, wenn der Urlaub nicht gegen den Anspruch zählt (unbezahlter Urlaub).
  *
  * @author Alper Sayar
  */

@@ -37,8 +37,16 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Formular "Neuer Antrag" (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ wählen, passende Felder
- * erfassen, absenden. Ruft nur den AntragService auf; alle Prüfungen macht der Service.
+ * Formular „Neuer Antrag“ (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ wählen, passende Felder erfassen,
+ * absenden.
+ * <p>
+ * Je nach Antragstyp zeigt das Formular andere Felder (FA-M5-02): Zeitraum und Urlaubsart für
+ * Abwesenheiten, Buchung und gewünschte Zeiten für Zeitkorrekturen, den genehmigten Antrag und die
+ * Aktion bei „Änderung / Storno“. Dasselbe Formular dient auch zum Bearbeiten eines eigenen offenen
+ * Antrags.
+ * <p>
+ * Das Formular prüft keine Fachregeln, es ruft nur den {@code AntragService} auf und zeigt dessen
+ * Meldungen an.
  *
  * @author Alper Sayar
  */
@@ -190,6 +198,8 @@ public class AntragFormular extends Div {
             case MATERIALANPASSUNG -> "zur Materialanpassung";
         });
         begruendung.setLabel("Begründung (optional)");
+        // Bei „Änderung / Storno“ erst absenden, wenn ein genehmigter Antrag gewählt ist (nur Bedienführung,
+        // der Service prüft das ohnehin).
         absenden.setEnabled(gewaehlt != Antragstyp.STORNO || inBearbeitung != null || bezug.getValue() != null);
         switch (gewaehlt) {
             case URLAUB -> abwesenheitsfelderZeigen(true);
@@ -222,6 +232,7 @@ public class AntragFormular extends Div {
      * ursprünglichen Antragstyps.
      */
     private void aenderungsfelderZeigen() {
+        // Ein offenes Storno lässt sich nur im Grund ändern, der Bezugsantrag bleibt fest.
         if (inBearbeitung != null) {
             felder.add(new Span("Storno zu: " + AntragTexte.zeitraum(inBearbeitung.bezugsantrag(), null)));
             begruendung.setLabel("Grund der Stornierung *");
@@ -233,6 +244,7 @@ public class AntragFormular extends Div {
             return;
         }
         felder.add(aktion);
+        // Storno braucht nur einen Grund; eine Änderung zeigt die Felder des ursprünglichen Antragstyps.
         if (STORNIEREN.equals(aktion.getValue())) {
             begruendung.setLabel("Grund der Stornierung *");
         } else if (AENDERN.equals(aktion.getValue())) {
@@ -343,6 +355,7 @@ public class AntragFormular extends Div {
                     ? "Unbezahlter Urlaub zählt nicht gegen den Urlaubsanspruch (Sondergenehmigung)."
                     : "Danach bleiben " + ergebnis.resturlaubDanach() + " Tage Resturlaub."));
         } catch (RuntimeException fehler) {
+            // Während der Eingabe nur als Text in der Vorschau, keine Meldung bei jedem Tastendruck.
             vorschau.setText(Meldungen.fehlertext(fehler));
         }
         vorschau.setVisible(true);

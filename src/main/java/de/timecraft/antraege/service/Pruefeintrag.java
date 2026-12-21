@@ -6,13 +6,11 @@ import de.timecraft.material.api.MaterialantragInfo;
 import java.time.Instant;
 
 /**
- * Ein Eintrag der Seite "Anträge prüfen": entweder ein Antrag von M5 ({@code antrag}) oder ein
+ * Ein Eintrag der Seite „Anträge prüfen“: entweder ein Antrag von M5 ({@code antrag}) oder ein
  * Materialanpassungsantrag aus M4 ({@code material}); genau eines der beiden Felder ist gesetzt.
- *
- * @param antrag M5-Antrag mit Prüfdaten, sonst null
- * @param material Materialantrag aus M4, sonst null
- * @param antragstellerName Name der Person, die den Antrag gestellt hat
- * @param entscheiderName Name der Person, die entschieden hat, sonst null
+ * <p>
+ * So kann die Seite beide Arten in einer gemeinsamen Liste zeigen. Die Methoden wie {@link #typ()} oder
+ * {@link #status()} liefern die Angabe, egal aus welcher Art der Eintrag stammt.
  *
  * @author Alper Sayar
  */

@@ -35,9 +35,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Anträge erstellen, ansehen, bearbeiten und zurückziehen (FA-M5-01 bis FA-M5-11, FA-M5-19).
- * Die Person kommt als Parameter von der View; Rechte und Regeln prüft dieser Service.
- * Anträge anderer Module (Materialanpassung aus M4) zeigt und bearbeitet M5 nicht.
+ * Anträge stellen, ansehen, bearbeiten und zurückziehen (FA-M5-01 bis FA-M5-11, FA-M5-19).
+ * <p>
+ * Die View übergibt die angemeldete Person ({@code mitarbeiterId}, {@code rolle}); jede öffentliche
+ * Methode prüft zuerst die Rolle und dann über den {@link AntragRegelnService} die Fachregeln. Erst wenn
+ * alles stimmt, wird gespeichert. Bearbeiten und Zurückziehen sperren die Zeile, damit nicht gleichzeitig
+ * eine Entscheidung den Antrag ändert.
+ * <p>
+ * Für die Projektleitung liefert der Service die Liste der zuständigen Anträge. Die Seite „Anträge prüfen“
+ * zeigt zusätzlich die Materialanpassungsanträge aus M4, die über die Schnittstelle
+ * {@code MaterialantragPruefung} kommen. Anträge der Geschäftsführung werden sofort genehmigt, weil es
+ * keine übergeordnete Stelle gibt.
  *
  * @author Alper Sayar
  */
@@ -72,14 +80,25 @@ public class AntragService {
 
     // ---------- Erstellen (UC-M5-02) ----------
 
-    /** Stellt einen Antrag auf Urlaub, Krankheit oder sonstige Abwesenheit (UC-M5-02). */
+    /**
+     * Stellt einen Antrag auf Urlaub, Krankheit oder sonstige Abwesenheit (UC-M5-02).
+     * <p>
+     * Der Antrag startet mit Status OFFEN und dem Zeitpunkt der Einreichung. Ist eine Regel verletzt, kommt
+     * eine Fachausnahme und nichts wird gespeichert. Stellt die Geschäftsführung den Antrag, ist er sofort
+     * genehmigt, weil es keine übergeordnete Stelle gibt.
+     */
     @Transactional
     public Abwesenheitsantrag abwesenheitBeantragen(long mitarbeiterId, Rolle rolle, AbwesenheitsDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
         return eingereicht(rolle, neueAbwesenheit(mitarbeiterId, daten, null));
     }
 
-    /** Die alten Werte liest das System aus M2 (FA-M5-03). */
+    /**
+     * Stellt einen Antrag auf Korrektur einer eigenen, abgeschlossenen Buchung (FA-M5-03, US-M5-04).
+     * <p>
+     * Die alten Werte liest das System selbst aus M2 und speichert sie im Antrag. Die Buchung selbst ändert
+     * sich erst mit der Genehmigung.
+     */
     @Transactional
     public Zeitkorrekturantrag zeitkorrekturBeantragen(long mitarbeiterId, Rolle rolle, ZeitkorrekturDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -88,7 +107,12 @@ public class AntragService {
 
     // ---------- Änderung und Storno genehmigter Anträge (UC-M5-10, FA-M5-15) ----------
 
-    /** Änderung einer genehmigten Abwesenheit: neuer, verknüpfter Antrag; das Original bleibt unverändert. */
+    /**
+     * Ändert eine genehmigte Abwesenheit über einen neuen, verknüpften Antrag (FA-M5-15, US-M5-08).
+     * <p>
+     * Der ursprüngliche Antrag bleibt unverändert GENEHMIGT. Erst wenn die Änderung genehmigt ist, ersetzt
+     * M2 die alte Abwesenheit durch die neue.
+     */
     @Transactional
     public Abwesenheitsantrag abwesenheitAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             AbwesenheitsDaten daten) {
@@ -96,7 +120,11 @@ public class AntragService {
         return eingereicht(rolle, neueAbwesenheit(mitarbeiterId, daten, bezugsantragId));
     }
 
-    /** Änderung einer genehmigten Zeitkorrektur derselben Buchung; alte Werte sind der heutige Stand in M2. */
+    /**
+     * Ändert eine genehmigte Zeitkorrektur über einen neuen, verknüpften Antrag für dieselbe Buchung.
+     * <p>
+     * Als alte Werte gilt der heutige Stand der Buchung in M2, also schon mit der ersten Korrektur.
+     */
     @Transactional
     public Zeitkorrekturantrag zeitkorrekturAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             ZeitkorrekturDaten daten) {
@@ -104,7 +132,11 @@ public class AntragService {
         return eingereicht(rolle, neueZeitkorrektur(mitarbeiterId, daten, bezugsantragId));
     }
 
-    /** Storno einer genehmigten Abwesenheit; der Grund steht in der Begründung. */
+    /**
+     * Beantragt das Storno einer genehmigten Abwesenheit (FA-M5-15); der Grund ist Pflicht.
+     * <p>
+     * Die Abwesenheit bleibt bestehen, bis das Storno genehmigt ist.
+     */
     @Transactional
     public Stornoantrag stornoBeantragen(long mitarbeiterId, Rolle rolle, Long bezugsantragId, String grund) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -175,7 +207,12 @@ public class AntragService {
         return antrag;
     }
 
-    /** Rückzug ändert keine Fachdaten; der Antrag bleibt mit Status ZURUECKGEZOGEN erhalten (US-M5-07). */
+    /**
+     * Zieht einen eigenen offenen Antrag zurück (UC-M5-06, US-M5-07).
+     * <p>
+     * Der Antrag wird nicht gelöscht, sondern bleibt mit Status ZURUECKGEZOGEN erhalten. Fachdaten ändern
+     * sich nicht, weil ein offener Antrag noch keine geändert hat.
+     */
     @Transactional
     public void zurueckziehen(long mitarbeiterId, Rolle rolle, long antragId) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -194,7 +231,13 @@ public class AntragService {
                 .toList();
     }
 
-    /** Anträge aller Personen, deren Vorgesetzte die Projektleitung ist, gefiltert (FA-M5-10, US-M5-05). */
+    /**
+     * Anträge aller Personen, deren Vorgesetzte die angemeldete Person ist, gefiltert und neueste zuerst
+     * (FA-M5-10, US-M5-05).
+     * <p>
+     * Nur Projektleitung und Geschäftsführung dürfen die Liste sehen, und jede sieht nur die Anträge ihres
+     * eigenen Teams.
+     */
     @Transactional(readOnly = true)
     public List<AntragAnsicht> zustaendigeAntraege(long projektleitungId, Rolle rolle, AntragFilter filter) {
         AntragRechte.pruefeProjektleitung(rolle);
@@ -208,7 +251,12 @@ public class AntragService {
                 .toList();
     }
 
-    /** Ein Antrag mit allen Prüfdaten; nur für den Eigentümer oder die zuständige Projektleitung. */
+    /**
+     * Ein einzelner Antrag mit allen Prüfdaten (FA-M5-11).
+     * <p>
+     * Sehen dürfen ihn nur die Person, die ihn gestellt hat, und die zuständige Leitung (FA-M5-19). Alle
+     * anderen bekommen „Zugriff verweigert“, auch wenn sie die ID kennen.
+     */
     @Transactional(readOnly = true)
     public AntragAnsicht antrag(long mitarbeiterId, Rolle rolle, long antragId) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -455,6 +503,7 @@ public class AntragService {
         Integer abwesend = null;
         Integer teamgroesse = null;
         boolean sondergenehmigung = false;
+        // Zeitkorrektur: bisherige Werte aus der Buchung (M2), Projektnamen (M3) und Netto des Wunschstands
         if (antrag instanceof Zeitkorrekturantrag korrektur) {
             buchung = buchungsAuskunft.buchung(korrektur.getZeiteintragId()).orElse(null);
             bisherigesProjekt = buchung == null ? null : projektname(buchung.projektId());
@@ -462,12 +511,14 @@ public class AntragService {
             int pause = buchung == null ? 0 : buchung.pausenMinuten();
             netto = (int) Duration.between(korrektur.getNeuerBeginn(), korrektur.getNeuesEnde()).toMinutes() - pause;
         }
+        // Abwesenheit: Urlaubstage laut M2; unbezahlter Urlaub wird als Sondergenehmigung markiert
         if (antrag instanceof Abwesenheitsantrag abwesenheit) {
             if (Antragstyp.von(abwesenheit) == Antragstyp.URLAUB) {
                 urlaubstage = abwesenheitsUebernahme.urlaubstage(abwesenheit.getAntragstellerId(),
                         abwesenheit.getVon(), abwesenheit.getBis());
                 sondergenehmigung = abwesenheit.getUrlaubsart() == Urlaubsart.UNBEZAHLTER_URLAUB;
             }
+            // Wer sonst im Team abwesend ist, ist eine Entscheidungshilfe und geht nur die Projektleitung etwas an.
             if (fuerProjektleitung) {
                 List<MitarbeiterInfo> kollegen = kollegenVon(abwesenheit.getAntragstellerId());
                 teamgroesse = kollegen.size();

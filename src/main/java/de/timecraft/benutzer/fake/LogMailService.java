@@ -8,9 +8,11 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 /**
- * Mail-Versand für den lokalen Start im Profil {@code fake}: Es wird keine E-Mail verschickt,
- * sondern die Mail (mit Einmalpasswort) ins Log geschrieben. Danach meldet die Klasse eine
- * simulierte Zustellung zurück, die die Oberfläche anzeigt (Teamentscheidung).
+ * Mail-Versand für den lokalen Start im Profil {@code fake} (Teamentscheidung).
+ * <p>
+ * Es wird keine E-Mail verschickt, sondern die Mail mit dem Einmalpasswort ins Log geschrieben. So lässt
+ * sich das Zurücksetzen eines Passworts ohne Mailserver ausprobieren: Das Einmalpasswort steht im Log,
+ * und die Oberfläche zeigt eine simulierte Zustellung an.
  *
  * @author Alper Sayar
  */

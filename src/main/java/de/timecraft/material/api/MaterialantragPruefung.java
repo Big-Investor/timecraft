@@ -4,11 +4,15 @@ import de.timecraft.benutzer.api.Rolle;
 import java.util.List;
 
 /**
- * Materialanpassungsanträge (Mehrbedarf) für die gemeinsame Seite "Anträge prüfen" von M5.
- * Die Fachregeln bleiben in M4: Entscheiden darf die verantwortliche Projektleitung des Projekts
- * (Geschäftsführung nicht); die Freigabe erhöht die Soll-Menge und protokolliert sie.
- * Anders als die übrigen Schnittstellen prüft diese die Rechte selbst (Regeln von M4), deshalb
- * werden Person und Rolle übergeben.
+ * Materialanpassungsanträge (Mehrbedarf) für die gemeinsame Seite „Anträge prüfen“ von M5.
+ * <p>
+ * Die Schnittstelle gibt es, damit die Projektleitung alle Anträge an einer Stelle entscheiden kann,
+ * ohne dass M5 auf Service oder Tabellen von M4 zugreift. Die Fachregeln bleiben in M4: Entscheiden darf
+ * die verantwortliche Projektleitung des Projekts (Geschäftsführung nicht); die Freigabe erhöht die
+ * Soll-Menge und protokolliert sie.
+ * <p>
+ * Anders als die übrigen Schnittstellen prüft diese die Rechte selbst (Regeln von M4), deshalb werden
+ * Person und Rolle übergeben.
  *
  * @author Alper Sayar
  */

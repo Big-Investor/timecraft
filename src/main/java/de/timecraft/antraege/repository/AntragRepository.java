@@ -14,7 +14,15 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/** @author Alper Sayar */
+/**
+ * Zugriff auf die Tabelle antrag und ihre Untertabellen.
+ * <p>
+ * Abfragen über die Basisklasse {@code Antrag} liefern auch die Materialanpassungsanträge aus M4, weil
+ * sie in derselben Tabelle stehen. Die Services von M5 filtern sie deshalb über {@code Antragstyp.von}
+ * heraus, wo nur M5-Anträge gemeint sind.
+ *
+ * @author Alper Sayar
+ */
 public interface AntragRepository extends JpaRepository<Antrag, Long> {
 
     List<Antrag> findByAntragstellerIdOrderByEingereichtAmDesc(long antragstellerId);

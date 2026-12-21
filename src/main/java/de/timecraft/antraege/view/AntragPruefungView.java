@@ -36,11 +36,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Seite "Anträge prüfen" nach Mockup "M5 · Anträge prüfen (Leitung)": Filter, Liste der
- * zuständigen Anträge, Details mit allen Prüfdaten, Genehmigen oder Ablehnen
- * (FA-M5-10 bis FA-M5-12). Entscheidung aus der Liste: Antrag anklicken, Knopf drücken.
- * Die Liste enthält auch die Materialanpassungsanträge aus M4 (Schnittstelle MaterialantragPruefung),
- * damit die Projektleitung alle Anträge an einer Stelle entscheidet.
+ * Seite „Anträge prüfen“ nach Mockup „M5 · Anträge prüfen (Leitung)“ (FA-M5-10 bis FA-M5-12).
+ * <p>
+ * Oben stehen die Filter, links die Liste der zuständigen Anträge, rechts die Details mit allen
+ * Prüfdaten. Entschieden wird in zwei Klicks: Antrag anklicken, dann „Genehmigen“ oder „Ablehnen“.
+ * <p>
+ * Die Liste enthält auch die Materialanpassungsanträge aus M4, damit die Projektleitung alle Anträge an
+ * einer Stelle entscheidet. Sie werden über die Schnittstelle von M4 entschieden; dort ist bei einer
+ * Ablehnung ein Kommentar Pflicht.
  *
  * @author Alper Sayar
  */
@@ -183,6 +186,7 @@ public class AntragPruefungView extends VerticalLayout {
         if (ansicht.antrag().getBegruendung() != null) {
             details.add(new Div(new Span("Begründung: " + ansicht.antrag().getBegruendung())));
         }
+        // Offene Anträge lassen sich entscheiden, bei entschiedenen steht, wer wann was entschieden hat.
         if (ansicht.antrag().getStatus() == Antragsstatus.OFFEN) {
             details.add(entscheidungsbereich(ansicht));
         } else if (ansicht.entscheiderName() != null) {

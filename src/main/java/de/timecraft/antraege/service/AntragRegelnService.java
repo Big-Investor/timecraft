@@ -30,10 +30,16 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 /**
- * Fachregeln für Anträge (FA-M5-07): Pflichtfelder, Zeiträume, Überschneidungen und
- * typabhängige Regeln. Wird beim Erstellen, Bearbeiten und vor der Genehmigung aufgerufen.
- * Jeder Verstoß ergibt eine Fachausnahme mit deutscher Meldung; gespeichert wird hier nichts.
- * Rollenrechte prüft der aufrufende Service.
+ * Fachregeln für Anträge (FA-M5-07): Pflichtfelder, Zeiträume, Überschneidungen und typabhängige Regeln.
+ * <p>
+ * Die Regeln laufen beim Erstellen, beim Bearbeiten und noch einmal vor der Genehmigung, weil sich
+ * seitdem etwas geändert haben kann (z. B. eine neue Abwesenheit oder eine geänderte Buchung). Jeder
+ * Verstoß ergibt eine Fachausnahme mit einer verständlichen deutschen Meldung; gespeichert wird hier
+ * nichts (QA-M5-06).
+ * <p>
+ * Daten anderer Module (Personen, Buchungen, Abwesenheiten, Projekte) kommen nur über deren
+ * Schnittstellen. Rollenrechte prüft der aufrufende Service, hier geht es um die fachliche Gültigkeit
+ * und um die Frage, ob eine Buchung oder ein Bezugsantrag der Person gehört.
  *
  * @author Alper Sayar
  */
@@ -64,7 +70,12 @@ public class AntragRegelnService {
         this.clock = clock;
     }
 
-    /** Prüft einen Antrag vollständig; wirft beim ersten Verstoß eine Fachausnahme. */
+    /**
+     * Prüft einen Antrag vollständig; beim ersten Verstoß kommt eine Fachausnahme.
+     * <p>
+     * Zuerst gelten die gemeinsamen Regeln (Antragsteller, Länge der Begründung), danach die Regeln des
+     * jeweiligen Typs. Anträge anderer Module prüft M5 nicht.
+     */
     public void pruefe(Antrag antrag) {
         pruefeAntragsteller(antrag.getAntragstellerId());
         pruefeTextlaenge(antrag.getBegruendung(), "Die Begründung");
@@ -79,7 +90,12 @@ public class AntragRegelnService {
         }
     }
 
-    /** Zuständig ist der Vorgesetzte des Antragstellers (Teamentscheidung). */
+    /**
+     * Ist diese Person für die Anträge des Antragstellers zuständig?
+     * <p>
+     * Zuständig ist die Vorgesetzte des Antragstellers (Teamentscheidung): bei Mitarbeitern eine
+     * Projektleitung, bei einer Projektleitung die Geschäftsführung.
+     */
     public boolean istZustaendig(long entscheiderId, long antragstellerId) {
         return mitarbeiterAuskunft.finde(antragstellerId)
                 .map(MitarbeiterInfo::vorgesetzterId)
@@ -164,6 +180,7 @@ public class AntragRegelnService {
      * Überschneidungen und bei Urlaub die Urlaubstage.
      */
     private void pruefeAbwesenheit(Abwesenheitsantrag antrag) {
+        // Pflichtfelder: Art, bei Urlaub die Urlaubsart, Beginn und Ende
         if (antrag.getArt() == null) {
             throw new FachlicheException("Bitte wählen Sie die Art der Abwesenheit.");
         }
@@ -179,6 +196,7 @@ public class AntragRegelnService {
         if (antrag.getBis().isBefore(antrag.getVon())) {
             throw new FachlicheException("Das Ende darf nicht vor dem Beginn liegen.");
         }
+        // Bei einer Änderung: Der ursprüngliche Antrag muss genehmigt sein und dieselbe Art haben
         Abwesenheitsantrag bezug = null;
         if (antrag.getBezugsantragId() != null) {
             bezug = (Abwesenheitsantrag) genehmigterBezug(antrag, Abwesenheitsantrag.class,
@@ -188,6 +206,7 @@ public class AntragRegelnService {
                         "Eine Änderung muss dieselbe Art der Abwesenheit wie der ursprüngliche Antrag haben.");
             }
         }
+        // Überschneidungen mit eigenen Anträgen (M5) und mit eingetragenen Abwesenheiten (M2)
         pruefeEigeneUeberschneidung(antrag, bezug);
         pruefeUeberschneidungInZeiterfassung(antrag, bezug);
         if (antrag.getArt() == AbwesenheitsArt.URLAUB) {
@@ -248,6 +267,7 @@ public class AntragRegelnService {
         if (!zaehltGegenAnspruch(antrag)) {
             return;
         }
+        // Der Antrag selbst (beim Bearbeiten) und der geänderte Bezugsantrag dürfen nicht doppelt abgezogen werden.
         List<Long> ohneAntraege = ohneLeere(antrag.getId(), bezug == null ? null : bezug.getId());
         for (int jahr = antrag.getVon().getYear(); jahr <= antrag.getBis().getYear(); jahr++) {
             int rest = resturlaub(mitarbeiterId, jahr, ohneAntraege);
@@ -268,6 +288,7 @@ public class AntragRegelnService {
     private void pruefeZeitkorrektur(Zeitkorrekturantrag antrag) {
         long mitarbeiterId = antrag.getAntragstellerId();
         BuchungInfo buchung = korrigierbareBuchung(mitarbeiterId, antrag.getZeiteintragId());
+        // Neue Werte: vollständig, Ende nach Beginn, nicht in der Zukunft
         if (antrag.getNeuerBeginn() == null || antrag.getNeuesEnde() == null || antrag.getNeuerStandort() == null) {
             throw new FachlicheException("Bitte geben Sie Beginn, Ende und Standort an.");
         }
@@ -277,11 +298,13 @@ public class AntragRegelnService {
         if (antrag.getNeuesEnde().isAfter(clock.instant())) {
             throw new FachlicheException("Die gewünschten Zeiten dürfen nicht in der Zukunft liegen.");
         }
+        // Die alten Werte im Antrag müssen noch zur Buchung passen, sonst hat sie inzwischen jemand geändert.
         if (!buchung.beginn().equals(antrag.getAlterBeginn()) || !buchung.ende().equals(antrag.getAltesEnde())
                 || buchung.standort() != antrag.getAlterStandort()) {
             throw new FachlicheException(
                     "Die Buchung wurde inzwischen geändert. Bitte ziehen Sie den Antrag zurück und stellen Sie ihn neu.");
         }
+        // Ein Antrag ohne jede Änderung ergibt keinen Sinn (US-M5-04: mindestens ein Wert weicht ab).
         if (antrag.getNeuerBeginn().equals(buchung.beginn()) && antrag.getNeuesEnde().equals(buchung.ende())
                 && antrag.getNeuerStandort() == buchung.standort()
                 && Objects.equals(antrag.getNeuesProjektId(), buchung.projektId())) {
@@ -290,6 +313,7 @@ public class AntragRegelnService {
         pruefeZielprojekt(mitarbeiterId, antrag.getNeuesProjektId(), buchung.projektId());
         pruefeUeberschneidungMitBuchungen(antrag);
         pruefeOffeneZeitkorrektur(antrag);
+        // Bei einer Änderung muss der ursprüngliche Antrag dieselbe Buchung betreffen.
         if (antrag.getBezugsantragId() != null) {
             Zeitkorrekturantrag bezug = (Zeitkorrekturantrag) genehmigterBezug(antrag, Zeitkorrekturantrag.class,
                     "Eine Änderung muss denselben Antragstyp wie der ursprüngliche Antrag haben.");

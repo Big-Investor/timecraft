@@ -22,8 +22,11 @@ import jakarta.annotation.security.RolesAllowed;
 import java.util.List;
 
 /**
- * Seite "Neuer Antrag" nach Mockup "M5 · Antrag erstellen": links das Formular, rechts die
- * eigenen Anträge mit Status, Entscheidung und Hinweis (FA-M5-08, FA-M5-09, FA-M5-18).
+ * Seite „Neuer Antrag“ nach Mockup „M5 · Antrag erstellen“ (FA-M5-08, FA-M5-09, FA-M5-18).
+ * <p>
+ * Links steht das {@link AntragFormular}, rechts die Liste „Meine Anträge“ mit Status, Entscheidung und
+ * Hinweis der Projektleitung. Offene Anträge lassen sich dort bearbeiten oder zurückziehen. Nach jedem
+ * Absenden lädt die Seite die Liste neu.
  *
  * @author Alper Sayar
  */
@@ -87,10 +90,12 @@ public class AntragListeView extends HorizontalLayout {
     private static String untertitel(AntragAnsicht ansicht) {
         String eingereicht = (ansicht.typ() == Antragstyp.KRANKHEIT ? "gemeldet " : "eingereicht ")
                 + AntragTexte.tag(ansicht.antrag().getEingereichtAm()).format(AntragTexte.DATUM);
+        // Noch nicht entschieden: nur das Datum der Einreichung
         if (ansicht.antrag().getStatus() == Antragsstatus.OFFEN
                 || ansicht.antrag().getStatus() == Antragsstatus.ZURUECKGEZOGEN) {
             return eingereicht;
         }
+        // Entschieden: der Hinweis der Projektleitung, sonst wer entschieden hat (FA-M5-18)
         String hinweis = ansicht.antrag().getEntscheidungshinweis();
         if (hinweis != null) {
             return "„" + hinweis + "“";
