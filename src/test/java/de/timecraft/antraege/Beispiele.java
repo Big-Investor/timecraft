@@ -20,8 +20,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Testdaten fuer M5: feste Uhr (Freitag, 27.11.2026, 09:00 Uhr in Berlin) und die Personen, die die
- * Mocks fuer M1 und M2 liefern. Jonas (Mitarbeiter) hat Lena (Projektleitung) als Vorgesetzte.
+ * Testdaten für M5: eine feste Uhr (ein Freitag um 09:00 Uhr in Berlin) und die Personen, die die
+ * Mocks für M1 und M2 liefern. Jonas (Mitarbeiter) hat Lena (Projektleitung) als Vorgesetzte.
  *
  * @author Alper Sayar
  */

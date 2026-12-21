@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * Seite "Neuer Antrag" nach Mockup "M5 · Antrag erstellen": links das Formular, rechts die
- * eigenen Antraege mit Status, Entscheidung und Hinweis (FA-M5-08, FA-M5-09, FA-M5-18).
+ * eigenen Anträge mit Status, Entscheidung und Hinweis (FA-M5-08, FA-M5-09, FA-M5-18).
  *
  * @author Alper Sayar
  */
@@ -51,6 +51,7 @@ public class AntragListeView extends HorizontalLayout {
         aktualisieren();
     }
 
+    /** Lädt die eigenen Anträge neu und baut die Liste „Meine Anträge“ auf. */
     private void aktualisieren() {
         liste.removeAll();
         try {
@@ -64,6 +65,7 @@ public class AntragListeView extends HorizontalLayout {
         }
     }
 
+    /** Ein Eintrag der Liste: Titel, Status und zweite Zeile. Offene Anträge bekommen „Bearbeiten“ und „Zurückziehen“. */
     private Div eintrag(AntragAnsicht ansicht) {
         Span titel = new Span(AntragTexte.titel(ansicht));
         titel.getStyle().set("font-weight", "700");
@@ -81,7 +83,7 @@ public class AntragListeView extends HorizontalLayout {
         return eintrag;
     }
 
-    /** Zweite Zeile wie im Mockup: Einreichung, Aenderung bei Zeitkorrekturen, Entscheider oder Hinweis. */
+    /** Zweite Zeile wie im Mockup: Einreichung, Änderung bei Zeitkorrekturen, Entscheider oder Hinweis. */
     private static String untertitel(AntragAnsicht ansicht) {
         String eingereicht = (ansicht.typ() == Antragstyp.KRANKHEIT ? "gemeldet " : "eingereicht ")
                 + AntragTexte.tag(ansicht.antrag().getEingereichtAm()).format(AntragTexte.DATUM);
@@ -100,6 +102,7 @@ public class AntragListeView extends HorizontalLayout {
         return entschieden;
     }
 
+    /** Zieht einen eigenen offenen Antrag zurück und lädt die Liste neu. */
     private void zurueckziehen(AntragAnsicht ansicht) {
         try {
             service.zurueckziehen(sitzung.mitarbeiterId(), sitzung.rolle(), ansicht.antrag().getId());

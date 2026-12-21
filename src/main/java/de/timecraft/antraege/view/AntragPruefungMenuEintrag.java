@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Menuepunkt "Anträge prüfen" nur fuer die Projektleitung (Gruppe ab 300, Vorschlag aus dem Geruest-Status).
+ * Menüpunkt "Anträge prüfen" nur für die Projektleitung (Gruppe ab 300, Vorschlag aus dem Gerüst-Status).
  *
  * @author Alper Sayar
  */

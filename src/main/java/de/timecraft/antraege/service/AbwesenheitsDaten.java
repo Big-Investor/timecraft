@@ -5,7 +5,7 @@ import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 import java.time.LocalDate;
 
 /**
- * Eingaben fuer Urlaub, Krankheit oder sonstige Abwesenheit; urlaubsart nur bei Urlaub.
+ * Eingaben für Urlaub, Krankheit oder sonstige Abwesenheit; urlaubsart nur bei Urlaub.
  *
  * @author Alper Sayar
  */

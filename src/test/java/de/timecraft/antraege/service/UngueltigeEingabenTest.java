@@ -26,8 +26,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * QA-M5-06 (Negativtest): Ungültige Eingaben erzeugen verständliche Hinweise ohne Teilspeicherung.
- * Jonas hat 2026 einen Urlaubsanspruch von 5 Tagen (M1 und M2 sind Mockito-Mocks, siehe M5Testumgebung).
- * Montag 07.12. bis Freitag 11.12. sind genau 5 Arbeitstage.
+ * Jonas hat im Jahr einen Urlaubsanspruch von 5 Tagen (M1 und M2 sind Mockito-Mocks, siehe M5Testumgebung).
+ * Eine Woche von Montag bis Freitag sind genau 5 Arbeitstage.
  *
  * @author Alper Sayar
  */

@@ -21,7 +21,7 @@ public interface AntragRepository extends JpaRepository<Antrag, Long> {
 
     List<Antrag> findByAntragstellerIdInOrderByEingereichtAmDesc(Collection<Long> antragstellerIds);
 
-    /** Folgeantraege (Aenderung oder Storno) zu einem Antrag. */
+    /** Folgeanträge (Änderung oder Storno) zu einem Antrag. */
     List<Antrag> findByBezugsantragId(long bezugsantragId);
 
     /** Liest den Antrag und sperrt die Zeile bis zum Ende der Transaktion (gegen doppelte Entscheidungen). */
@@ -29,13 +29,14 @@ public interface AntragRepository extends JpaRepository<Antrag, Long> {
     @Query("select a from Antrag a where a.id = :id")
     Optional<Antrag> findeZumAendern(@Param("id") long id);
 
-    /** Abwesenheitsantraege einer Person mit diesen Status, die den Zeitraum [von, bis] beruehren. */
+    /** Abwesenheitsanträge einer Person mit diesen Status, die den Zeitraum [von, bis] berühren. */
     @Query("select a from Abwesenheitsantrag a where a.antragstellerId = :mitarbeiterId"
             + " and a.status in :status and a.von <= :bis and a.bis >= :von")
     List<Abwesenheitsantrag> findeAbwesenheiten(@Param("mitarbeiterId") long mitarbeiterId,
             @Param("status") Collection<Antragsstatus> status,
             @Param("von") LocalDate von, @Param("bis") LocalDate bis);
 
+    /** Zeitkorrekturen einer Buchung mit diesem Status (für die Regel „höchstens ein offener Antrag je Buchung“). */
     @Query("select z from Zeitkorrekturantrag z where z.zeiteintragId = :zeiteintragId and z.status = :status")
     List<Zeitkorrekturantrag> findeZeitkorrekturen(@Param("zeiteintragId") long zeiteintragId,
             @Param("status") Antragsstatus status);

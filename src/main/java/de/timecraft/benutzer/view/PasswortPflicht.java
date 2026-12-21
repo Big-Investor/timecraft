@@ -28,12 +28,14 @@ public class PasswortPflicht implements VaadinServiceInitListener {
         this.sitzung = sitzung;
     }
 
+    /** Hängt sich in jedes neue Browserfenster ein, damit vor jedem Seitenwechsel geprüft wird. */
     @Override
     public void serviceInit(ServiceInitEvent ereignis) {
         ereignis.getSource().addUIInitListener(
                 neuesFenster -> neuesFenster.getUI().addBeforeEnterListener(this::vorDemSeitenwechsel));
     }
 
+    /** Leitet auf „Passwort festlegen“ um, solange die Person noch kein eigenes Passwort hat. */
     private void vorDemSeitenwechsel(BeforeEnterEvent ereignis) {
         if (mussUmleiten(ereignis.getNavigationTarget())) {
             ereignis.forwardTo(PasswortFestlegenView.class);

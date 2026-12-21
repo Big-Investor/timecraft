@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Deutsche Anzeigetexte und Status-Kennzeichen fuer die Views von M5 (nur Darstellung, keine Fachregeln).
+ * Deutsche Anzeigetexte und Status-Kennzeichen für die Views von M5 (nur Darstellung, keine Fachregeln).
  *
  * @author Alper Sayar
  */
@@ -33,12 +33,12 @@ final class AntragTexte {
     private AntragTexte() {
     }
 
-    /** Typ fuer die Auswahl im Formular; Storno steht dort fuer "Aenderung / Storno". */
+    /** Typ für die Auswahl im Formular; Storno steht dort für "Änderung / Storno". */
     static String auswahlname(Antragstyp typ) {
         return typ == Antragstyp.STORNO ? "Änderung / Storno" : typ.bezeichnung();
     }
 
-    /** Kurztitel wie "Urlaub · 26.–30.10." oder "Zeitkorrektur · 19.10.". */
+    /** Kurztitel aus Antragstyp und Zeitraum (Tag und Monat), wie im Mockup „Antrag erstellen“. */
     static String titel(AntragAnsicht ansicht) {
         String typ = ansicht.typ().bezeichnung();
         if (ansicht.antrag().getBezugsantragId() != null && ansicht.typ() != Antragstyp.STORNO) {
@@ -48,6 +48,10 @@ final class AntragTexte {
         return zeitraum.isEmpty() ? typ : typ + " · " + zeitraum;
     }
 
+    /**
+     * Zeitraum eines Antrags: bei Abwesenheit von–bis, bei Zeitkorrektur der Tag der Buchung, bei Storno
+     * der Zeitraum des Bezugsantrags.
+     */
     static String zeitraum(Antrag antrag, Antrag bezug) {
         if (antrag instanceof Abwesenheitsantrag abwesenheit) {
             return zeitraum(abwesenheit.getVon(), abwesenheit.getBis());
@@ -58,7 +62,7 @@ final class AntragTexte {
         return bezug == null ? "" : zeitraum(bezug, null);
     }
 
-    /** Wichtigste Aenderung einer Zeitkorrektur, z. B. "Ende 15:15 → 15:45" (Mockup "Meine Anträge"). */
+    /** Wichtigste Änderung einer Zeitkorrektur, z. B. "Ende 15:15 → 15:45" (Mockup "Meine Anträge"). */
     static String korrektur(Zeitkorrekturantrag korrektur) {
         if (!korrektur.getNeuesEnde().equals(korrektur.getAltesEnde())) {
             return "Ende " + uhrzeit(korrektur.getAltesEnde()) + " → " + uhrzeit(korrektur.getNeuesEnde());
@@ -72,6 +76,7 @@ final class AntragTexte {
         return "Projekt geändert";
     }
 
+    /** Kurzer Zeitraum wie im Mockup: ein einzelner Tag, Tage im selben Monat oder über den Monatswechsel. */
     static String zeitraum(LocalDate von, LocalDate bis) {
         if (von.equals(bis)) {
             return von.format(TAG_MONAT);
@@ -82,12 +87,12 @@ final class AntragTexte {
         return von.format(TAG_MONAT) + "–" + bis.format(TAG_MONAT);
     }
 
-    /** Status als farbiges Kennzeichen (Lumo-Badge). Fuer den Antragsteller heisst OFFEN "beantragt". */
+    /** Status als farbiges Kennzeichen (Lumo-Badge). Für den Antragsteller heißt OFFEN "beantragt". */
     static Span statusKennzeichen(AntragAnsicht ansicht, boolean sichtDesAntragstellers) {
         return statusKennzeichen(ansicht.antrag().getStatus(), statustext(ansicht, sichtDesAntragstellers));
     }
 
-    /** Kennzeichen mit eigenem Text, z. B. fuer Materialantraege aus M4 in der Pruefansicht. */
+    /** Kennzeichen mit eigenem Text, z. B. für Materialanträge aus M4 in der Prüfansicht. */
     static Span statusKennzeichen(Antragsstatus status, String text) {
         Span kennzeichen = new Span(text);
         kennzeichen.getElement().getThemeList().add("badge");
@@ -100,6 +105,7 @@ final class AntragTexte {
         return kennzeichen;
     }
 
+    /** Text zum Status. Für den Antragsteller heißt „offen“ noch „beantragt“, eine genehmigte Krankmeldung „bestätigt“. */
     static String statustext(AntragAnsicht ansicht, boolean sichtDesAntragstellers) {
         return switch (ansicht.antrag().getStatus()) {
             case OFFEN -> sichtDesAntragstellers ? "beantragt" : "offen";
@@ -109,7 +115,7 @@ final class AntragTexte {
         };
     }
 
-    /** Menge mit Einheit ohne unnoetige Nachkommastellen, z. B. "2,5 m²". */
+    /** Menge mit Einheit ohne unnötige Nachkommastellen, z. B. "2,5 m²". */
     static String menge(BigDecimal menge, String einheit) {
         NumberFormat format = NumberFormat.getNumberInstance(Locale.GERMANY);
         format.setMaximumFractionDigits(2);
@@ -124,6 +130,7 @@ final class AntragTexte {
         return format.format(betrag) + " €";
     }
 
+    /** Standort auf Deutsch, „–“ wenn keiner angegeben ist. */
     static String standort(Standort standort) {
         if (standort == null) {
             return "–";
@@ -135,6 +142,7 @@ final class AntragTexte {
         };
     }
 
+    /** Minuten als Stunden:Minuten, „–“ wenn nichts angegeben ist. */
     static String dauer(Integer minuten) {
         if (minuten == null) {
             return "–";
@@ -142,14 +150,17 @@ final class AntragTexte {
         return minuten / 60 + ":" + String.format("%02d", Math.abs(minuten % 60));
     }
 
+    /** Kalendertag eines Zeitpunkts in Berlin. */
     static LocalDate tag(Instant zeitpunkt) {
         return LocalDate.ofInstant(zeitpunkt, ZONE);
     }
 
+    /** Uhrzeit eines Zeitpunkts in Berlin, z. B. 14:30. */
     static String uhrzeit(Instant zeitpunkt) {
         return zeitpunkt.atZone(ZONE).format(UHRZEIT);
     }
 
+    /** Datum und Uhrzeit eines Zeitpunkts in Berlin. */
     static String datumUhrzeit(Instant zeitpunkt) {
         return zeitpunkt.atZone(ZONE).format(DATUM_UHRZEIT);
     }

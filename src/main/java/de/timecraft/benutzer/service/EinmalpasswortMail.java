@@ -41,6 +41,7 @@ public record EinmalpasswortMail(String empfaenger, String betreff, String text)
                 && !adresse.contains(" ");
     }
 
+    /** Fehlende oder ungültige Adresse ergibt eine verständliche Meldung, es wird keine Mail erstellt. */
     private static void pruefeAdresse(String adresse) {
         if (adresse == null || adresse.isBlank()) {
             throw new FachlicheException("Für diesen Mitarbeiter ist keine E-Mail-Adresse hinterlegt.");

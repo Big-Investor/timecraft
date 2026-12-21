@@ -37,10 +37,10 @@ import java.util.List;
 
 /**
  * Seite "Anträge prüfen" nach Mockup "M5 · Anträge prüfen (Leitung)": Filter, Liste der
- * zustaendigen Antraege, Details mit allen Pruefdaten, Genehmigen oder Ablehnen
- * (FA-M5-10 bis FA-M5-12). Entscheidung aus der Liste: Antrag anklicken, Knopf druecken.
- * Die Liste enthaelt auch die Materialanpassungsantraege aus M4 (Schnittstelle MaterialantragPruefung),
- * damit die Projektleitung alle Antraege an einer Stelle entscheidet.
+ * zuständigen Anträge, Details mit allen Prüfdaten, Genehmigen oder Ablehnen
+ * (FA-M5-10 bis FA-M5-12). Entscheidung aus der Liste: Antrag anklicken, Knopf drücken.
+ * Die Liste enthält auch die Materialanpassungsanträge aus M4 (Schnittstelle MaterialantragPruefung),
+ * damit die Projektleitung alle Anträge an einer Stelle entscheidet.
  *
  * @author Alper Sayar
  */
@@ -87,6 +87,7 @@ public class AntragPruefungView extends VerticalLayout {
         aktualisieren(null);
     }
 
+    /** Auswahllisten für Typ, Status und Mitarbeiter; jede Änderung lädt die Liste neu. Vorausgewählt ist „offen“. */
     private void filterEinrichten() {
         typ.setLabel("Typ");
         typ.setItems(Antragstyp.values());
@@ -115,6 +116,7 @@ public class AntragPruefungView extends VerticalLayout {
         bis.addValueChangeListener(ereignis -> aktualisieren(null));
     }
 
+    /** Lädt die gefilterte Liste neu. Ist {@code auswahl} gesetzt, bleibt dieser Antrag ausgewählt. */
     private void aktualisieren(Long auswahl) {
         try {
             MitarbeiterInfo person = mitarbeiter.getValue();
@@ -129,6 +131,7 @@ public class AntragPruefungView extends VerticalLayout {
         }
     }
 
+    /** Ein Eintrag der linken Liste: Typ, Datum, Antragsteller und Zeitraum, bei Bedarf der Hinweis zum Team. */
     private Component listeneintrag(Pruefeintrag eintrag) {
         if (eintrag.istMaterial()) {
             return materialListeneintrag(eintrag);
@@ -155,6 +158,10 @@ public class AntragPruefungView extends VerticalLayout {
         return inhalt;
     }
 
+    /**
+     * Rechte Seite mit allen Prüfdaten. Offene Anträge bekommen das Hinweisfeld und die Knöpfe, entschiedene
+     * zeigen die Entscheidung.
+     */
     private void detailsZeigen(Pruefeintrag eintrag) {
         details.removeAll();
         details.setVisible(eintrag != null);
@@ -186,7 +193,7 @@ public class AntragPruefungView extends VerticalLayout {
         }
     }
 
-    /** Typabhaengige Pruefdaten (US-M5-05: "Typabhaengige Pruefdaten werden angezeigt"). */
+    /** Typabhängige Prüfdaten (US-M5-05: "Typabhängige Prüfdaten werden angezeigt"). */
     private Component pruefdaten(AntragAnsicht ansicht) {
         if (ansicht.antrag() instanceof Zeitkorrekturantrag korrektur) {
             return vergleichstabelle(korrektur, ansicht);
@@ -221,6 +228,7 @@ public class AntragPruefungView extends VerticalLayout {
         return tabelle;
     }
 
+    /** Tabelle „Bisher – Gewünscht“ einer Zeitkorrektur wie im Mockup. */
     private Grid<Vergleich> vergleichstabelle(Zeitkorrekturantrag korrektur, AntragAnsicht ansicht) {
         BuchungInfo buchung = ansicht.buchung();
         List<Vergleich> zeilen = List.of(
@@ -245,6 +253,7 @@ public class AntragPruefungView extends VerticalLayout {
         return tabelle;
     }
 
+    /** Hinweisfeld und die Knöpfe „Ablehnen“ und „Genehmigen“. */
     private Component entscheidungsbereich(AntragAnsicht ansicht) {
         TextArea hinweis = new TextArea("Entscheidungshinweis (optional)");
         hinweis.setPlaceholder("z. B. Grund für eine Ablehnung");
@@ -261,6 +270,7 @@ public class AntragPruefungView extends VerticalLayout {
         return new Div(hinweis, knoepfe);
     }
 
+    /** Genehmigt oder lehnt ab und lädt die Liste neu; der Antrag bleibt ausgewählt. */
     private void entscheiden(long antragId, boolean genehmigt, String hinweis) {
         try {
             if (genehmigt) {
@@ -276,8 +286,9 @@ public class AntragPruefungView extends VerticalLayout {
         }
     }
 
-    // ---------- Materialanpassungsantraege aus M4 ----------
+    // ---------- Materialanpassungsanträge aus M4 ----------
 
+    /** Listeneintrag eines Materialantrags: Antragsteller, Projekt und zusätzliche Menge. */
     private Component materialListeneintrag(Pruefeintrag eintrag) {
         MaterialantragInfo material = eintrag.material();
         Span titel = new Span(Antragstyp.MATERIALANPASSUNG.bezeichnung());
@@ -291,6 +302,7 @@ public class AntragPruefungView extends VerticalLayout {
         return new Div(kopf, new Div(new Span(zeile)));
     }
 
+    /** Prüfdaten eines Materialantrags: Mengen vorher und nachher, Kostendifferenz und Begründung. */
     private void materialDetailsZeigen(Pruefeintrag eintrag) {
         MaterialantragInfo material = eintrag.material();
         H3 titel = new H3(Antragstyp.MATERIALANPASSUNG.bezeichnung() + " · " + eintrag.antragstellerName());
@@ -326,7 +338,7 @@ public class AntragPruefungView extends VerticalLayout {
         }
     }
 
-    /** Bei Materialantraegen verlangt M4 fuer die Ablehnung einen Kommentar. */
+    /** Bei Materialanträgen verlangt M4 für die Ablehnung einen Kommentar. */
     private Component materialEntscheidungsbereich(long antragId) {
         TextArea kommentar = new TextArea("Entscheidungshinweis (Pflicht bei Ablehnung)");
         kommentar.setPlaceholder("z. B. Grund für eine Ablehnung");
@@ -342,6 +354,7 @@ public class AntragPruefungView extends VerticalLayout {
         return new Div(kommentar, knoepfe);
     }
 
+    /** Entscheidet einen Materialantrag über die Schnittstelle von M4 und lädt die Liste neu. */
     private void materialEntscheiden(long antragId, boolean genehmigt, String kommentar) {
         try {
             if (genehmigt) {
@@ -357,11 +370,13 @@ public class AntragPruefungView extends VerticalLayout {
         }
     }
 
+    /** Satz wie im Mockup: wie viele Teammitglieder im Zeitraum schon abwesend sind. */
     private static String teamhinweis(AntragAnsicht ansicht) {
         return "Im Zeitraum sind bereits " + ansicht.abwesendImTeam() + " von " + ansicht.teamgroesse()
                 + " Teammitgliedern abwesend.";
     }
 
+    /** Status in Kleinbuchstaben für Filter und Kennzeichen. */
     private static String statusname(Antragsstatus status) {
         return switch (status) {
             case OFFEN -> "offen";

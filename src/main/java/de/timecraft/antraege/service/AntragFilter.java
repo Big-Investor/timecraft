@@ -13,6 +13,7 @@ import java.time.LocalDate;
  */
 public record AntragFilter(Antragstyp typ, Antragsstatus status, Long mitarbeiterId, LocalDate von, LocalDate bis) {
 
+    /** Filter ohne Einschränkung: alle zuständigen Anträge. */
     public static AntragFilter alle() {
         return new AntragFilter(null, null, null, null, null);
     }

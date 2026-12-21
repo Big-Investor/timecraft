@@ -12,8 +12,8 @@ import java.time.Instant;
 
 /**
  * Antrag auf Korrektur einer abgeschlossenen Buchung (Tabelle zeitkorrekturantrag).
- * Die alten Werte liest das System beim Erstellen aus M2; die neuen Werte sind der gewuenschte
- * Stand der Buchung. Buchung und Projekt sind nur IDs (gehoeren M2 bzw. M3).
+ * Die alten Werte liest das System beim Erstellen aus M2; die neuen Werte sind der gewünschte
+ * Stand der Buchung. Buchung und Projekt sind nur IDs (gehören M2 bzw. M3).
  *
  * @author Alper Sayar
  */
@@ -26,7 +26,7 @@ public class Zeitkorrekturantrag extends Antrag {
     @Column(name = "zeiteintrag_id", nullable = false)
     private long zeiteintragId;
 
-    /** Gewuenschtes Projekt; null heisst: Buchung ohne Projekt. */
+    /** Gewünschtes Projekt; null heißt: Buchung ohne Projekt. */
     @Column(name = "neues_projekt_id")
     private Long neuesProjektId;
 

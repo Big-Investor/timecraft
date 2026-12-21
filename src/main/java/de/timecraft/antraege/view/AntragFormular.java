@@ -37,8 +37,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Formular "Neuer Antrag" (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ waehlen, passende Felder
- * erfassen, absenden. Ruft nur den AntragService auf; alle Pruefungen macht der Service.
+ * Formular "Neuer Antrag" (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ wählen, passende Felder
+ * erfassen, absenden. Ruft nur den AntragService auf; alle Prüfungen macht der Service.
  *
  * @author Alper Sayar
  */
@@ -77,7 +77,7 @@ public class AntragFormular extends Div {
     /** Antrag, der gerade bearbeitet wird; null bei einem neuen Antrag. */
     private AntragAnsicht inBearbeitung;
 
-    /** Aktive Projekte der Person fuer die Auswahl "Projekt" (einmal beim Oeffnen geladen). */
+    /** Aktive Projekte der Person für die Auswahl "Projekt" (einmal beim Öffnen geladen). */
     private List<ProjektInfo> projekte = List.of();
 
     public AntragFormular(AntragService service, AktuelleSitzung sitzung, Runnable nachSpeichern) {
@@ -96,7 +96,7 @@ public class AntragFormular extends Div {
         zuruecksetzen();
     }
 
-    /** Laedt einen eigenen offenen Antrag zum Bearbeiten; der Typ bleibt dabei fest. */
+    /** Lädt einen eigenen offenen Antrag zum Bearbeiten; der Typ bleibt dabei fest. */
     public void bearbeiten(AntragAnsicht ansicht) {
         inBearbeitung = ansicht;
         typ.setValue(ansicht.typ());
@@ -115,6 +115,7 @@ public class AntragFormular extends Div {
 
     // ---------- Aufbau ----------
 
+    /** Richtet Beschriftungen, Auswahllisten und die Reaktionen der Felder einmal ein. */
     private void felderEinrichten() {
         typ.setItems(Antragstyp.ZEITKORREKTUR, Antragstyp.URLAUB, Antragstyp.KRANKHEIT,
                 Antragstyp.SONSTIGE_ABWESENHEIT, Antragstyp.STORNO);
@@ -152,6 +153,7 @@ public class AntragFormular extends Div {
         vorschau.getElement().getThemeList().add("badge");
     }
 
+    /** Leert das Formular für einen neuen Antrag; Urlaub ist vorausgewählt. */
     private void zuruecksetzen() {
         inBearbeitung = null;
         typ.setReadOnly(false);
@@ -172,7 +174,7 @@ public class AntragFormular extends Div {
         felderZeigen();
     }
 
-    /** Zeigt je nach Typ (und bei Aenderung/Storno je nach Bezug und Aktion) die passenden Felder (FA-M5-02). */
+    /** Zeigt je nach Typ (und bei Änderung/Storno je nach Bezug und Aktion) die passenden Felder (FA-M5-02). */
     private void felderZeigen() {
         felder.removeAll();
         Antragstyp gewaehlt = typ.getValue();
@@ -197,6 +199,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Von und Bis, bei Urlaub zusätzlich die Urlaubsart und die Anzeige der Urlaubstage. */
     private void abwesenheitsfelderZeigen(boolean urlaub) {
         if (urlaub) {
             felder.add(zeile(urlaubsart, von, bis), vorschau);
@@ -206,6 +209,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Buchung wählen (nur bei einem neuen Antrag), dann Beginn, Ende, Standort und Projekt. */
     private void zeitkorrekturfelderZeigen(boolean buchungWaehlbar) {
         if (buchungWaehlbar && inBearbeitung == null) {
             felder.add(zeile(tag, buchung));
@@ -213,6 +217,10 @@ public class AntragFormular extends Div {
         felder.add(bisher, zeile(beginn, ende), zeile(standort, projekt));
     }
 
+    /**
+     * Genehmigten Antrag wählen, dann „Ändern“ oder „Stornieren“. Bei „Ändern“ erscheinen die Felder des
+     * ursprünglichen Antragstyps.
+     */
     private void aenderungsfelderZeigen() {
         if (inBearbeitung != null) {
             felder.add(new Span("Storno zu: " + AntragTexte.zeitraum(inBearbeitung.bezugsantrag(), null)));
@@ -238,7 +246,7 @@ public class AntragFormular extends Div {
 
     // ---------- Reaktionen auf Eingaben ----------
 
-    /** Beim Wechsel auf "Aenderung / Storno" die genehmigten Antraege laden, sonst die Auswahl leeren. */
+    /** Beim Wechsel auf "Änderung / Storno" die genehmigten Anträge laden, sonst die Auswahl leeren. */
     private void typGewechselt() {
         if (typ.getValue() == Antragstyp.STORNO && inBearbeitung == null) {
             try {
@@ -263,7 +271,7 @@ public class AntragFormular extends Div {
     }
 
     /**
-     * Stornieren gibt es nur fuer Abwesenheiten (Entscheidung Alper Sayar, 27.11.2026). Die Aktion ist mit
+     * Stornieren gibt es nur für Abwesenheiten (Entscheidung Alper Sayar). Die Aktion ist mit
      * "Ändern" vorbelegt, damit nie unbeabsichtigt ein Storno entsteht.
      */
     private void bezugUebernehmen(AntragAnsicht gewaehlt) {
@@ -280,6 +288,7 @@ public class AntragFormular extends Div {
         felderZeigen();
     }
 
+    /** Lädt die abgeschlossenen Buchungen des gewählten Tages. */
     private void buchungenLaden() {
         try {
             buchung.setItems(service.buchungenAmTag(sitzung.mitarbeiterId(), sitzung.rolle(), tag.getValue()));
@@ -288,6 +297,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Zeigt die bisherigen Werte der gewählten Buchung und trägt sie als Vorschlag in die Felder ein. */
     private void buchungUebernehmen(BuchungInfo gewaehlt) {
         if (gewaehlt == null) {
             bisher.setText("");
@@ -302,7 +312,7 @@ public class AntragFormular extends Div {
                 .filter(info -> Objects.equals(info.projektId(), gewaehlt.projektId())).findFirst().orElse(null));
     }
 
-    /** Werte einer Zeitkorrektur (Bearbeiten oder Aenderung) ins Formular; die Buchung ist dann fest. */
+    /** Werte einer Zeitkorrektur (Bearbeiten oder Änderung) ins Formular; die Buchung ist dann fest. */
     private void zeitkorrekturLaden(Zeitkorrekturantrag korrektur, BuchungInfo aktuelleBuchung) {
         tag.setValue(AntragTexte.tag(korrektur.getAlterBeginn()));
         if (aktuelleBuchung != null) {
@@ -340,6 +350,7 @@ public class AntragFormular extends Div {
 
     // ---------- Absenden ----------
 
+    /** Schickt den Antrag an den Service. Bei einem Fehler erscheint die Meldung und das Formular bleibt gefüllt. */
     private void absenden() {
         try {
             if (inBearbeitung == null) {
@@ -357,6 +368,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Ruft je nach gewähltem Typ die passende Methode des Service auf. */
     private void neuenAntragSenden() {
         long mitarbeiterId = sitzung.mitarbeiterId();
         switch (typ.getValue()) {
@@ -366,6 +378,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Storno oder Änderung eines genehmigten Antrags, je nach gewählter Aktion. */
     private void aenderungSenden(long mitarbeiterId) {
         AntragAnsicht gewaehlt = bezug.getValue();
         if (STORNIEREN.equals(aktion.getValue())) {
@@ -379,6 +392,7 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Speichert die Änderungen an einem eigenen offenen Antrag. */
     private void bearbeitetenAntragSenden() {
         long mitarbeiterId = sitzung.mitarbeiterId();
         long antragId = inBearbeitung.antrag().getId();
@@ -391,11 +405,13 @@ public class AntragFormular extends Div {
         }
     }
 
+    /** Sammelt die Eingaben für eine Abwesenheit; die Urlaubsart gehört nur zum Urlaub. */
     private AbwesenheitsDaten abwesenheitsDaten(AbwesenheitsArt art) {
         return new AbwesenheitsDaten(art, art == AbwesenheitsArt.URLAUB ? urlaubsart.getValue() : null,
                 von.getValue(), bis.getValue(), begruendung.getValue());
     }
 
+    /** Sammelt die Eingaben für eine Zeitkorrektur; Datum und Uhrzeit werden zu Zeitpunkten in Berlin. */
     private ZeitkorrekturDaten zeitkorrekturDaten() {
         BuchungInfo gewaehlt = buchung.getValue();
         LocalDate buchungstag = gewaehlt == null ? tag.getValue() : AntragTexte.tag(gewaehlt.beginn());
@@ -407,6 +423,7 @@ public class AntragFormular extends Div {
 
     // ---------- kleine Helfer ----------
 
+    /** Die Abwesenheitsart, die zum gewählten Antragstyp gehört. */
     private static AbwesenheitsArt art(Antragstyp gewaehlt) {
         return switch (gewaehlt) {
             case URLAUB -> AbwesenheitsArt.URLAUB;
@@ -415,14 +432,17 @@ public class AntragFormular extends Div {
         };
     }
 
+    /** Datum und Uhrzeit als Zeitpunkt in Berlin. Fehlt eines davon, ist das Ergebnis null und der Service meldet es. */
     private static Instant zeitpunkt(LocalDate datum, LocalTime uhrzeit) {
         return datum == null || uhrzeit == null ? null : datum.atTime(uhrzeit).atZone(AntragTexte.ZONE).toInstant();
     }
 
+    /** ID des Antrags, der gerade bearbeitet wird, sonst null. */
     private Long bearbeiteteId() {
         return inBearbeitung == null ? null : inBearbeitung.antrag().getId();
     }
 
+    /** ID des genehmigten Antrags, auf den sich eine Änderung oder ein Storno bezieht, sonst null. */
     private Long bezugId() {
         if (inBearbeitung != null) {
             return inBearbeitung.antrag().getBezugsantragId();
@@ -430,12 +450,14 @@ public class AntragFormular extends Div {
         return bezug.getValue() == null ? null : bezug.getValue().antrag().getId();
     }
 
+    /** Kurzer Text einer Buchung für die Auswahl: Uhrzeiten und Projekt. */
     private String buchungstext(BuchungInfo info) {
         String projektname = projekte.stream().filter(p -> Objects.equals(p.projektId(), info.projektId()))
                 .map(ProjektInfo::name).findFirst().orElse(info.projektId() == null ? "ohne Projekt" : "Projekt " + info.projektId());
         return AntragTexte.uhrzeit(info.beginn()) + "–" + AntragTexte.uhrzeit(info.ende()) + " · " + projektname;
     }
 
+    /** Stellt mehrere Felder nebeneinander in voller Breite dar. */
     private static HorizontalLayout zeile(Component... inhalte) {
         HorizontalLayout zeile = new HorizontalLayout(inhalte);
         zeile.setWidthFull();

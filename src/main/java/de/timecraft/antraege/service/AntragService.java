@@ -35,9 +35,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Antraege erstellen, ansehen, bearbeiten und zurueckziehen (FA-M5-01 bis FA-M5-11, FA-M5-19).
- * Die Person kommt als Parameter von der View; Rechte und Regeln prueft dieser Service.
- * Antraege anderer Module (Materialanpassung aus M4) zeigt und bearbeitet M5 nicht.
+ * Anträge erstellen, ansehen, bearbeiten und zurückziehen (FA-M5-01 bis FA-M5-11, FA-M5-19).
+ * Die Person kommt als Parameter von der View; Rechte und Regeln prüft dieser Service.
+ * Anträge anderer Module (Materialanpassung aus M4) zeigt und bearbeitet M5 nicht.
  *
  * @author Alper Sayar
  */
@@ -72,6 +72,7 @@ public class AntragService {
 
     // ---------- Erstellen (UC-M5-02) ----------
 
+    /** Stellt einen Antrag auf Urlaub, Krankheit oder sonstige Abwesenheit (UC-M5-02). */
     @Transactional
     public Abwesenheitsantrag abwesenheitBeantragen(long mitarbeiterId, Rolle rolle, AbwesenheitsDaten daten) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -85,9 +86,9 @@ public class AntragService {
         return eingereicht(rolle, neueZeitkorrektur(mitarbeiterId, daten, null));
     }
 
-    // ---------- Aenderung und Storno genehmigter Antraege (UC-M5-10, FA-M5-15) ----------
+    // ---------- Änderung und Storno genehmigter Anträge (UC-M5-10, FA-M5-15) ----------
 
-    /** Aenderung einer genehmigten Abwesenheit: neuer, verknuepfter Antrag; das Original bleibt unveraendert. */
+    /** Änderung einer genehmigten Abwesenheit: neuer, verknüpfter Antrag; das Original bleibt unverändert. */
     @Transactional
     public Abwesenheitsantrag abwesenheitAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             AbwesenheitsDaten daten) {
@@ -95,7 +96,7 @@ public class AntragService {
         return eingereicht(rolle, neueAbwesenheit(mitarbeiterId, daten, bezugsantragId));
     }
 
-    /** Aenderung einer genehmigten Zeitkorrektur derselben Buchung; alte Werte sind der heutige Stand in M2. */
+    /** Änderung einer genehmigten Zeitkorrektur derselben Buchung; alte Werte sind der heutige Stand in M2. */
     @Transactional
     public Zeitkorrekturantrag zeitkorrekturAendern(long mitarbeiterId, Rolle rolle, Long bezugsantragId,
             ZeitkorrekturDaten daten) {
@@ -103,7 +104,7 @@ public class AntragService {
         return eingereicht(rolle, neueZeitkorrektur(mitarbeiterId, daten, bezugsantragId));
     }
 
-    /** Storno einer genehmigten Abwesenheit; der Grund steht in der Begruendung. */
+    /** Storno einer genehmigten Abwesenheit; der Grund steht in der Begründung. */
     @Transactional
     public Stornoantrag stornoBeantragen(long mitarbeiterId, Rolle rolle, Long bezugsantragId, String grund) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -116,7 +117,7 @@ public class AntragService {
         return eingereicht(rolle, repository.save(antrag));
     }
 
-    /** Eigene genehmigte Antraege, die noch geaendert oder storniert werden koennen (Auswahl im Formular). */
+    /** Eigene genehmigte Anträge, die noch geändert oder storniert werden können (Auswahl im Formular). */
     @Transactional(readOnly = true)
     public List<AntragAnsicht> aenderbareAntraege(long mitarbeiterId, Rolle rolle) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -130,8 +131,9 @@ public class AntragService {
                 .toList();
     }
 
-    // ---------- Bearbeiten und Zurueckziehen (UC-M5-05, UC-M5-06) ----------
+    // ---------- Bearbeiten und Zurückziehen (UC-M5-05, UC-M5-06) ----------
 
+    /** Ändert einen eigenen offenen Abwesenheitsantrag; die Regeln werden mit den neuen Werten vollständig geprüft. */
     @Transactional
     public Abwesenheitsantrag abwesenheitBearbeiten(long mitarbeiterId, Rolle rolle, long antragId,
             AbwesenheitsDaten daten) {
@@ -144,6 +146,7 @@ public class AntragService {
         return antrag;
     }
 
+    /** Ändert die Wunschwerte einer eigenen offenen Zeitkorrektur. Die betroffene Buchung bleibt dieselbe. */
     @Transactional
     public Zeitkorrekturantrag zeitkorrekturBearbeiten(long mitarbeiterId, Rolle rolle, long antragId,
             ZeitkorrekturDaten daten) {
@@ -160,7 +163,7 @@ public class AntragService {
         return antrag;
     }
 
-    /** Bei einem offenen Storno laesst sich nur der Grund aendern. */
+    /** Bei einem offenen Storno lässt sich nur der Grund ändern. */
     @Transactional
     public Stornoantrag stornoBearbeiten(long mitarbeiterId, Rolle rolle, long antragId, String grund) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -172,7 +175,7 @@ public class AntragService {
         return antrag;
     }
 
-    /** Rueckzug aendert keine Fachdaten; der Antrag bleibt mit Status ZURUECKGEZOGEN erhalten (US-M5-07). */
+    /** Rückzug ändert keine Fachdaten; der Antrag bleibt mit Status ZURUECKGEZOGEN erhalten (US-M5-07). */
     @Transactional
     public void zurueckziehen(long mitarbeiterId, Rolle rolle, long antragId) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -181,7 +184,7 @@ public class AntragService {
 
     // ---------- Ansehen (UC-M5-01, UC-M5-07, UC-M5-11) ----------
 
-    /** Eigene Antraege mit Status, Entscheidung und Hinweis, neueste zuerst (FA-M5-08, FA-M5-18). */
+    /** Eigene Anträge mit Status, Entscheidung und Hinweis, neueste zuerst (FA-M5-08, FA-M5-18). */
     @Transactional(readOnly = true)
     public List<AntragAnsicht> eigeneAntraege(long mitarbeiterId, Rolle rolle) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -191,7 +194,7 @@ public class AntragService {
                 .toList();
     }
 
-    /** Antraege aller Personen, deren Vorgesetzte die Projektleitung ist, gefiltert (FA-M5-10, US-M5-05). */
+    /** Anträge aller Personen, deren Vorgesetzte die Projektleitung ist, gefiltert (FA-M5-10, US-M5-05). */
     @Transactional(readOnly = true)
     public List<AntragAnsicht> zustaendigeAntraege(long projektleitungId, Rolle rolle, AntragFilter filter) {
         AntragRechte.pruefeProjektleitung(rolle);
@@ -205,7 +208,7 @@ public class AntragService {
                 .toList();
     }
 
-    /** Ein Antrag mit allen Pruefdaten; nur fuer den Eigentuemer oder die zustaendige Projektleitung. */
+    /** Ein Antrag mit allen Prüfdaten; nur für den Eigentümer oder die zuständige Projektleitung. */
     @Transactional(readOnly = true)
     public AntragAnsicht antrag(long mitarbeiterId, Rolle rolle, long antragId) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -221,12 +224,12 @@ public class AntragService {
         throw new ZugriffVerweigertException("Sie haben keinen Zugriff auf diesen Antrag.");
     }
 
-    // ---------- Auswahllisten fuer das Formular ----------
+    // ---------- Auswahllisten für das Formular ----------
 
     /**
-     * Gemeinsame Liste der Seite "Anträge prüfen": die zustaendigen M5-Antraege und die Materialantraege
-     * aus M4, fuer die die Person entscheiden darf (verantwortete Projekte, Regel von M4), neueste zuerst.
-     * Bei Materialantraegen filtert der Zeitraum nach dem Tag der Einreichung.
+     * Gemeinsame Liste der Seite "Anträge prüfen": die zuständigen M5-Anträge und die Materialanträge
+     * aus M4, für die die Person entscheiden darf (verantwortete Projekte, Regel von M4), neueste zuerst.
+     * Bei Materialanträgen filtert der Zeitraum nach dem Tag der Einreichung.
      */
     @Transactional(readOnly = true)
     public List<Pruefeintrag> pruefliste(long projektleitungId, Rolle rolle, AntragFilter filter) {
@@ -235,19 +238,21 @@ public class AntragService {
         for (AntragAnsicht ansicht : zustaendigeAntraege(projektleitungId, rolle, filter)) {
             eintraege.add(new Pruefeintrag(ansicht, null, ansicht.antragstellerName(), ansicht.entscheiderName()));
         }
+        // Materialanträge kommen über die Schnittstelle von M4; welche die Person entscheiden darf, regelt M4.
         for (MaterialantragInfo material : materialantraege.antraegeZurPruefung(projektleitungId, rolle)) {
             if (passt(material, filter)) {
                 eintraege.add(new Pruefeintrag(null, material, name(material.antragstellerId()),
                         material.entscheiderId() == null ? null : name(material.entscheiderId())));
             }
         }
+        // Beide Arten gemischt, die neuesten zuerst.
         eintraege.sort(Comparator.comparing(Pruefeintrag::eingereichtAm).reversed());
         return eintraege;
     }
 
     /**
-     * Personen fuer den Filter "Mitarbeiter": das Team der Projektleitung und die Antragsteller der
-     * Materialantraege, die sie pruefen darf, nach Namen sortiert.
+     * Personen für den Filter "Mitarbeiter": das Team der Projektleitung und die Antragsteller der
+     * Materialanträge, die sie prüfen darf, nach Namen sortiert.
      */
     public List<MitarbeiterInfo> zugeordneteMitarbeiter(long projektleitungId, Rolle rolle) {
         AntragRechte.pruefeProjektleitung(rolle);
@@ -262,7 +267,7 @@ public class AntragService {
                 .toList();
     }
 
-    /** Eigene abgeschlossene Buchungen, die den Tag beruehren (Auswahl fuer die Zeitkorrektur). */
+    /** Eigene abgeschlossene Buchungen, die den Tag berühren (Auswahl für die Zeitkorrektur). */
     public List<BuchungInfo> buchungenAmTag(long mitarbeiterId, Rolle rolle, LocalDate tag) {
         AntragRechte.pruefeAntragsteller(rolle);
         if (tag == null) {
@@ -276,8 +281,8 @@ public class AntragService {
     }
 
     /**
-     * Projekte fuer die Auswahl einer Zeitkorrektur: die aktiven Projekte der Person und das bisherige
-     * Projekt der Buchung, auch wenn es inzwischen archiviert ist (es darf unveraendert bleiben).
+     * Projekte für die Auswahl einer Zeitkorrektur: die aktiven Projekte der Person und das bisherige
+     * Projekt der Buchung, auch wenn es inzwischen archiviert ist (es darf unverändert bleiben).
      */
     public List<ProjektInfo> projektauswahl(long mitarbeiterId, Rolle rolle, Long bisherigesProjektId) {
         AntragRechte.pruefeAntragsteller(rolle);
@@ -290,9 +295,9 @@ public class AntragService {
     }
 
     /**
-     * Urlaubstage und verbleibender Resturlaub fuer das Formular. antragId (beim Bearbeiten) und
-     * bezugsantragId (bei einer Aenderung) werden beim Resturlaub nicht abgezogen. Null, solange
-     * der Zeitraum unvollstaendig oder verkehrt ist.
+     * Urlaubstage und verbleibender Resturlaub für das Formular. antragId (beim Bearbeiten) und
+     * bezugsantragId (bei einer Änderung) werden beim Resturlaub nicht abgezogen. Null, solange
+     * der Zeitraum unvollständig oder verkehrt ist.
      */
     @Transactional(readOnly = true)
     public Urlaubsvorschau urlaubsvorschau(long mitarbeiterId, Rolle rolle, Urlaubsart urlaubsart, LocalDate von,
@@ -313,7 +318,7 @@ public class AntragService {
 
     // ---------- intern ----------
 
-    /** Die Geschaeftsfuehrung hat keine uebergeordnete Stelle: Ihr Antrag wird sofort genehmigt. */
+    /** Die Geschäftsführung hat keine übergeordnete Stelle: Ihr Antrag wird sofort genehmigt. */
     private <T extends Antrag> T eingereicht(Rolle rolle, T antrag) {
         if (rolle == Rolle.GF) {
             entscheidung.automatischGenehmigen(antrag);
@@ -321,6 +326,7 @@ public class AntragService {
         return antrag;
     }
 
+    /** Legt einen Abwesenheitsantrag an, prüft ihn und speichert ihn. Mit Bezugsantrag ist es eine Änderung. */
     private Abwesenheitsantrag neueAbwesenheit(long mitarbeiterId, AbwesenheitsDaten daten, Long bezugsantragId) {
         Abwesenheitsantrag antrag = new Abwesenheitsantrag();
         antrag.setAntragstellerId(mitarbeiterId);
@@ -331,6 +337,7 @@ public class AntragService {
         return repository.save(antrag);
     }
 
+    /** Legt eine Zeitkorrektur an: Die alten Werte kommen aus der Buchung in M2, die neuen aus dem Formular. */
     private Zeitkorrekturantrag neueZeitkorrektur(long mitarbeiterId, ZeitkorrekturDaten daten, Long bezugsantragId) {
         BuchungInfo buchung = regeln.korrigierbareBuchung(mitarbeiterId, daten.zeiteintragId());
         Zeitkorrekturantrag antrag = new Zeitkorrekturantrag();
@@ -346,8 +353,9 @@ public class AntragService {
         return repository.save(antrag);
     }
 
-    /** Liest und sperrt einen eigenen offenen Antrag (US-M5-07: nur eigene offene sind aenderbar). */
+    /** Liest und sperrt einen eigenen offenen Antrag (US-M5-07: nur eigene offene sind änderbar). */
     private Antrag eigenerOffenerAntrag(long mitarbeiterId, long antragId) {
+        // Zeile sperren, damit nicht gleichzeitig eine Entscheidung den Antrag ändert.
         Antrag antrag = repository.findeZumAendern(antragId)
                 .filter(gefunden -> Antragstyp.von(gefunden) != null)
                 .orElseThrow(() -> new NichtGefundenException("Der Antrag wurde nicht gefunden."));
@@ -360,6 +368,7 @@ public class AntragService {
         return antrag;
     }
 
+    /** Überträgt die Eingaben aus dem Formular in den Antrag. */
     private static void uebernehmen(Abwesenheitsantrag antrag, AbwesenheitsDaten daten) {
         antrag.setArt(daten.art());
         antrag.setUrlaubsart(daten.urlaubsart());
@@ -368,6 +377,7 @@ public class AntragService {
         antrag.setBegruendung(bereinigt(daten.begruendung()));
     }
 
+    /** Überträgt die gewünschten Werte aus dem Formular in den Antrag. */
     private static void uebernehmen(Zeitkorrekturantrag antrag, ZeitkorrekturDaten daten) {
         antrag.setNeuerBeginn(daten.neuerBeginn());
         antrag.setNeuesEnde(daten.neuesEnde());
@@ -376,10 +386,12 @@ public class AntragService {
         antrag.setBegruendung(bereinigt(daten.begruendung()));
     }
 
+    /** Leerer Text wird zu null, sonst ohne Leerzeichen am Rand. */
     private static String bereinigt(String text) {
         return text == null || text.isBlank() ? null : text.strip();
     }
 
+    /** Alle Personen, deren Vorgesetzte diese Projektleitung ist, nach Namen sortiert. */
     private List<MitarbeiterInfo> teamVon(long projektleitungId) {
         return mitarbeiterAuskunft.alle().stream()
                 .filter(person -> Objects.equals(person.vorgesetzterId(), projektleitungId))
@@ -387,7 +399,7 @@ public class AntragService {
                 .toList();
     }
 
-    /** Der Zeitraum-Filter trifft, wenn sich der Antragszeitraum mit [von, bis] ueberschneidet (Alper Sayar, 27.11.2026). */
+    /** Der Zeitraum-Filter trifft, wenn sich der Antragszeitraum mit [von, bis] überschneidet (Entscheidung Alper Sayar). */
     private boolean passt(Antrag antrag, AntragFilter filter) {
         if ((filter.typ() != null && filter.typ() != Antragstyp.von(antrag))
                 || (filter.status() != null && filter.status() != antrag.getStatus())
@@ -403,7 +415,7 @@ public class AntragService {
                 && (filter.bis() == null || !zeitraum[0].isAfter(filter.bis()));
     }
 
-    /** Filter fuer Materialantraege; als Zeitraum zaehlt der Tag der Einreichung. */
+    /** Filter für Materialanträge; als Zeitraum zählt der Tag der Einreichung. */
     private boolean passt(MaterialantragInfo material, AntragFilter filter) {
         LocalDate eingereicht = LocalDate.ofInstant(material.eingereichtAm(), clock.getZone());
         return (filter.typ() == null || filter.typ() == Antragstyp.MATERIALANPASSUNG)
@@ -428,6 +440,10 @@ public class AntragService {
         return null;
     }
 
+    /**
+     * Baut die Anzeige eines Antrags: Namen, Bezugsantrag und je nach Typ Buchung, Projekte, Netto oder Urlaubstage.
+     * Wie viele aus dem Team abwesend sind, sieht nur die Projektleitung.
+     */
     private AntragAnsicht ansicht(Antrag antrag, boolean fuerProjektleitung) {
         Antrag bezug = antrag.getBezugsantragId() == null ? null
                 : repository.findById(antrag.getBezugsantragId()).orElse(null);
@@ -473,10 +489,12 @@ public class AntragService {
                 .toList();
     }
 
+    /** Name einer Person, „Unbekannt“ wenn M1 sie nicht kennt. */
     private String name(long mitarbeiterId) {
         return mitarbeiterAuskunft.finde(mitarbeiterId).map(MitarbeiterInfo::name).orElse("Unbekannt");
     }
 
+    /** Name eines Projekts aus M3, „ohne Projekt“ bei null. */
     private String projektname(Long projektId) {
         if (projektId == null) {
             return "ohne Projekt";

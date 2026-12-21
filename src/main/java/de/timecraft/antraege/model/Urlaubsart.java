@@ -1,7 +1,7 @@
 package de.timecraft.antraege.model;
 
 /**
- * Art eines Urlaubs (Entscheidung Alper Sayar, 27.11.2026). Erholungs- und Sonderurlaub zaehlen gegen
+ * Art eines Urlaubs (Entscheidung Alper Sayar). Erholungs- und Sonderurlaub zählen gegen
  * den Urlaubsanspruch; unbezahlter Urlaub nicht, er wird als Sondergenehmigung gekennzeichnet.
  *
  * @author Alper Sayar
@@ -17,6 +17,7 @@ public enum Urlaubsart {
         this.bezeichnung = bezeichnung;
     }
 
+    /** Text für die Oberfläche. */
     public String bezeichnung() {
         return bezeichnung;
     }

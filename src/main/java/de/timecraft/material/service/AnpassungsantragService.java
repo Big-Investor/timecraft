@@ -152,9 +152,9 @@ public class AnpassungsantragService implements MaterialantragPruefung {
     }
 
     /**
-     * Fuer die gemeinsame Seite "Anträge prüfen" (M5): alle Antraege der Projekte, fuer die die Person
-     * entscheiden darf (verantwortete Projekte der Projektleitung), neueste zuerst. Fuer die
-     * Geschaeftsfuehrung leer: Sie nutzt die Seite fuer andere Antraege, entscheidet aber keinen Mehrbedarf.
+     * Für die gemeinsame Seite "Anträge prüfen" (M5): alle Anträge der Projekte, für die die Person
+     * entscheiden darf (verantwortete Projekte der Projektleitung), neueste zuerst. Für die
+     * Geschäftsführung leer: Sie nutzt die Seite für andere Anträge, entscheidet aber keinen Mehrbedarf.
      *
      * @author Alper Sayar
      */
@@ -183,9 +183,9 @@ public class AnpassungsantragService implements MaterialantragPruefung {
     }
 
     /**
-     * Die Soll-Menge aendert sich nur durch Genehmigungen ({@code erhoeheSollMenge}). Deshalb ergibt sich der
-     * Stand zu einem Antrag aus der heutigen Soll-Menge minus aller spaeter genehmigten Zusatzmengen derselben
-     * Position. Offene Antraege zeigen den heutigen Stand, auf dem die Freigabe aufsetzt.
+     * Die Soll-Menge ändert sich nur durch Genehmigungen ({@code erhoeheSollMenge}). Deshalb ergibt sich der
+     * Stand zu einem Antrag aus der heutigen Soll-Menge minus aller später genehmigten Zusatzmengen derselben
+     * Position. Offene Anträge zeigen den heutigen Stand, auf dem die Freigabe aufsetzt.
      *
      * @author Alper Sayar
      */
@@ -215,7 +215,7 @@ public class AnpassungsantragService implements MaterialantragPruefung {
 
     /**
      * Wurde {@code genehmigt} nach dem Bezugszeitpunkt von {@code antrag} genehmigt (Entscheidung, sonst
-     * Einreichung, weil das Zurueckziehen keinen Zeitpunkt speichert: zurueckgezogene Antraege zeigen den Stand
+     * Einreichung, weil das Zurückziehen keinen Zeitpunkt speichert: zurückgezogene Anträge zeigen den Stand
      * bei der Einreichung)? Bei gleichem Zeitpunkt entscheidet die Reihenfolge der IDs.
      *
      * @author Alper Sayar

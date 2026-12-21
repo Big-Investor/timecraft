@@ -31,10 +31,10 @@ public interface AnpassungsantragRepository extends JpaRepository<Materialanpass
             Antragsstatus status);
 
     /**
-     * Fuer die gemeinsame Pruefansicht von M5.
+     * Für die gemeinsame Prüfansicht von M5.
      *
      * @param projektIds Projekte
-     * @return alle Antraege dieser Projekte (jeder Status), neueste zuerst
+     * @return alle Anträge dieser Projekte (jeder Status), neueste zuerst
      * @author Alper Sayar
      */
     List<Materialanpassungsantrag> findByMaterialpositionProjektIdInOrderByEingereichtAmDesc(

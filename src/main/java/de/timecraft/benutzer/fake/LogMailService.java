@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 /**
  * Mail-Versand für den lokalen Start im Profil {@code fake}: Es wird keine E-Mail verschickt,
  * sondern die Mail (mit Einmalpasswort) ins Log geschrieben. Danach meldet die Klasse eine
- * simulierte Zustellung zurück, die die Oberfläche anzeigt (Teamentscheidung 04.11.2026).
+ * simulierte Zustellung zurück, die die Oberfläche anzeigt (Teamentscheidung).
  *
  * @author Alper Sayar
  */
@@ -22,6 +22,7 @@ public class LogMailService implements MailService {
 
     private static final Logger LOG = LoggerFactory.getLogger(LogMailService.class);
 
+    /** Schreibt die Mail nur ins Log und meldet eine simulierte Zustellung. */
     @Override
     public String senden(EinmalpasswortMail mail) {
         LOG.info("Testbetrieb, keine echte E-Mail. An: {} | Betreff: {}\n{}",
