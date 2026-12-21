@@ -22,7 +22,7 @@ import jakarta.annotation.security.PermitAll;
  * (FA-M1-09, US-M1-02). Bis dahin leitet {@link PasswortPflicht} jede andere Seite hierher um.
  *
  * <p>Die Seite sieht aus wie die Anmeldeseite (ohne Menü), weil die Person noch keine anderen
- * Seiten nutzen darf (Entscheidung Leon; es gibt kein Mockup dafür).
+ * Seiten nutzen darf (Entscheidung Leon, da es kein Mockup dafür gibt).
  *
  * @author Alper Sayar
  */
