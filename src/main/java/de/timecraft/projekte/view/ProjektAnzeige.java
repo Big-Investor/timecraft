@@ -27,10 +27,12 @@ final class ProjektAnzeige {
     private ProjektAnzeige() {
     }
 
+    /** Anzeigeform der Projekt-ID, z. B. "P-5". */
     static String id(long projektId) {
         return "P-" + projektId;
     }
 
+    /** Datum als "dd.MM.yyyy". Ohne Datum ein leerer Text. */
     static String datum(LocalDate datum) {
         return datum == null ? "" : DATUM.format(datum);
     }
@@ -61,6 +63,7 @@ final class ProjektAnzeige {
         return marke;
     }
 
+    /** Deutscher Anzeigetext eines Standorts. */
     static String standort(Standort standort) {
         return switch (standort) {
             case BUERO -> "Büro";

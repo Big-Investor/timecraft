@@ -111,12 +111,14 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         }
     }
 
+    /** Baut die ganze Seite neu auf: Pfad, Titel, Kopfzeile, Reiter und Inhalt. */
     private void aufbauen() {
         Projekt projekt = sicht.projekt();
         removeAll();
         add(pfad(projekt), new H2(projekt.getName()), kopfdaten(projekt), reiter(), inhalt);
     }
 
+    /** Der Pfad über dem Titel: Link zur Projektliste und die Projekt-ID. */
     private Div pfad(Projekt projekt) {
         Div pfad = new Div(ProjektAnzeige.link(ProjektListeView.ROUTE, "Projekte"),
                 new Span(" / " + ProjektAnzeige.id(projekt.getProjektId())));
@@ -136,6 +138,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         return zeile;
     }
 
+    /** Ein fetter Titel mit dem Wert dahinter, z. B. "Projektleitung Lena Schröder". */
     private Span beschriftet(String beschriftung, String wert) {
         Span titel = new Span(beschriftung);
         titel.getStyle().set("font-weight", "700");
@@ -174,6 +177,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         return reiter;
     }
 
+    /** Zeigt den Inhalt des gewählten Reiters und ersetzt den bisherigen. */
     private void zeige(Component neuerInhalt) {
         inhalt.removeAll();
         inhalt.add(neuerInhalt);
@@ -181,6 +185,10 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
 
     // ---- Reiter "Details" ----
 
+    /**
+     * Der Reiter "Details" mit allen Feldern des Projekts. Nur der Admin sieht zusätzlich die Knöpfe zum
+     * Bearbeiten und Archivieren.
+     */
     private Div detailsInhalt() {
         Projekt projekt = sicht.projekt();
         FormLayout felder = new FormLayout();
@@ -219,6 +227,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         return new Div(eingabe, speichern);
     }
 
+    /** Speichert die Beschreibung (nur die verantwortliche Projektleitung darf das) und lädt die Seite neu. */
     private void beschreibungSpeichern(String beschreibung) {
         try {
             projektService.beschreibungAendern(sitzung.mitarbeiterId(), sitzung.rolle(), projektId, beschreibung);
@@ -231,6 +240,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
 
     // ---- Admin: bearbeiten, archivieren, reaktivieren ----
 
+    /** "Bearbeiten" und je nach Status "Projekt archivieren" oder "Projekt reaktivieren". */
     private HorizontalLayout adminKnoepfe(Projekt projekt) {
         Button bearbeiten = new Button("Bearbeiten",
                 ereignis -> new ProjektFormular(projektService, sitzung, projekt, gespeichert -> neuLaden()).open());
@@ -243,6 +253,10 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         return knoepfe;
     }
 
+    /**
+     * Öffnet die Rückfrage. Das Öffnen kann scheitern, weil der Service dabei die laufenden Buchungen zählt. Dann
+     * erscheint die Meldung.
+     */
     private void archivierenBestaetigen() {
         try {
             archivierenDialog().open();
@@ -274,6 +288,7 @@ public class ProjektDetailView extends Div implements BeforeEnterObserver {
         return dialog;
     }
 
+    /** Archiviert (true) oder reaktiviert (false) das Projekt und lädt die Seite neu. */
     private void statusWechseln(boolean archivieren) {
         try {
             if (archivieren) {

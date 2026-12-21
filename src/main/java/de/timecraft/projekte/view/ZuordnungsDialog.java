@@ -54,6 +54,10 @@ public class ZuordnungsDialog extends Dialog {
         }
     }
 
+    /**
+     * Ordnet alle gewählten Mitarbeiter in einem Schritt zu. Der Service speichert alles oder bei einem Fehler
+     * nichts.
+     */
     private void zuordnen() {
         try {
             List<Long> ids = auswahl.getValue().stream().map(MitarbeiterInfo::mitarbeiterId).toList();
