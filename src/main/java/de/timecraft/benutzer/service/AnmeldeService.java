@@ -54,7 +54,7 @@ public class AnmeldeService {
 
     /**
      * Meldet eine Person an und liefert sie als {@link TimeCraftBenutzer} (jedes Mal ein neues Objekt).
-     * Die Rolle wird bei jeder Anmeldung neu gelesen; eine geänderte Rolle gilt deshalb ab der
+     * Die Rolle wird bei jeder Anmeldung neu gelesen. Eine geänderte Rolle gilt deshalb ab der
      * nächsten Anmeldung.
      */
     @Transactional(noRollbackFor = AuthenticationException.class)

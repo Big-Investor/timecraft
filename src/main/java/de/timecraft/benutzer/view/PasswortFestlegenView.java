@@ -58,7 +58,7 @@ public class PasswortFestlegenView extends Div implements BeforeEnterObserver {
         }
     }
 
-    /** Karte mit den beiden Passwortfeldern und den Knöpfen „Passwort festlegen“ und „Abmelden“. */
+    /** Rechte Hälfte der Seite mit den Feldern für das neue Passwort und dem Abmelden-Link. */
     private Div formularbereich(AuthenticationContext anmeldung) {
         Button festlegen = new Button("Passwort festlegen", ereignis -> festlegen());
         festlegen.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

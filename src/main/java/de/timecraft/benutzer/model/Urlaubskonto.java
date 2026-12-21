@@ -15,8 +15,8 @@ import jakarta.persistence.UniqueConstraint;
  * (Tabelle {@code urlaubskonto}, FA-M1-18). Je Mitarbeiter und Jahr gibt es höchstens eine Zeile.
  * Den aktuellen Resturlaub berechnet die Urlaubsverwaltung, nicht M1.
  *
- * <p>Die drei Zahlen sind in der Datenbank SMALLINT. In Java sind sie deshalb {@code short};
- * nach außen gibt die Klasse aber normale {@code int}-Werte heraus.
+ * <p>Die drei Zahlen sind in der Datenbank SMALLINT. In Java sind sie deshalb {@code short}.
+ * Nach außen gibt die Klasse aber normale {@code int}-Werte heraus.
  *
  * @author Leon-Selim Kannenberg
  */

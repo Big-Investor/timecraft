@@ -25,9 +25,9 @@ class MitarbeiterPruefung {
 
     /** Gesetzlicher Mindesturlaub, pauschal 20 Tage (Teamentscheidung 04.11.2026). */
     static final int MINDESTURLAUB_TAGE = 20;
-    /** Obergrenze für Urlaubstage; größere Zahlen passen nicht sicher in die Spalten (SMALLINT). */
+    /** Obergrenze für Urlaubstage. Größere Zahlen passen nicht sicher in die Spalten (SMALLINT). */
     static final int HOECHSTENS_URLAUBSTAGE = 365;
-    /** Größter sinnvoller Wert; in die Spalte NUMERIC(4,2) passen höchstens 99,99 Stunden. */
+    /** Größter sinnvoller Wert. In die Spalte NUMERIC(4,2) passen höchstens 99,99 Stunden. */
     static final BigDecimal HOECHSTENS_WOCHENSTUNDEN = new BigDecimal("60");
     /** Größter sinnvoller Stundensatz in Euro (Spalte NUMERIC(8,2) erlaubt mehr). */
     static final BigDecimal HOECHSTENS_STUNDENSATZ = new BigDecimal("999.99");
@@ -81,6 +81,7 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** Meldung, dass diese Person noch Vorgesetzte/r ist und wer stattdessen zugeordnet werden muss. */
     private String nochVorgesetzteMeldung(Mitarbeiter vorgesetzter, String offeneMitarbeiter) {
         String ersatz = vorgesetzter.getBenutzer().getRolle() == Rolle.GF
                 ? "eine andere Geschäftsführung" : "eine andere Projektleitung";
@@ -88,6 +89,7 @@ class MitarbeiterPruefung {
                 + ". Bitte ordnen Sie diesen Mitarbeitern zuerst " + ersatz + " zu.";
     }
 
+    /** Prüft die Stammdaten aus FA-M1-10, das Geburtsdatum und den Stundensatz. */
     private void stammdatenPruefen(MitarbeiterDaten daten, Mitarbeiter bestehend, Map<String, String> fehler) {
         String personalnummer = daten.getPersonalnummer();
         if (istLeer(personalnummer)) {
@@ -212,6 +214,7 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** Prüft Benutzername (Pflicht, höchstens 50 Zeichen, eindeutig) und Rolle (FA-M1-03, FA-M1-04). */
     private void benutzerkontoPruefen(MitarbeiterDaten daten, Mitarbeiter bestehend, Map<String, String> fehler) {
         String benutzername = daten.getBenutzername();
         if (istLeer(benutzername)) {
@@ -233,6 +236,7 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** True, wenn die Person bisher eine Leitungsrolle hat und jetzt eine andere Rolle bekommen soll. */
     private boolean verliertLeitungsrolle(Mitarbeiter bestehend, Rolle neueRolle) {
         Rolle bisher = bestehend.getBenutzer().getRolle();
         return bisher.istLeitung() && neueRolle != bisher;
@@ -254,6 +258,7 @@ class MitarbeiterPruefung {
         return namen.toString();
     }
 
+    /** True, wenn ein anderer Mitarbeiter die Personalnummer schon hat (QA-M1-05). */
     private boolean personalnummerVergeben(String personalnummer, Mitarbeiter bestehend) {
         if (bestehend != null && personalnummer.equals(bestehend.getPersonalnummer())) {
             return false;
@@ -261,6 +266,7 @@ class MitarbeiterPruefung {
         return mitarbeiterRepository.existsByPersonalnummer(personalnummer);
     }
 
+    /** True, wenn ein anderes Konto den Benutzernamen schon hat (QA-M1-05). */
     private boolean benutzernameVergeben(String benutzername, Mitarbeiter bestehend) {
         if (bestehend != null && benutzername.equals(bestehend.getBenutzer().getBenutzername())) {
             return false;
@@ -268,6 +274,7 @@ class MitarbeiterPruefung {
         return benutzerRepository.existsByBenutzername(benutzername);
     }
 
+    /** Trägt eine Meldung ein, wenn ein Pflichttext fehlt oder länger als erlaubt ist. */
     private void pflichtText(String text, int hoechstlaenge, String feld, String bezeichnung,
             Map<String, String> fehler) {
         if (istLeer(text)) {
@@ -277,10 +284,12 @@ class MitarbeiterPruefung {
         }
     }
 
+    /** True bei {@code null}, leerem Text oder nur Leerzeichen. */
     private boolean istLeer(String text) {
         return text == null || text.isBlank();
     }
 
+    /** Wirft alle gesammelten Fehler auf einmal, damit das Formular jede Meldung am Feld zeigen kann. */
     private void werfenFallsFehler(Map<String, String> fehler) {
         if (!fehler.isEmpty()) {
             throw new EingabeFehlerException(fehler);

@@ -9,7 +9,7 @@ import java.util.Locale;
 
 /**
  * Kleine Hilfen für Eingabefelder der M1-Views: Passwort- und Datumsfelder anlegen und Fehlermeldungen
- * direkt am Feld anzeigen (QA-M1-07). Geprüft wird nur im Service; diese Klasse zeigt
+ * direkt am Feld anzeigen (QA-M1-07). Geprüft wird nur im Service. Diese Klasse zeigt
  * dessen Meldungen nur an.
  *
  * @author Leon-Selim Kannenberg

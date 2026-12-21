@@ -4,7 +4,7 @@ import de.timecraft.geruest.common.FachlicheException;
 
 /**
  * Inhalt der E-Mail mit einem Einmalpasswort (FA-M1-08, FA-M1-09): Empfänger, Betreff und Text.
- * Mit {@link #erstellen} entsteht die Mail; dabei wird die E-Mail-Adresse grob geprüft (UC-M1-10, 3b).
+ * Mit {@link #erstellen} entsteht die Mail. Dabei wird die E-Mail-Adresse grob geprüft (UC-M1-10, 3b).
  *
  * @author Alper Sayar
  */
@@ -41,7 +41,7 @@ public record EinmalpasswortMail(String empfaenger, String betreff, String text)
                 && !adresse.contains(" ");
     }
 
-    /** Fehlende oder ungültige Adresse ergibt eine verständliche Meldung, es wird keine Mail erstellt. */
+    /** Wirft eine Fachausnahme, wenn keine oder eine ungültige E-Mail-Adresse hinterlegt ist (UC-M1-10, 3b). */
     private static void pruefeAdresse(String adresse) {
         if (adresse == null || adresse.isBlank()) {
             throw new FachlicheException("Für diesen Mitarbeiter ist keine E-Mail-Adresse hinterlegt.");

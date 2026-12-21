@@ -22,8 +22,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Mitarbeiterliste (UC-M1-11, FA-M1-15, US-M1-14) für Projektleitung und Admin, gebaut nach dem
- * Mockup „Mitarbeiterliste“. Ein Klick auf eine Zeile öffnet die Bearbeitung, nur der Admin sieht
+ * Mitarbeiterliste (UC-M1-11, FA-M1-15, US-M1-14) für Projektleitung, Geschäftsführung und Admin,
+ * gebaut nach dem Mockup „Mitarbeiterliste“. Ein Klick auf eine Zeile öffnet die Bearbeitung, nur der Admin sieht
  * „+ Neuer Mitarbeiter“. Suche und Filter fehlen, weil FA-M1-K5 zurückgestellt ist.
  *
  * @author Leon-Selim Kannenberg
@@ -45,7 +45,7 @@ public class MitarbeiterListeView extends Div {
     public MitarbeiterListeView(MitarbeiterService mitarbeiterService, AktuelleSitzung sitzung) {
         addClassName(LumoUtility.Padding.LARGE);
 
-        // Nur der Admin legt Mitarbeiter an (UC-M1-04); der Service prüft das zusätzlich.
+        // Nur der Admin legt Mitarbeiter an (UC-M1-04). Der Service prüft das zusätzlich.
         neuerMitarbeiter.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         neuerMitarbeiter.setVisible(sitzung.rolle() == Rolle.ADMIN);
         neuerMitarbeiter.addClickListener(ereignis -> oeffnen(FORMULAR));
@@ -69,7 +69,7 @@ public class MitarbeiterListeView extends Div {
 
     /**
      * Spalten wie im Mockup: Pers.-Nr., Name, Qualifikation, Rolle, Vorgesetzte/r, Status.
-     * Alle Spalten sind mindestens so breit wie ihr Inhalt; übrigen Platz bekommen Name und Vorgesetzte/r.
+     * Alle Spalten sind mindestens so breit wie ihr Inhalt. Den übrigen Platz bekommen Name und Vorgesetzte/r.
      */
     private void spaltenAnlegen() {
         tabelle.addColumn(MitarbeiterZeile::personalnummer).setHeader("Pers.-Nr.").setFlexGrow(0);
@@ -83,7 +83,7 @@ public class MitarbeiterListeView extends Div {
         }
     }
 
-    /** Name fett; bei inaktiven Mitarbeitern grau wie im Mockup. */
+    /** Name fett, bei inaktiven Mitarbeitern grau wie im Mockup. */
     Span nameAnzeige(MitarbeiterZeile zeile) {
         Span name = new Span(zeile.name());
         name.addClassName(LumoUtility.FontWeight.SEMIBOLD);
@@ -93,6 +93,7 @@ public class MitarbeiterListeView extends Div {
         return name;
     }
 
+    /** Name des Vorgesetzten für die Spalte oder „–“, wenn keiner zugeordnet ist. */
     String vorgesetzterText(MitarbeiterZeile zeile) {
         if (zeile.vorgesetzterName() == null) {
             return "–";
@@ -117,6 +118,7 @@ public class MitarbeiterListeView extends Div {
         return status;
     }
 
+    /** Wechselt zur angegebenen Seite. */
     private void oeffnen(String route) {
         getUI().ifPresent(ui -> ui.navigate(route));
     }

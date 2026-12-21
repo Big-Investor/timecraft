@@ -22,6 +22,7 @@ class PasswortServiceTest {
     private final Clock uhr = Clock.fixed(Instant.parse("2026-11-14T09:00:00Z"), ZoneId.of("Europe/Berlin"));
     private final PasswortService passwortService = new PasswortService(new BCryptPasswordEncoder(), uhr);
 
+    /** Äquivalenzklassen: gültiges Passwort, zu kurz (7 Zeichen), ohne Ziffer. */
     @Test
     void passwortregeln() {
         // Gültig: mindestens 8 Zeichen und eine Ziffer
