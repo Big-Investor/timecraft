@@ -41,7 +41,11 @@ import de.timecraft.zeiterfassung.service.ZeitkontoService;
 import jakarta.annotation.security.PermitAll;
 
 /**
- * Die Startseite: Stempeln mit Zeitkonto und Woche. Der Admin fuehrt keine Zeiten und wird nur begruesst.
+ * Die Startseite: Stempeln mit Zeitkonto und Woche (FA-M2-01 bis FA-M2-05, UC-M2-01). Der Admin führt keine Zeiten
+ * und wird nur begrüßt.
+ * <p>
+ * Welche Schaltflächen zu sehen sind, hängt vom {@link StempelStatus} ab. Er wird nach jeder Stempelaktion neu beim
+ * Service abgefragt. Regeln und Rechte prüft allein der Service.
  *
  * @author Noah Cipa
  */
@@ -83,7 +87,9 @@ public class StempelView extends Div {
     private final ProgressBar wocheBalken = new ProgressBar();
 
     /**
-     * Mitautor: Tharsan Arumuganathar (Parameter materialrueckmeldung fuer FA-M4-K2).
+     * Baut die Startseite auf: die Karte zum Stempeln und daneben Zeitkonto, Woche und Anträge.
+     * <p>
+     * Mitautor: Tharsan Arumuganathar (Parameter materialrueckmeldung für FA-M4-K2).
      */
     public StempelView(ZeiteintragService zeiteintragService, ZeitkontoService zeitkontoService, AktuelleSitzung sitzung,
             Clock clock, MaterialrueckmeldungService materialrueckmeldung) {
@@ -168,6 +174,7 @@ public class StempelView extends Div {
         aktualisieren();
     }
 
+    /** Kleiner Kasten mit Titel und Wert, z. B. "Standort" und "Büro". */
     private Div infoKasten(String titel, Span wert) {
         wert.addClassName("m2-infowert");
         return Bausteine.bereich("m2-infokasten", Bausteine.text(titel, "m2-infotitel"), wert);
@@ -178,6 +185,10 @@ public class StempelView extends Div {
         knopf.addClassName("m2-knopf-rand");
     }
 
+    /**
+     * Stempelt mit dem gewählten Standort und Projekt ein. An einem Feiertag oder bei Abwesenheit folgt ein Hinweis
+     * (UC-M2-01 3c).
+     */
     private void einstempeln() {
         standortAuswahl.setInvalid(false);
         ausfuehren(() -> {
@@ -190,14 +201,16 @@ public class StempelView extends Div {
     }
 
     /**
-     * Mitautor: Tharsan Arumuganathar (Dialog Materialrueckmeldung nach dem Ausstempeln, FA-M4-K2).
+     * Stempelt aus und zeigt danach Hinweise zu Pause und Höchstarbeitszeit (FA-M2-13 bis FA-M2-15).
+     * <p>
+     * Mitautor: Tharsan Arumuganathar (Dialog Materialrückmeldung nach dem Ausstempeln, FA-M4-K2).
      */
     private void ausstempeln() {
         ausfuehren(() -> {
             Zeiteintrag eintrag = zeiteintragService.ausstempeln(sitzung.mitarbeiterId(), sitzung.rolle());
             Meldungen.erfolg("Ausgestempelt");
             Hinweis.zeigen(zeiteintragService.hinweis(sitzung.mitarbeiterId(), sitzung.rolle(), eintrag));
-            // M4: verbrauchtes Material zurueckmelden (FA-M4-K2), nur bei Projektbuchung mit Material
+            // M4: verbrauchtes Material zurückmelden (FA-M4-K2), nur bei Projektbuchung mit Material
             MaterialrueckmeldungDialog.oeffnen(materialrueckmeldung, sitzung.mitarbeiterId(), sitzung.rolle(),
                     eintrag.getId());
         });
@@ -217,7 +230,10 @@ public class StempelView extends Div {
         });
     }
 
-    /** Auch nach einem Fehler neu laden: Ein zweites Fenster kann den Status geaendert haben (UC-ZE-01 3a). */
+    /**
+     * Gemeinsamer Ablauf aller Stempelaktionen: ausführen, Fehler anzeigen, Seite neu laden. Auch nach einem Fehler
+     * wird neu geladen, weil ein zweites Fenster den Status geändert haben kann (UC-M2-01 3a).
+     */
     private void ausfuehren(Runnable stempelaktion) {
         try {
             stempelaktion.run();
@@ -229,7 +245,7 @@ public class StempelView extends Div {
         aktualisieren();
     }
 
-    /** Ein fehlender Standort steht am Feld (UC-ZE-01 2a), alles andere als Benachrichtigung. */
+    /** Ein fehlender Standort steht am Feld (UC-M2-01 2a), alles andere als Benachrichtigung. */
     private void eingabeFehlerZeigen(EingabeFehler fehler) {
         if (fehler.felder().contains(EingabeFehler.Feld.STANDORT)) {
             standortAuswahl.setErrorMessage(fehler.getMessage());
@@ -239,7 +255,7 @@ public class StempelView extends Div {
         }
     }
 
-    /** Ohne zugeordnetes aktives Projekt gibt es keine Projektauswahl (UC-ZE-01 1a). */
+    /** Ohne zugeordnetes aktives Projekt gibt es keine Projektauswahl (UC-M2-01 1a). */
     private void projekteLaden() {
         List<ProjektInfo> projekte = zeiteintragService.aktiveProjekte(sitzung.mitarbeiterId(), sitzung.rolle());
         ProjektInfo bisher = projektAuswahl.getValue();
@@ -250,6 +266,7 @@ public class StempelView extends Div {
         projektAuswahl.setVisible(!projekte.isEmpty());
     }
 
+    /** Lädt den Status und die Karten daneben neu. */
     private void aktualisieren() {
         try {
             statusAnzeigen();
@@ -259,6 +276,7 @@ public class StempelView extends Div {
         }
     }
 
+    /** Zeigt Status, Arbeitszeit, Pausen und die Warnung zur Höchstarbeitszeit an (FA-M2-05, FA-M2-15). */
     private void statusAnzeigen() {
         StempelStatus status = zeiteintragService.status(sitzung.mitarbeiterId(), sitzung.rolle());
         if (istAusgestempelt(status)) {
@@ -305,11 +323,11 @@ public class StempelView extends Div {
                 eingestempeltOderPauseSeitText.setText("genehmigte Abwesenheit");
             }
         }
-        // Erst nach dem Laden: Scheitert eine Abfrage, erscheinen keine Knoepfe ohne passenden Stand
+        // Erst nach dem Laden: Scheitert eine Abfrage, erscheinen keine Knöpfe ohne passenden Stand
         bereicheZeigen(status);
     }
 
-    /** Eigene Zeile nur, wenn die grosse Zahl (Arbeitszeit heute) nicht schon die Dauer des laufenden Eintrags ist. */
+    /** Eigene Zeile nur, wenn die große Zahl (Arbeitszeit heute) nicht schon die Dauer des laufenden Eintrags ist. */
     private void laufendeDauerAnzeigen(Duration heute) {
         Optional<Duration> laufend = zeiteintragService.dauerLaufenderEintrag(sitzung.mitarbeiterId(), sitzung.rolle())
                 .filter(dauer -> !dauer.equals(heute));
@@ -319,6 +337,7 @@ public class StempelView extends Div {
         laufendeDauerText.setVisible(laufend.isPresent());
     }
 
+    /** Blendet ein, was zum Status passt: ohne laufenden Eintrag das Einstempeln, sonst Pause und Ausstempeln. */
     private void bereicheZeigen(StempelStatus status) {
         boolean ausgestempelt = istAusgestempelt(status);
         arbeitszeitZeile.setVisible(true);
@@ -330,6 +349,7 @@ public class StempelView extends Div {
         pauseBeendenKnopf.setVisible(status == StempelStatus.IN_PAUSE);
     }
 
+    /** Auch wer heute abwesend ist, kann einstempeln (UC-M2-01 3c). */
     private boolean istAusgestempelt(StempelStatus status) {
         return status == StempelStatus.NICHT_EINGESTEMPELT || status == StempelStatus.ABWESEND;
     }
@@ -341,6 +361,7 @@ public class StempelView extends Div {
         return "seit " + datum + uhrzeitFormatter.format(zeitpunkt) + " Uhr";
     }
 
+    /** Füllt die Karten "Zeitkonto" und "Diese Woche". */
     private void seitenleisteAktualisieren() {
         int saldo = zeitkontoService.monat(sitzung.mitarbeiterId(), sitzung.rolle(), sitzung.mitarbeiterId(), zeitkontoService.aktuellerMonat())
                 .gesamtsaldoMinuten();
@@ -352,6 +373,7 @@ public class StempelView extends Div {
         int wochenSoll = zeitkontoService.wochenSollMinuten(sitzung.mitarbeiterId(), sitzung.rolle());
         wocheText.setText(DauerFormat.text(woche));
         wocheSollText.setText("von " + DauerFormat.text(Duration.ofMinutes(wochenSoll)) + " h");
+        // Der Balken geht von 0 bis 1: ohne Soll bleibt er leer, über dem Soll bleibt er voll.
         wocheBalken.setValue(wochenSoll == 0 ? 0 : Math.min(1.0, (double) woche.toMinutes() / wochenSoll));
     }
 }

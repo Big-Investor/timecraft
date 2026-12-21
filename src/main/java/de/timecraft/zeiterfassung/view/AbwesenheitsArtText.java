@@ -3,7 +3,7 @@ package de.timecraft.zeiterfassung.view;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 
 /**
- * Deutsche Bezeichnung der Abwesenheitsart. Ist die Art nicht sichtbar (null), heisst es "abwesend".
+ * Deutsche Bezeichnung der Abwesenheitsart. Ist die Art nicht sichtbar (null), heißt es "abwesend".
  *
  * @author Noah Cipa
  */

@@ -1,7 +1,7 @@
 package de.timecraft.zeiterfassung.service;
 
 /**
- * Deutsche Hinweis- und Warntexte zur Hoechstarbeitszeit (FA-M2-15). Die Grenzen kennt der PausenRegelService.
+ * Deutsche Hinweis- und Warntexte zur Höchstarbeitszeit (FA-M2-15). Die Grenzen kennt der PausenRegelService.
  *
  * @author Noah Cipa
  */
@@ -13,7 +13,7 @@ class HoechstarbeitszeitTexte {
         this.regeln = regeln;
     }
 
-    /** Leer, wenn die Tagesgrenze nicht ueberschritten ist. */
+    /** Leer, wenn die Tagesgrenze nicht überschritten ist. */
     String tagUeberschritten(int tagesMinuten, boolean minderjaehrig) {
         if (!regeln.hoechstarbeitszeitUeberschritten(tagesMinuten, minderjaehrig)) {
             return "";
@@ -22,7 +22,7 @@ class HoechstarbeitszeitTexte {
                 + " Stunden überschritten. ";
     }
 
-    /** Leer, wenn die Wochengrenze nicht ueberschritten ist. */
+    /** Leer, wenn die Wochengrenze nicht überschritten ist. */
     String wocheUeberschritten(int wochenMinuten, boolean minderjaehrig) {
         if (!regeln.wochenhoechstarbeitszeitUeberschritten(wochenMinuten, minderjaehrig)) {
             return "";
@@ -31,7 +31,7 @@ class HoechstarbeitszeitTexte {
                 + " Stunden überschritten. ";
     }
 
-    /** Laufender Eintrag: Vorwarnung, Erreichen oder Ueberschreitung der Tagesgrenze. */
+    /** Laufender Eintrag: Vorwarnung, Erreichen oder Überschreitung der Tagesgrenze. */
     String tagesWarnung(int tagesMinuten, boolean minderjaehrig) {
         int grenze = regeln.tagesHoechstMinuten(minderjaehrig);
         if (tagesMinuten > grenze) {
@@ -48,7 +48,7 @@ class HoechstarbeitszeitTexte {
         return "";
     }
 
-    /** Laufender Eintrag: wie {@link #tagesWarnung}, fuer die Wochengrenze der Minderjaehrigen. */
+    /** Laufender Eintrag: wie {@link #tagesWarnung}, für die Wochengrenze der Minderjährigen. */
     String wochenWarnung(int wochenMinuten, boolean minderjaehrig) {
         if (regeln.wochenhoechstarbeitszeitUeberschritten(wochenMinuten, minderjaehrig)) {
             return wocheUeberschritten(wochenMinuten, minderjaehrig);
@@ -65,10 +65,12 @@ class HoechstarbeitszeitTexte {
         return "";
     }
 
+    /** Die Tagesgrenze in Stunden für den Text. */
     private int tagesStunden(boolean minderjaehrig) {
         return regeln.tagesHoechstMinuten(minderjaehrig) / 60;
     }
 
+    /** Die Wochengrenze in Stunden für den Text. */
     private int wochenStunden() {
         return PausenRegelService.WOCHEN_HOECHST_MINUTEN_MINDERJAEHRIGE / 60;
     }

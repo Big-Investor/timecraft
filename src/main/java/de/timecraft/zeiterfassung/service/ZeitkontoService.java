@@ -25,7 +25,13 @@ import de.timecraft.zeiterfassung.model.ZeitkontoZeile;
 import de.timecraft.zeiterfassung.model.Zeitkontouebersicht;
 
 /**
- * Soll, Ist und Saldo je Monat. Arbeitszeitmodell, Startsaldo und Startdatum kommen aus M1.
+ * Das Zeitkonto mit Soll, Ist und Saldo je Monat (FA-M2-11, FA-M2-16, FA-M2-17).
+ * <p>
+ * Es wird nicht gespeichert, sondern bei jedem Aufruf neu berechnet: Startsaldo plus Ist minus Soll.
+ * Arbeitszeitmodell, Startsaldo und Startdatum kommen aus M1, das Ist aus den abgeschlossenen Zeiteinträgen.
+ * Gerechnet wird in ganzen Minuten.
+ * <p>
+ * Andere Module bekommen das Zeitkonto über die Schnittstelle {@link ZeitkontoAuskunft}.
  *
  * @author Noah Cipa
  */
@@ -47,11 +53,12 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         this.clock = clock;
     }
 
+    /** Der laufende Monat nach der Serverzeit. */
     public YearMonth aktuellerMonat() {
         return YearMonth.now(clock);
     }
 
-    /** Eigenes Soll der laufenden Woche fuer die Startseite. */
+    /** Eigenes Soll der laufenden Woche für die Startseite. */
     @Transactional(readOnly = true)
     public int wochenSollMinuten(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -60,8 +67,9 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
     }
 
     /**
-     * Eigenes Zeitkonto oder als Projektleitung das der Mitarbeiter ihrer Projekte (FA-M2-17). Die Oberflaeche
-     * rechnet den laufenden Monat bis gestern (Mockup).
+     * Das Zeitkonto eines Monats (FA-M2-17): das eigene, als Projektleitung das der Mitarbeiter ihrer Projekte, als
+     * Geschäftsführung das aller Personen außer den Admins. Die Oberfläche rechnet den laufenden Monat bis gestern
+     * (Mockup).
      */
     @Transactional(readOnly = true)
     public ZeitkontoMonat monat(long angemeldeteId, Rolle rolle, long mitarbeiterId, YearMonth monat) {
@@ -85,6 +93,8 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         LocalDate kontoBeginn = kontoBeginn(mitarbeiter);
         LocalDate jahresAnfang = LocalDate.of(heute.getYear(), 1, 1);
 
+        // Saldo vor dem ersten angezeigten Monat: Beginnt das Konto vor diesem Jahr, kommen die Vorjahre zum
+        // Startsaldo dazu.
         int anfangssaldo = mitarbeiter.startsaldoMinuten();
         YearMonth ersterMonat = YearMonth.from(jahresAnfang);
         if (kontoBeginn.isBefore(jahresAnfang)) {
@@ -98,6 +108,7 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
             ersterMonat = YearMonth.from(heute);
         }
 
+        // Monat für Monat weiterrechnen: Jeder Monat verändert den Gesamtsaldo um Ist minus Soll.
         int gesamtsaldo = anfangssaldo;
         List<ZeitkontoZeile> zeilen = new ArrayList<>();
         for (YearMonth monat = ersterMonat; !monat.isAfter(YearMonth.from(heute)); monat = monat.plusMonths(1)) {
@@ -116,7 +127,11 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         return new Zeitkontouebersicht(anfangssaldoDatum, anfangssaldo, zeilen);
     }
 
-    /** Nach dem Schnittstellenvertrag rechnet der laufende Monat bis einschliesslich heute. */
+    /**
+     * Das Zeitkonto eines Monats für andere Module. Nach dem Schnittstellenvertrag rechnet der laufende Monat bis
+     * einschließlich heute. Leer bei einer unbekannten Person oder einem zukünftigen Monat. Ohne Rechteprüfung, die
+     * macht das aufrufende Modul.
+     */
     @Override
     @Transactional(readOnly = true)
     public Optional<ZeitkontoInfo> monat(long mitarbeiterId, YearMonth monat) {
@@ -147,10 +162,15 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         return mitarbeiter.zeitkontoStartdatum();
     }
 
+    /** Hat der Monat noch nicht begonnen? */
     private boolean istZukunft(YearMonth monat) {
         return monat.atDay(1).isAfter(LocalDate.now(clock));
     }
 
+    /**
+     * Rechnet einen Monat bis zum Stichtag, frühestens ab dem Beginn des Zeitkontos. Der Gesamtsaldo zählt alles
+     * seit diesem Beginn und den Startsaldo.
+     */
     private ZeitkontoMonat berechne(MitarbeiterInfo mitarbeiter, YearMonth monat, LocalDate stichtag) {
         long mitarbeiterId = mitarbeiter.mitarbeiterId();
         LocalDate kontoBeginn = kontoBeginn(mitarbeiter);
@@ -178,6 +198,7 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         return abwesenheitService.anzahlSollTage(mitarbeiter, von, bis) * tagesSollMinuten(mitarbeiter);
     }
 
+    /** Ist-Minuten im Zeitraum. Beginnt das Konto erst nach dem Ende des Zeitraums, ist das Ergebnis 0. */
     private int istZwischen(long mitarbeiterId, LocalDate von, LocalDate bis) {
         if (von.isAfter(bis)) {
             return 0;
@@ -185,6 +206,7 @@ public class ZeitkontoService implements ZeitkontoAuskunft {
         return zeiteintragService.istMinuten(mitarbeiterId, von, bis);
     }
 
+    /** Holt die Person aus M1. Kennt M1 sie nicht, gibt es eine Meldung. */
     private MitarbeiterInfo mitarbeiter(long mitarbeiterId) {
         return mitarbeiterAuskunft.finde(mitarbeiterId)
                 .orElseThrow(() -> new NichtGefundenException("Der Mitarbeiter wurde nicht gefunden."));

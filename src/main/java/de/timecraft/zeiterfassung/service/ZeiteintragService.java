@@ -50,15 +50,23 @@ import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 import de.timecraft.zeiterfassung.service.EingabeFehler.Feld;
 
 /**
- * Stempeln, Nachtragen und Zeiten. Schreibende Methoden wirken immer auf die angemeldete Person
- * ({@code angemeldeteId}). Wer fremde Zeiten lesen will, braucht das Leserecht ({@link ZugriffsPruefung}).
+ * Die Fachlogik der Zeiterfassung: stempeln, Pausen, nachtragen und die Übersicht der Zeiten (FA-M2-01 bis
+ * FA-M2-10). Dazu gehören die Netto-Arbeitszeit und die Hinweise zu Pause und Höchstarbeitszeit (FA-M2-13 bis
+ * FA-M2-15).
+ * <p>
+ * Die Regeln und Rechte werden hier geprüft und nicht in der Oberfläche. Die angemeldete Person kommt als Parameter
+ * ({@code angemeldeteId} und Rolle). Schreibende Methoden wirken immer nur auf sie. Wer fremde Zeiten lesen will,
+ * braucht das Leserecht ({@link ZugriffsPruefung}).
+ * <p>
+ * Paketsichtbare Methoden (ohne {@code public} und {@code private}) prüfen keine Rechte. Sie sind nur für andere
+ * Services dieses Moduls gedacht.
  *
  * @author Noah Cipa
  */
 @Service
 public class ZeiteintragService {
 
-    /** Ein Eintrag, bewertet zusammen mit den anderen Eintraegen seines Tages. */
+    /** Ein Eintrag, bewertet zusammen mit den anderen Einträgen seines Tages. */
     private record Tageswert(Zeiteintrag eintrag, int arbeitsMinuten, int abzugMinuten) {
 
         /** Netto-Arbeitszeit; bei laufendem Eintrag die bisherige Dauer ohne Pflichtabzug. */
@@ -66,7 +74,7 @@ public class ZeiteintragService {
             return eintrag.getEnde() == null ? arbeitsMinuten : nettoMinutenBeiEndeJetzt();
         }
 
-        /** Netto-Arbeitszeit, die entsteht, wenn der Eintrag jetzt beendet wuerde. */
+        /** Netto-Arbeitszeit, die entsteht, wenn der Eintrag jetzt beendet würde. */
         int nettoMinutenBeiEndeJetzt() {
             return arbeitsMinuten - abzugMinuten;
         }
@@ -85,6 +93,7 @@ public class ZeiteintragService {
     private final ZugriffsPruefung zugriffsPruefung;
     private final Clock clock;
 
+    /** Die Uhr (Europe/Berlin) kommt aus dem Gerüst, damit Tests die Zeit festlegen können. */
     public ZeiteintragService(ZeiteintragRepository zeiteintragRepository, PauseRepository pauseRepository,
             PausenRegelService pausenRegelService, MitarbeiterAuskunft mitarbeiterAuskunft,
             ProjektAuskunft projektAuskunft, AbwesenheitService abwesenheitService, FeiertagService feiertagService,
@@ -101,7 +110,7 @@ public class ZeiteintragService {
         this.clock = clock;
     }
 
-    /** Datensaetze verweisen nur auf vorhandene Benutzer (QA-A-04). Ohne Rechtepruefung. */
+    /** Datensätze verweisen nur auf vorhandene Benutzer (QA-A-04). Ohne Rechteprüfung. */
     void pruefeMitarbeiterBekannt(long mitarbeiterId) {
         if (mitarbeiterAuskunft.finde(mitarbeiterId).isEmpty()) {
             throw new NichtGefundenException("Der Mitarbeiter wurde nicht gefunden.");
@@ -111,13 +120,20 @@ public class ZeiteintragService {
     /**
      * Sperrt bis zum Ende der Transaktion den neuesten Zeiteintrag des Mitarbeiters (Teamentscheidung
      * 04.11.2026, Umsetzung nach Entscheidung Noah 27.11.2026). Ein zweites Fenster wartet hier, bis die
-     * erste Aktion gespeichert ist, und sieht danach deren Ergebnis. Luecke: Vor dem allerersten Eintrag
+     * erste Aktion gespeichert ist, und sieht danach deren Ergebnis. Lücke: Vor dem allerersten Eintrag
      * eines Mitarbeiters gibt es keine Zeile zum Sperren.
      */
     void sperreMitarbeiter(long mitarbeiterId) {
         zeiteintragRepository.findFirstByMitarbeiterIdOrderByBeginnDesc(mitarbeiterId);
     }
 
+    /**
+     * Beginnt einen neuen Zeiteintrag zur aktuellen Serverzeit (FA-M2-01). Der Standort ist Pflicht, das Projekt ist
+     * freiwillig (null = ohne Projekt).
+     * <p>
+     * Jede Person hat höchstens einen laufenden Eintrag (FA-M2-02). Deshalb wird zuerst gesperrt und erst danach
+     * geprüft, ob schon einer läuft (siehe {@link #sperreMitarbeiter}).
+     */
     @Transactional
     public Zeiteintrag einstempeln(long angemeldeteId, Rolle rolle, Standort standort, Long projektId) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -139,14 +155,14 @@ public class ZeiteintragService {
         return projektAuskunft.aktiveProjekteVon(angemeldeteId);
     }
 
-    /** Projekt des eigenen laufenden Eintrags fuer die Startseite (FA-M2-05). */
+    /** Projekt des eigenen laufenden Eintrags für die Startseite (FA-M2-05). */
     @Transactional(readOnly = true)
     public Optional<ProjektInfo> projektDesLaufendenEintrags(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
         return laufenderEintragVon(angemeldeteId).map(Zeiteintrag::getProjektId).flatMap(projektAuskunft::finde);
     }
 
-    /** Ein gewaehltes Projekt muss aktiv und dem Mitarbeiter zugeordnet sein (FA-M2-01, FA-M2-07, UC-ZE-01 3b). */
+    /** Ein gewähltes Projekt muss aktiv und dem Mitarbeiter zugeordnet sein (FA-M2-01, FA-M2-07, UC-M2-01 3b). */
     private void pruefeProjekt(long mitarbeiterId, Long projektId) {
         if (projektId == null) {
             return;
@@ -160,7 +176,7 @@ public class ZeiteintragService {
 
     /**
      * Hinweis beim Einstempeln an einem Feiertag oder einem Tag mit genehmigter Abwesenheit
-     * (FA-M2-27, UC-ZE-01 3c). Leer, wenn der Tag ein normaler Tag ist. Eingestempelt wird trotzdem.
+     * (FA-M2-27, UC-M2-01 3c). Leer, wenn der Tag ein normaler Tag ist. Eingestempelt wird trotzdem.
      */
     @Transactional(readOnly = true)
     public String hinweisZumHeutigenTag(long angemeldeteId, Rolle rolle) {
@@ -175,6 +191,13 @@ public class ZeiteintragService {
         return "";
     }
 
+    /**
+     * Beendet den laufenden Eintrag zur aktuellen Serverzeit (FA-M2-03). Läuft noch eine Pause, endet sie zum selben
+     * Zeitpunkt.
+     * <p>
+     * Ein {@code save} ist hier nicht nötig: Der Eintrag wurde in dieser Transaktion geladen, Hibernate speichert
+     * die Änderung am Ende von selbst.
+     */
     @Transactional
     public Zeiteintrag ausstempeln(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -185,6 +208,7 @@ public class ZeiteintragService {
         return laufenderEintrag;
     }
 
+    /** Startet eine Pause im laufenden Eintrag (FA-M2-04). Das geht beliebig oft, aber nie zweimal gleichzeitig. */
     @Transactional
     public Pause pauseStarten(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -195,6 +219,7 @@ public class ZeiteintragService {
         return pauseRepository.save(new Pause(laufenderEintrag, jetzt()));
     }
 
+    /** Beendet die laufende Pause zur aktuellen Serverzeit (FA-M2-04). Läuft keine Pause, gibt es eine Meldung. */
     @Transactional
     public Pause pauseBeenden(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -204,18 +229,19 @@ public class ZeiteintragService {
         return laufendePause;
     }
 
-    /** Sperrt und laedt den laufenden Eintrag, den es fuer Pause und Ausstempeln geben muss. */
+    /** Sperrt und lädt den laufenden Eintrag, den es für Pause und Ausstempeln geben muss. */
     private Zeiteintrag gesperrterLaufenderEintrag(long mitarbeiterId) {
         sperreMitarbeiter(mitarbeiterId);
         return laufenderEintragVon(mitarbeiterId)
                 .orElseThrow(() -> new FachlicheException("Sie sind nicht eingestempelt."));
     }
 
+    /** Die laufende Pause dieses Eintrags. Leer, wenn keine läuft. */
     private Optional<Pause> offenePause(Zeiteintrag eintrag) {
         return pauseRepository.findByZeiteintrag_IdAndEndeIsNull(eintrag.getId());
     }
 
-    /** Eigener Status fuer die Startseite (FA-M2-05). */
+    /** Eigener Status für die Startseite (FA-M2-05). */
     @Transactional(readOnly = true)
     public StempelStatus status(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -225,7 +251,7 @@ public class ZeiteintragService {
     /**
      * Ein laufender Eintrag geht vor: Wer trotz Abwesenheit eingestempelt ist, ist eingestempelt.
      * Ohne laufenden Eintrag und mit genehmigter Abwesenheit heute: abwesend (FA-M2-05, FA-M2-21).
-     * Ohne Rechtepruefung, nur fuer andere Services dieses Moduls (Anwesenheit).
+     * Ohne Rechteprüfung, nur für andere Services dieses Moduls (Anwesenheit).
      */
     StempelStatus statusVon(long mitarbeiterId) {
         Optional<Zeiteintrag> laufenderEintrag = laufenderEintragVon(mitarbeiterId);
@@ -241,17 +267,19 @@ public class ZeiteintragService {
         return StempelStatus.EINGESTEMPELT;
     }
 
+    /** Der eigene laufende Eintrag für die Startseite (FA-M2-05). Leer, wenn die Person nicht eingestempelt ist. */
     @Transactional(readOnly = true)
     public Optional<Zeiteintrag> laufenderEintrag(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
         return laufenderEintragVon(angemeldeteId);
     }
 
-    /** Ohne Rechtepruefung, nur fuer andere Services dieses Moduls (Anwesenheit). */
+    /** Ohne Rechteprüfung, nur für andere Services dieses Moduls (Anwesenheit). */
     Optional<Zeiteintrag> laufenderEintragVon(long mitarbeiterId) {
         return zeiteintragRepository.findByMitarbeiterIdAndEndeIsNull(mitarbeiterId);
     }
 
+    /** Die eigene laufende Pause für die Startseite (FA-M2-05). Leer, wenn keine läuft. */
     @Transactional(readOnly = true)
     public Optional<Pause> laufendePause(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -260,7 +288,7 @@ public class ZeiteintragService {
 
     /**
      * Nur der Teil der Pause, der im Zeiteintrag liegt. Nach einer Korrektur (BuchungsAenderung) kann eine
-     * Pause teilweise oder ganz ausserhalb liegen. Offene Pause und offener Eintrag reichen bis jetzt.
+     * Pause teilweise oder ganz außerhalb liegen. Offene Pause und offener Eintrag reichen bis jetzt.
      */
     private Duration pausenDauer(Zeiteintrag eintrag, Pause pause, Instant jetzt) {
         Instant eintragsEnde = eintrag.getEnde() != null ? eintrag.getEnde() : jetzt;
@@ -270,6 +298,7 @@ public class ZeiteintragService {
         return bis.isAfter(von) ? Duration.between(von, bis) : Duration.ZERO;
     }
 
+    /** Die Dauer jeder Pause einzeln, weil bei der Pausenregel kurze Pausen nicht zählen. */
     private List<Duration> pausenDauern(Zeiteintrag eintrag, Instant jetzt) {
         List<Duration> dauern = new ArrayList<>();
         for (Pause pause : pauseRepository.findByZeiteintrag_Id(eintrag.getId())) {
@@ -278,12 +307,16 @@ public class ZeiteintragService {
         return dauern;
     }
 
+    /**
+     * Bringt einen Zeiteintrag in die Form, mit der der PausenRegelService rechnet. Ein laufender Eintrag reicht bis
+     * jetzt.
+     */
     private Arbeitsblock arbeitsblock(Zeiteintrag eintrag, Instant jetzt) {
         Instant ende = eintrag.getEnde() != null ? eintrag.getEnde() : jetzt;
         return new Arbeitsblock(eintrag.getBeginn(), ende, pausenDauern(eintrag, jetzt));
     }
 
-    /** Bewertet alle Eintraege einer Person an einem Tag gemeinsam, sortiert nach Beginn. */
+    /** Bewertet alle Einträge einer Person an einem Tag gemeinsam, sortiert nach Beginn. */
     private List<Tageswert> bewerteTag(List<Zeiteintrag> eintraegeDesTages) {
         if (eintraegeDesTages.isEmpty()) {
             return List.of();
@@ -303,7 +336,7 @@ public class ZeiteintragService {
         return werte;
     }
 
-    /** Wie {@link #bewerteTag} fuer Eintraege mehrerer Tage einer Person; jeder Tag muss vollstaendig sein. */
+    /** Wie {@link #bewerteTag} für Einträge mehrerer Tage einer Person; jeder Tag muss vollständig sein. */
     private List<Tageswert> bewerte(List<Zeiteintrag> eintraege) {
         Map<LocalDate, List<Zeiteintrag>> jeTag = new LinkedHashMap<>();
         for (Zeiteintrag eintrag : eintraege) {
@@ -316,11 +349,13 @@ public class ZeiteintragService {
         return werte;
     }
 
+    /** Bewertet alle Einträge des Tages, an dem dieser Eintrag beginnt. */
     private List<Tageswert> bewerteTagVon(Zeiteintrag eintrag) {
         LocalDate tag = tagDesBeginns(eintrag);
         return bewerteTag(eintraegeImZeitraum(eintrag.getMitarbeiterId(), tag, tag));
     }
 
+    /** Der Wert eines einzelnen Eintrags. Bewertet wird trotzdem der ganze Tag, weil die Pausenregel je Tag gilt. */
     private Tageswert bewerteEintrag(Zeiteintrag eintrag) {
         return bewerteTagVon(eintrag).stream()
                 .filter(wert -> Objects.equals(wert.eintrag().getId(), eintrag.getId()))
@@ -336,13 +371,17 @@ public class ZeiteintragService {
         return bewerteEintrag(eintrag).abzugMinuten();
     }
 
+    /**
+     * Netto-Arbeitszeit eines Eintrags: Dauer ohne Pausen und ohne fehlende Pflichtpause (FA-M2-03, FA-M2-13). Bei
+     * einem laufenden Eintrag die bisherige Dauer ohne Pflichtabzug.
+     */
     Duration nettoArbeitszeit(Zeiteintrag eintrag) {
         return Duration.ofMinutes(bewerteEintrag(eintrag).nettoMinuten());
     }
 
     /**
      * Hinweise sofort nach dem Ausstempeln oder Nachtragen (FA-M2-13 bis 15). Jede Regel hat eine eigene
-     * kleine Methode, damit weitere Regeln (z. B. Ruhezeit, K3) dazukommen koennen.
+     * kleine Methode, damit weitere Regeln (z. B. Ruhezeit, K3) dazukommen können.
      */
     @Transactional(readOnly = true)
     public String hinweis(long angemeldeteId, Rolle rolle, Zeiteintrag eintrag) {
@@ -361,6 +400,7 @@ public class ZeiteintragService {
         return hinweis.trim();
     }
 
+    /** Hinweis, wenn am Tag des Eintrags Pflichtpause fehlt (FA-M2-13, FA-M2-14). Leer, wenn die Pausen reichen. */
     private String pausenHinweis(Zeiteintrag eintrag) {
         int fehlendePause = bewerteTagVon(eintrag).stream().mapToInt(Tageswert::abzugMinuten).sum();
         if (fehlendePause == 0) {
@@ -371,8 +411,8 @@ public class ZeiteintragService {
     }
 
     /**
-     * Warnung bei laufendem Eintrag ab 30 Minuten vor der Grenze, danach Hinweis auf die Ueberschreitung
-     * (FA-M2-15). Gerechnet wird mit der Netto-Arbeitszeit, die beim Ausstempeln jetzt entstuende. Die
+     * Warnung bei laufendem Eintrag ab 30 Minuten vor der Grenze, danach Hinweis auf die Überschreitung
+     * (FA-M2-15). Gerechnet wird mit der Netto-Arbeitszeit, die beim Ausstempeln jetzt entstünde. Die
      * Startseite zeigt die Warnung beim Aufruf und nach jeder Stempelaktion. Leer ohne Warnung.
      */
     @Transactional(readOnly = true)
@@ -382,7 +422,7 @@ public class ZeiteintragService {
         if (laufenderEintrag.isEmpty()) {
             return "";
         }
-        // Ein Eintrag ueber Mitternacht zaehlt zum Tag seines Beginns (FA-M2-08), auch beim vergessenen Ausstempeln
+        // Ein Eintrag über Mitternacht zählt zum Tag seines Beginns (FA-M2-08), auch beim vergessenen Ausstempeln
         LocalDate tag = tagDesBeginns(laufenderEintrag.get());
         boolean minderjaehrig = istMinderjaehrig(angemeldeteId, tag);
         int amTag = nettoMinutenBeiEndeJetzt(angemeldeteId, tag, tag);
@@ -391,25 +431,29 @@ public class ZeiteintragService {
         return warnung.trim();
     }
 
+    /**
+     * Netto-Minuten im Zeitraum, wenn ein laufender Eintrag jetzt beendet würde. Damit rechnen Hinweis und Warnung.
+     */
     private int nettoMinutenBeiEndeJetzt(long mitarbeiterId, LocalDate von, LocalDate bis) {
         return bewerte(eintraegeImZeitraum(mitarbeiterId, von, bis)).stream()
                 .mapToInt(Tageswert::nettoMinutenBeiEndeJetzt).sum();
     }
 
-    /** Netto-Minuten der abgeschlossenen Eintraege (Ist im Zeitkonto). Ohne Rechtepruefung. */
+    /** Netto-Minuten der abgeschlossenen Einträge (Ist im Zeitkonto). Ohne Rechteprüfung. */
     int istMinuten(long mitarbeiterId, LocalDate von, LocalDate bis) {
         return bewerte(eintraegeImZeitraum(mitarbeiterId, von, bis)).stream()
                 .filter(wert -> wert.eintrag().getEnde() != null)
                 .mapToInt(Tageswert::nettoMinuten).sum();
     }
 
+    /** Netto-Summe mehrerer Einträge einer Person. Ein laufender Eintrag zählt mit seiner bisherigen Dauer. */
     private Duration nettoSumme(List<Zeiteintrag> eintraege) {
         return Duration.ofMinutes(bewerte(eintraege).stream().mapToInt(Tageswert::nettoMinuten).sum());
     }
 
     /**
      * Geburtsdatum aus M1 (FA-M2-12). Ist der Mitarbeiter in M1 unbekannt, gelten wie bei fehlendem
-     * Geburtsdatum die Regeln fuer Erwachsene, damit Sammelabfragen (z. B. je Projekt) nicht scheitern.
+     * Geburtsdatum die Regeln für Erwachsene, damit Sammelabfragen (z. B. je Projekt) nicht scheitern.
      */
     private boolean istMinderjaehrig(long mitarbeiterId, LocalDate tag) {
         Optional<MitarbeiterInfo> mitarbeiter = mitarbeiterAuskunft.finde(mitarbeiterId);
@@ -419,7 +463,7 @@ public class ZeiteintragService {
         return pausenRegelService.istMinderjaehrig(mitarbeiter.get().geburtsdatum(), tag);
     }
 
-    /** Heutige Arbeitszeit; ein noch laufender Eintrag von frueher zaehlt mit (FA-M2-05). */
+    /** Heutige Arbeitszeit; ein noch laufender Eintrag von früher zählt mit (FA-M2-05). */
     @Transactional(readOnly = true)
     public Duration arbeitszeitHeute(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -433,6 +477,7 @@ public class ZeiteintragService {
         return laufenderEintragVon(angemeldeteId).map(this::nettoArbeitszeit);
     }
 
+    /** Summe der Pausen von heute für die Startseite. Eine laufende Pause zählt bis jetzt. */
     @Transactional(readOnly = true)
     public Duration pausenHeute(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -443,6 +488,7 @@ public class ZeiteintragService {
         return summe;
     }
 
+    /** Die Einträge von heute. Läuft noch ein Eintrag von einem früheren Tag, steht er am Anfang der Liste. */
     private List<Zeiteintrag> eintraegeHeuteUndLaufender(long mitarbeiterId) {
         LocalDate heute = heute();
         List<Zeiteintrag> eintraege = new ArrayList<>(eintraegeImZeitraum(mitarbeiterId, heute, heute));
@@ -452,6 +498,7 @@ public class ZeiteintragService {
         return eintraege;
     }
 
+    /** Netto-Arbeitszeit von Montag bis heute für die Startseite. */
     @Transactional(readOnly = true)
     public Duration arbeitszeitDieseWoche(long angemeldeteId, Rolle rolle) {
         zugriffsPruefung.pruefeZeiterfassung(rolle);
@@ -485,6 +532,7 @@ public class ZeiteintragService {
         sperreMitarbeiter(angemeldeteId);
         pruefeUeberschneidung(angemeldeteId, startzeit, endzeit, null);
 
+        // Beginn und Ende stehen schon fest, deshalb wird der neue Eintrag sofort wieder beendet.
         Zeiteintrag eintrag = new Zeiteintrag(angemeldeteId, startzeit, standort, projektId);
         eintrag.ausstempeln(endzeit);
         Zeiteintrag gespeichert = zeiteintragRepository.save(eintrag);
@@ -496,6 +544,10 @@ public class ZeiteintragService {
         return gespeichert;
     }
 
+    /**
+     * Pflichtfelder beim Nachtragen (FA-M2-07). Sammelt zuerst alle leeren Felder, damit das Formular sie gemeinsam
+     * markiert.
+     */
     private void pruefePflichtfelder(LocalDate datum, LocalTime beginn, LocalTime ende, Standort standort) {
         Set<Feld> fehlende = EnumSet.noneOf(Feld.class);
         if (datum == null) {
@@ -536,7 +588,12 @@ public class ZeiteintragService {
         }
     }
 
-    /** Ohne Rechtepruefung, nur in einer schreibenden Transaktion nach {@link #sperreMitarbeiter}. */
+    /**
+     * Ein Eintrag darf sich mit keinem anderen Eintrag der Person überschneiden (FA-M2-07). Beim Ändern überspringt
+     * {@code ausgenommeneEintragId} den Eintrag selbst, beim Anlegen ist der Wert null.
+     * <p>
+     * Ohne Rechteprüfung, nur in einer schreibenden Transaktion nach {@link #sperreMitarbeiter}.
+     */
     void pruefeUeberschneidung(long mitarbeiterId, Instant startzeit, Instant endzeit,
             Long ausgenommeneEintragId) {
         for (Zeiteintrag anderer : zeiteintragRepository.findeUeberschneidende(mitarbeiterId, startzeit, endzeit)) {
@@ -549,7 +606,10 @@ public class ZeiteintragService {
         }
     }
 
-    /** Eigene Zeiteintraege oder als Projektleitung die der Mitarbeiter ihrer Projekte (FA-M2-10). */
+    /**
+     * Die Zeiteinträge einer Person im Zeitraum (FA-M2-10): die eigenen, als Projektleitung die der Mitarbeiter
+     * ihrer Projekte, als Geschäftsführung die aller Personen außer den Admins.
+     */
     @Transactional(readOnly = true)
     public List<Zeiteintrag> zeiten(long angemeldeteId, Rolle rolle, long mitarbeiterId, LocalDate von, LocalDate bis) {
         zugriffsPruefung.pruefeLesen(angemeldeteId, rolle, mitarbeiterId);
@@ -557,6 +617,7 @@ public class ZeiteintragService {
         return eintraegeImZeitraum(mitarbeiterId, von, bis);
     }
 
+    /** Der Zeitraum braucht beide Daten, und das Bis-Datum darf nicht vor dem Von-Datum liegen (FA-M2-09). */
     private void pruefeZeitraum(LocalDate von, LocalDate bis) {
         Set<Feld> fehlende = EnumSet.noneOf(Feld.class);
         if (von == null) {
@@ -574,7 +635,7 @@ public class ZeiteintragService {
     }
 
     /**
-     * Eintraege je Woche und Tag mit Summen, Feiertagen und genehmigten Abwesenheiten (FA-M2-08, FA-M2-09,
+     * Einträge je Woche und Tag mit Summen, Feiertagen und genehmigten Abwesenheiten (FA-M2-08, FA-M2-09,
      * FA-M2-27). Leserecht wie bei {@link #zeiten}.
      */
     @Transactional(readOnly = true)
@@ -590,10 +651,13 @@ public class ZeiteintragService {
         for (AbwesenheitsTag tag : abwesenheitService.abwesenheitsTage(angemeldeteId, mitarbeiterId, von, bis)) {
             abwesenheiten.put(tag.datum(), tag);
         }
+        // Ein Tag erscheint, sobald es einen Eintrag, einen Feiertag oder eine Abwesenheit gibt. Das TreeSet
+        // sortiert nach Datum.
         SortedSet<LocalDate> tage = new TreeSet<>(eintraegeJeTag.keySet());
         tage.addAll(feiertage.keySet());
         tage.addAll(abwesenheiten.keySet());
 
+        // Tage nach Wochen gruppieren, der Schlüssel ist jeweils der Montag.
         SortedMap<LocalDate, List<UebersichtTag>> tageJeWoche = new TreeMap<>();
         for (LocalDate datum : tage) {
             List<UebersichtEintrag> eintraegeDesTages = eintraegeJeTag.getOrDefault(datum, List.of());
@@ -606,6 +670,7 @@ public class ZeiteintragService {
         return zusammenfassen(tageJeWoche);
     }
 
+    /** Rechnet die Wochensummen und die Gesamtsumme aus und baut daraus die fertige Übersicht. */
     private Zeitenuebersicht zusammenfassen(SortedMap<LocalDate, List<UebersichtTag>> tageJeWoche) {
         List<UebersichtWoche> wochen = new ArrayList<>();
         Duration summe = Duration.ZERO;
@@ -619,6 +684,9 @@ public class ZeiteintragService {
         return new Zeitenuebersicht(wochen, summe);
     }
 
+    /**
+     * Die Einträge mit ihren berechneten Werten, gruppiert nach Tag. Jedes Projekt wird nur einmal bei M3 abgefragt.
+     */
     private Map<LocalDate, List<UebersichtEintrag>> uebersichtEintraege(List<Zeiteintrag> eintraege) {
         Map<Long, Optional<ProjektInfo>> projekte = new HashMap<>();
         Map<LocalDate, List<UebersichtEintrag>> jeTag = new HashMap<>();
@@ -636,6 +704,7 @@ public class ZeiteintragService {
         return jeTag;
     }
 
+    /** Summe aller Pausen des Eintrags, auch der unter 15 Minuten. */
     Duration pausen(Zeiteintrag eintrag) {
         return pausenDauern(eintrag, jetzt()).stream().reduce(Duration.ZERO, Duration::plus);
     }
@@ -645,32 +714,36 @@ public class ZeiteintragService {
         return clock.instant().truncatedTo(ChronoUnit.MINUTES);
     }
 
+    /** Das heutige Datum nach der Serverzeit (Europe/Berlin). */
     public LocalDate heute() {
         return LocalDate.now(clock);
     }
 
-    /** Ein Eintrag ueber Mitternacht zaehlt zum Tag seines Beginns (FA-M2-08). */
+    /** Ein Eintrag über Mitternacht zählt zum Tag seines Beginns (FA-M2-08). */
     LocalDate tagDesBeginns(Zeiteintrag eintrag) {
         return tag(eintrag.getBeginn());
     }
 
     /**
-     * Eintraege, deren Beginn an einem Tag von {@code von} bis einschliesslich {@code bis} liegt (Europe/Berlin).
-     * Ohne Rechtepruefung, die prueft der Aufrufer.
+     * Einträge, deren Beginn an einem Tag von {@code von} bis einschließlich {@code bis} liegt (Europe/Berlin).
+     * Ohne Rechteprüfung, die prüft der Aufrufer.
      */
     List<Zeiteintrag> eintraegeImZeitraum(long mitarbeiterId, LocalDate von, LocalDate bis) {
         return zeiteintragRepository.findByMitarbeiterIdAndBeginnGreaterThanEqualAndBeginnLessThanOrderByBeginn(
                 mitarbeiterId, tagesbeginn(von), tagesbeginn(bis.plusDays(1)));
     }
 
+    /** Das Datum eines Zeitpunkts in Europe/Berlin. */
     private LocalDate tag(Instant zeitpunkt) {
         return LocalDate.ofInstant(zeitpunkt, clock.getZone());
     }
 
+    /** Der Zeitpunkt, an dem der Tag in Europe/Berlin beginnt. */
     private Instant tagesbeginn(LocalDate tag) {
         return tag.atStartOfDay(clock.getZone()).toInstant();
     }
 
+    /** Macht aus Datum und Uhrzeit der Eingabe einen Zeitpunkt, minutengenau (RB-M2-01). */
     private Instant zeitpunkt(LocalDate datum, LocalTime uhrzeit) {
         return datum.atTime(uhrzeit.truncatedTo(ChronoUnit.MINUTES)).atZone(clock.getZone()).toInstant();
     }

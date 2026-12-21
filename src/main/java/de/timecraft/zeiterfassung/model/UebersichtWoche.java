@@ -4,7 +4,11 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Eine Kalenderwoche der Zeitenuebersicht mit allen Tagen, zu denen es etwas anzuzeigen gibt.
+ * Eine Kalenderwoche der Zeitenübersicht.
+ *
+ * @param kalenderwoche Nummer der Kalenderwoche
+ * @param tage          nur die Tage, zu denen es etwas anzuzeigen gibt
+ * @param summe         Netto-Arbeitszeit der Woche
  *
  * @author Noah Cipa
  */

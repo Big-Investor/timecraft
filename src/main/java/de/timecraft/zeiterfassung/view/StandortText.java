@@ -3,7 +3,7 @@ package de.timecraft.zeiterfassung.view;
 import de.timecraft.zeiterfassung.api.Standort;
 
 /**
- * Deutsche Bezeichnung eines Standorts fuer die Oberflaeche.
+ * Deutsche Bezeichnung eines Standorts für die Oberfläche.
  *
  * @author Noah Cipa
  */
