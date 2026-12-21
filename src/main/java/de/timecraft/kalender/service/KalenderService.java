@@ -192,6 +192,7 @@ public class KalenderService {
                 dauer, buchung.laeuft(), buchung.geaendert(), historie(buchung.zeiteintragId()));
     }
 
+    /** Prueft, ob die angemeldete Person diese Buchung im Kalender sehen darf. */
     private boolean darfSehen(long mitarbeiterId, Rolle rolle, BuchungInfo buchung) {
         if (buchung.mitarbeiterId() == mitarbeiterId) {
             return true;
@@ -214,6 +215,7 @@ public class KalenderService {
                 .toList();
     }
 
+    /** Name einer Person aus M1; fehlt sie, steht dort "Unbekannte Person". */
     private String personName(long mitarbeiterId) {
         return mitarbeiterAuskunft.finde(mitarbeiterId).map(MitarbeiterInfo::name).orElse(UNBEKANNTE_PERSON);
     }
@@ -298,6 +300,7 @@ public class KalenderService {
         return eintraege;
     }
 
+    /** Holt die Tagesteile aller Monate, die der Zeitraum beruehrt, und behaelt nur die Tage im Zeitraum. */
     private List<ZeitSegment> segmenteImZeitraum(long mitarbeiterId, LocalDate ersterTag, LocalDate letzterTag) {
         List<ZeitSegment> ergebnis = new ArrayList<>();
         YearMonth letzterMonat = YearMonth.from(letzterTag);
@@ -311,6 +314,7 @@ public class KalenderService {
         return ergebnis;
     }
 
+    /** Prueft, ob die Buchung schon einmal geaendert wurde (Markierung "geaendert"). */
     private boolean istGeaendert(long zeiteintragId, List<BuchungInfo> buchungen) {
         return buchungen.stream().anyMatch(b -> b.zeiteintragId() == zeiteintragId && b.geaendert());
     }
@@ -345,6 +349,7 @@ public class KalenderService {
                 projektAuskunft.finde(id).map(ProjektInfo::name).orElse(UNBEKANNTES_PROJEKT));
     }
 
+    /** Rechnet einen Zeitpunkt in die Uhrzeit von Europe/Berlin um. */
     private LocalDateTime ortszeit(Instant zeitpunkt) {
         return LocalDateTime.ofInstant(zeitpunkt, clock.getZone());
     }

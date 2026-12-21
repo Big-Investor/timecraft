@@ -43,10 +43,12 @@ final class KalenderTexte {
         return projektId == null ? "–" : "P-" + projektId;
     }
 
+    /** Nur die Uhrzeit, z. B. "08:30". */
     static String uhrzeit(LocalDateTime zeitpunkt) {
         return UHRZEIT.format(zeitpunkt);
     }
 
+    /** Datum mit Uhrzeit, z. B. "22.10.2026, 08:30 Uhr". */
     static String datumUhrzeit(LocalDateTime zeitpunkt) {
         return DATUM_UHRZEIT.format(zeitpunkt) + " Uhr";
     }
@@ -56,6 +58,7 @@ final class KalenderTexte {
         return wochentagKurz(tag) + " " + TAG_MONAT.format(tag);
     }
 
+    /** Wochentag in zwei Buchstaben, z. B. "Mo". */
     static String wochentagKurz(LocalDate tag) {
         return tag.getDayOfWeek().getDisplayName(TextStyle.SHORT, DEUTSCH).substring(0, 2);
     }
@@ -73,6 +76,7 @@ final class KalenderTexte {
         };
     }
 
+    /** Von-bis-Angabe einer Woche, die Monat und Jahr nur so oft nennt wie noetig. */
     private static String wochenspanne(LocalDate von, LocalDate bis) {
         if (von.getYear() != bis.getYear()) {
             return datumLang(von) + " – " + datumLang(bis);
@@ -83,10 +87,12 @@ final class KalenderTexte {
         return von.getDayOfMonth() + ".–" + datumLang(bis);
     }
 
+    /** Datum mit ausgeschriebenem Monat, z. B. "22. Oktober 2026". */
     private static String datumLang(LocalDate tag) {
         return tag.getDayOfMonth() + ". " + monat(tag) + " " + tag.getYear();
     }
 
+    /** Ausgeschriebener deutscher Monatsname, z. B. "Oktober". */
     private static String monat(LocalDate tag) {
         return tag.getMonth().getDisplayName(TextStyle.FULL, DEUTSCH);
     }

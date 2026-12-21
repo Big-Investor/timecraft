@@ -15,6 +15,7 @@ class MonatsRaster extends Div {
 
     private static final String RAHMEN = "1px solid #e3e7ec";
 
+    /** Baut das Raster des Monats mit Wochentagskoepfen und einer Zelle je Tag, aufgefuellt auf volle Wochen. */
     MonatsRaster(KalenderInhalt inhalt, LocalDate heute) {
         getStyle().set("display", "grid").set("grid-template-columns", "repeat(7, 1fr)").set("background", "#ffffff")
                 .set("border", RAHMEN).set("border-radius", "0.75rem").set("overflow", "hidden");
@@ -31,6 +32,10 @@ class MonatsRaster extends Div {
         }
     }
 
+    /**
+     * Eine Tageszelle mit Tagesnummer und Stundensumme; Tage ausserhalb des Monats bleiben grau und leer,
+     * der heutige Tag ist hervorgehoben.
+     */
     private static Div zelle(KalenderInhalt inhalt, LocalDate tag, LocalDate heute) {
         Div zelle = new Div();
         zelle.getStyle().set("min-height", "4.5rem").set("padding", "0.5rem 0.75rem").set("font-size", "0.875rem")

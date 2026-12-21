@@ -23,7 +23,12 @@ import de.timecraft.zeiterfassung.service.EingabeFehler;
 import de.timecraft.zeiterfassung.service.FeiertagService;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Seite „Feiertage“ für den Admin (FA-M2-26): Feiertage anlegen, bearbeiten und löschen. Die Regeln prüft der
+ * FeiertagService.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "feiertage", layout = HauptLayout.class)
 @PageTitle("Feiertage")
@@ -42,6 +47,7 @@ public class FeiertagView extends Div {
 
     private Feiertag ausgewaehlterFeiertag;
 
+    /** Baut Formular und Tabelle der Feiertage auf und lädt die Feiertage. */
     public FeiertagView(FeiertagService feiertagService, AktuelleSitzung sitzung) {
         this.feiertagService = feiertagService;
         this.sitzung = sitzung;
@@ -69,18 +75,21 @@ public class FeiertagView extends Div {
         aktualisieren();
     }
 
+    /** Knopf in der Tabelle, der den Feiertag ins Formular übernimmt. */
     private Button bearbeitenKnopf(Feiertag feiertag) {
         Button knopf = new Button("Bearbeiten", ereignis -> bearbeiten(feiertag));
         knopf.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         return knopf;
     }
 
+    /** Knopf in der Tabelle, der den Feiertag löscht. */
     private Button loeschenKnopf(Feiertag feiertag) {
         Button knopf = new Button("Löschen", ereignis -> loeschen(feiertag));
         knopf.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
         return knopf;
     }
 
+    /** Übernimmt einen Feiertag ins Formular, damit Datum und Name geändert werden können. */
     private void bearbeiten(Feiertag feiertag) {
         fehlerZuruecksetzen();
         ausgewaehlterFeiertag = feiertag;
@@ -90,6 +99,7 @@ public class FeiertagView extends Div {
         abbrechenKnopf.setVisible(true);
     }
 
+    /** Legt einen neuen Feiertag an oder speichert die Änderung am gewählten; Fehler erscheinen am Feld. */
     private void speichern() {
         fehlerZuruecksetzen();
         try {
@@ -109,6 +119,7 @@ public class FeiertagView extends Div {
         }
     }
 
+    /** Zeigt die Fehlermeldung an dem Feld, das sie betrifft. */
     private void eingabeFehlerZeigen(EingabeFehler fehler) {
         if (fehler.felder().contains(EingabeFehler.Feld.DATUM)) {
             datumFeld.setErrorMessage(fehler.getMessage());
@@ -120,11 +131,13 @@ public class FeiertagView extends Div {
         }
     }
 
+    /** Entfernt alte Fehlermarkierungen an den Feldern. */
     private void fehlerZuruecksetzen() {
         datumFeld.setInvalid(false);
         nameFeld.setInvalid(false);
     }
 
+    /** Löscht einen Feiertag und lädt die Tabelle neu. */
     private void loeschen(Feiertag feiertag) {
         try {
             feiertagService.loeschen(sitzung.rolle(), feiertag.getId());
@@ -136,6 +149,7 @@ public class FeiertagView extends Div {
         }
     }
 
+    /** Leert das Formular und wechselt zurück zum Anlegen eines neuen Feiertags. */
     private void formularLeeren() {
         fehlerZuruecksetzen();
         ausgewaehlterFeiertag = null;
@@ -145,6 +159,7 @@ public class FeiertagView extends Div {
         abbrechenKnopf.setVisible(false);
     }
 
+    /** Lädt alle Feiertage neu in die Tabelle. */
     private void aktualisieren() {
         try {
             tabelle.setItems(feiertagService.alle(sitzung.rolle()));

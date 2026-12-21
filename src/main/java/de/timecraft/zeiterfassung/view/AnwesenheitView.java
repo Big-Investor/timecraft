@@ -25,7 +25,12 @@ import de.timecraft.zeiterfassung.service.AnwesenheitService;
 import de.timecraft.zeiterfassung.view.Bausteine.Farbe;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Seite „Wer ist da?“ (FA-M2-22 bis 24): zeigt je Person, ob sie eingestempelt, in Pause, abwesend oder nicht
+ * eingestempelt ist, mit Filter nach Name, Status und Standort. Die Regeln prüft der AnwesenheitService.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "anwesenheit", layout = HauptLayout.class)
 @PageTitle("Wer ist da?")
@@ -45,6 +50,7 @@ public class AnwesenheitView extends Div {
     private final Div kaertchen = new Div();
     private final Span keineTrefferText = new Span("Niemand passt zu den gewählten Filtern.");
 
+    /** Baut Filterzeile, Zähler und Personenkarten auf und lädt gleich den aktuellen Stand. */
     public AnwesenheitView(AnwesenheitService anwesenheitService, AktuelleSitzung sitzung) {
         this.anwesenheitService = anwesenheitService;
         this.sitzung = sitzung;
@@ -86,6 +92,7 @@ public class AnwesenheitView extends Div {
         aktualisieren();
     }
 
+    /** Lädt die Anwesenheit neu und zeigt Zähler je Status, die passenden Personen und die Uhrzeit des Stands. */
     private void aktualisieren() {
         try {
             AnwesenheitsUebersicht uebersicht = anwesenheitService.uebersicht(sitzung.rolle(), namensuche.getValue(),
@@ -108,6 +115,7 @@ public class AnwesenheitView extends Div {
         }
     }
 
+    /** Eine Karte für eine Person mit Name, Statusschild, Standort und Projekt. */
     private Div kaertchen(Anwesenheit anwesenheit) {
         Div kopf = Bausteine.bereich("m2-personenkopf", Bausteine.text(anwesenheit.name(), "m2-name"),
                 statusSchild(anwesenheit.status(), statusText(anwesenheit.status())));
@@ -116,6 +124,7 @@ public class AnwesenheitView extends Div {
         return karte;
     }
 
+    /** Standort und Projekt als eine Zeile; wer nicht eingestempelt ist, bekommt einen Strich. */
     private String detailText(Anwesenheit anwesenheit) {
         if (anwesenheit.standort() == null) {
             return "–";
@@ -125,6 +134,7 @@ public class AnwesenheitView extends Div {
         return StandortText.text(anwesenheit.standort()) + " · " + projekt;
     }
 
+    /** Farbiges Schild für einen Status: grün, orange, blau oder grau. */
     private Span statusSchild(StempelStatus status, String text) {
         Farbe farbe = switch (status) {
             case EINGESTEMPELT -> Farbe.GRUEN;
@@ -135,6 +145,7 @@ public class AnwesenheitView extends Div {
         return Bausteine.schild(text, farbe);
     }
 
+    /** Deutscher Anzeigetext für einen Status; ohne Status "Alle". */
     private String statusText(StempelStatus status) {
         if (status == null) {
             return "Alle";

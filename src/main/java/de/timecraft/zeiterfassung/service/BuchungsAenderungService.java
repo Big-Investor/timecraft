@@ -19,7 +19,13 @@ import de.timecraft.zeiterfassung.model.Zeiteintrag;
 import de.timecraft.zeiterfassung.repository.AenderungsprotokollRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Schreibende Schnittstelle von M2 für andere Module ({@link BuchungsAenderung}): ändert oder ergänzt Buchungen
+ * und schreibt dazu das Änderungsprotokoll in derselben Transaktion. Prüft die Integrität der Zeiten, aber keine
+ * Rechte; die prüft der aufrufende Service.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @Service
 public class BuchungsAenderungService implements BuchungsAenderung {
 
@@ -40,6 +46,10 @@ public class BuchungsAenderungService implements BuchungsAenderung {
         this.clock = clock;
     }
 
+    /**
+     * Ändert Beginn, Ende, Standort und Projekt einer abgeschlossenen Buchung und protokolliert jedes Feld, das sich
+     * wirklich ändert. Bei einem Fehler wird nichts gespeichert.
+     */
     @Override
     @Transactional
     public void aendern(long zeiteintragId, Instant beginn, Instant ende, Standort standort, Long projektId,
@@ -71,6 +81,7 @@ public class BuchungsAenderungService implements BuchungsAenderung {
         eintrag.aendern(beginn, ende, standort, projektId);
     }
 
+    /** Legt eine vergessene, abgeschlossene Buchung für eine Person an und protokolliert sie als Nachtrag. */
     @Override
     @Transactional
     public long nachtragen(long mitarbeiterId, Instant beginn, Instant ende, Standort standort, Long projektId,
@@ -106,6 +117,7 @@ public class BuchungsAenderungService implements BuchungsAenderung {
                 .orElseThrow(() -> new NichtGefundenException("Die Buchung wurde nicht gefunden."));
     }
 
+    /** Prüft, ob Beginn, Ende und Standort angegeben sind und die Begründung nicht zu lang ist. */
     private void pruefeEingaben(Instant beginn, Instant ende, Standort standort, String begruendung) {
         if (beginn == null || ende == null || standort == null) {
             throw new FachlicheException("Bitte geben Sie Beginn, Ende und Standort an.");
@@ -115,6 +127,7 @@ public class BuchungsAenderungService implements BuchungsAenderung {
         }
     }
 
+    /** Prüft, ob das Ende nach dem Beginn und nicht in der Zukunft liegt. */
     private void pruefeZeiten(Instant beginn, Instant ende) {
         if (!ende.isAfter(beginn)) {
             throw new FachlicheException("Das Ende muss nach dem Beginn liegen.");
@@ -129,6 +142,7 @@ public class BuchungsAenderungService implements BuchungsAenderung {
         return zeitpunkt.truncatedTo(ChronoUnit.MINUTES);
     }
 
+    /** Schreibt einen Protokolleintrag, wenn sich der Wert des Feldes wirklich ändert. */
     private void protokolliereFallsGeaendert(Zeiteintrag eintrag, String feld, String alterWert, String neuerWert,
             AenderungsArt art, long geaendertVonMitarbeiterId, String begruendung, Instant jetzt) {
         if (!Objects.equals(alterWert, neuerWert)) {
@@ -142,6 +156,7 @@ public class BuchungsAenderungService implements BuchungsAenderung {
         return DATUM_UHRZEIT_FORMATTER.format(zeitpunkt.atZone(clock.getZone()));
     }
 
+    /** Eine ID als Text für das Protokoll; ohne ID bleibt der Wert leer. */
     private String text(Long id) {
         if (id == null) {
             return null;

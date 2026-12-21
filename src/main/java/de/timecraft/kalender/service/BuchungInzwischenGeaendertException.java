@@ -18,6 +18,7 @@ public class BuchungInzwischenGeaendertException extends FachlicheException {
         this.aktuellerStand = aktuellerStand;
     }
 
+    /** Der Stand der Buchung, wie er jetzt gespeichert ist; das Formular laedt ihn neu. */
     public BuchungInfo aktuellerStand() {
         return aktuellerStand;
     }

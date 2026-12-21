@@ -30,6 +30,7 @@ class KalenderRechte {
         this.mitarbeiterAuskunft = mitarbeiterAuskunft;
     }
 
+    /** Prueft, ob ueberhaupt jemand angemeldet ist; sonst wird der Zugriff abgewiesen (QA-A-01). */
     static void pruefeAngemeldet(Rolle rolle) {
         if (rolle == null) {
             throw new NichtAngemeldetException("Bitte melden Sie sich an.");

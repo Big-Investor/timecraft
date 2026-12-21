@@ -9,7 +9,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Ein gesetzlicher Feiertag mit Datum und Name. Jede Instanz ist eine Zeile der Tabelle "feiertag". An einem
+ * Feiertag gibt es keine Soll-Arbeitszeit.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @Entity
 @Table(name = "feiertag")
 public class Feiertag {
@@ -29,6 +34,7 @@ public class Feiertag {
         // Nur fuer JPA
     }
 
+    /** Legt einen neuen Feiertag an. */
     public Feiertag(LocalDate datum, String name) {
         this.datum = datum;
         this.name = name;
@@ -46,6 +52,7 @@ public class Feiertag {
         return name;
     }
 
+    /** Übernimmt ein neues Datum und einen neuen Namen für den Feiertag. */
     public void aendern(LocalDate datum, String name) {
         this.datum = datum;
         this.name = name;

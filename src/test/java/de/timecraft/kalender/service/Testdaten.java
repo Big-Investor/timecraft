@@ -27,6 +27,7 @@ final class Testdaten {
         return LocalDateTime.parse(ortszeit).atZone(BERLIN).toInstant();
     }
 
+    /** Projekt mit Beispielwerten; wichtig sind ID, Name, Projektleitung und ob es aktiv ist. */
     static ProjektInfo projekt(long id, String name, long projektleitung, boolean aktiv) {
         return new ProjektInfo(id, name, LocalDate.of(2026, 1, 1), null, projektleitung, aktiv, BigDecimal.ZERO);
     }

@@ -61,11 +61,13 @@ class BuchungDetailDialog extends Dialog {
         }
     }
 
+    /** Schliesst das Detailfenster und oeffnet stattdessen das Aenderungsformular (UC-M6-05 Schritt 1). */
     private void bearbeiten() {
         close();
         new BuchungAendernFormular(aenderungService, sitzung, zeiteintragId, nachAenderung).oeffnen();
     }
 
+    /** Listet die Angaben zur Buchung untereinander auf, bei einer geaenderten Buchung mit Status "geaendert". */
     private static Div angaben(BuchungDetails details) {
         Div raster = new Div();
         raster.getStyle().set("display", "grid").set("grid-template-columns", "10rem 1fr").set("gap", "0.5rem 1rem");
@@ -82,12 +84,14 @@ class BuchungDetailDialog extends Dialog {
         return raster;
     }
 
+    /** Fuegt eine Zeile mit fett gedruckter Beschriftung und ihrem Wert hinzu. */
     private static void zeile(Div raster, String beschriftung, String wert) {
         Span links = new Span(beschriftung);
         links.getStyle().set("font-weight", "700");
         raster.add(links, new Span(wert));
     }
 
+    /** Zeigt die Aenderungshistorie als Tabelle oder den Hinweis, dass die Buchung nie geaendert wurde (FA-M6-10). */
     private static Div historie(BuchungDetails details) {
         H3 ueberschrift = new H3("Änderungshistorie");
         ueberschrift.getStyle().set("font-size", "1rem").set("margin", "1.5rem 0 0.5rem");

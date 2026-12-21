@@ -16,6 +16,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
+ * Ein Eintrag im Änderungsprotokoll einer Buchung: wer wann welches Feld von welchem alten auf welchen neuen Wert
+ * geändert hat und warum (FA-M2-11, FA-M6-10). Jede Instanz ist eine Zeile der Tabelle "aenderungsprotokoll".
+ * <p>
  * Unveraenderlich: keine Setter, das Repository bietet kein Update und kein Delete.
  *
  * @author Bennet Antonio Brinkmeier
@@ -60,6 +63,7 @@ public class Aenderungsprotokoll {
         // Nur fuer JPA
     }
 
+    /** Legt einen neuen Protokolleintrag an; danach lässt er sich nicht mehr ändern (QA-M6-05). */
     public Aenderungsprotokoll(Zeiteintrag zeiteintrag, long geaendertVonId, Instant zeitpunkt, AenderungsArt art,
             String feld, String alterWert, String neuerWert, String begruendung) {
         this.zeiteintrag = zeiteintrag;

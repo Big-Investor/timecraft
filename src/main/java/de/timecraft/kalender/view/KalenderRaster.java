@@ -44,6 +44,7 @@ class KalenderRaster extends Div {
         add(kopfzeile(inhalt, tage, heute), koerper(inhalt, tage, heute));
     }
 
+    /** Kopfzeile mit Datum und Tagessumme je Tag; der heutige Tag ist hervorgehoben. */
     private Div kopfzeile(KalenderInhalt inhalt, List<LocalDate> tage, LocalDate heute) {
         Div zeile = zeile();
         zeile.getStyle().set("border-bottom", RAHMEN);
@@ -65,6 +66,7 @@ class KalenderRaster extends Div {
         return zeile;
     }
 
+    /** Hauptbereich mit Stundenleiste und je Tag einer Spalte mit den Buchungen dieses Tages. */
     private Div koerper(KalenderInhalt inhalt, List<LocalDate> tage, LocalDate heute) {
         Div zeile = zeile();
         zeile.add(stundenleiste());
@@ -75,6 +77,7 @@ class KalenderRaster extends Div {
         return zeile;
     }
 
+    /** Leiste links mit den Uhrzeiten, beschriftet alle zwei Stunden. */
     private Div stundenleiste() {
         Div leiste = stundenleisteBreite(new Div());
         leiste.getStyle().set("position", "relative").set("height", hoehe() + "px");
@@ -87,6 +90,10 @@ class KalenderRaster extends Div {
         return leiste;
     }
 
+    /**
+     * Spalte eines Tages mit seinen Buchungsbloecken; bei einer laufenden Buchung zeigt eine Linie
+     * die aktuelle Uhrzeit.
+     */
     private Div tagesspalte(LocalDate tag, List<KalenderEintrag> eintraege, boolean heute) {
         Div spalte = new Div();
         spalte.getStyle().set("flex", "1").set("position", "relative").set("height", hoehe() + "px")
@@ -130,6 +137,7 @@ class KalenderRaster extends Div {
         return block;
     }
 
+    /** Zeitangabe im Block: "Beginn – Ende" oder bei einer laufenden Buchung "seit … · laeuft". */
     private static Span zeiten(KalenderEintrag eintrag) {
         Span zeiten = new Span();
         if (eintrag.laeuft()) {
@@ -143,6 +151,7 @@ class KalenderRaster extends Div {
         return zeiten;
     }
 
+    /** Faerbt den Block je nach Zustand: laufend gestrichelt, geaendert orange, sonst blau. */
     private static void farben(Div block, KalenderEintrag eintrag) {
         if (eintrag.laeuft()) {
             block.getStyle().set("background", "#dde6f3").set("border", "2px dashed " + BLAU);
@@ -153,6 +162,7 @@ class KalenderRaster extends Div {
         }
     }
 
+    /** Rote Linie auf Hoehe der aktuellen Uhrzeit. */
     private static Div jetztLinie(int oben) {
         Div linie = new Div();
         linie.getStyle().set("position", "absolute").set("top", oben + "px").set("left", "0").set("right", "0")
@@ -173,16 +183,19 @@ class KalenderRaster extends Div {
         return zeitpunkt.getHour() * 60 + zeitpunkt.getMinute();
     }
 
+    /** Hoehe des Rasters in Pixeln fuer die angezeigten Stunden. */
     private int hoehe() {
         return (bisStunde - vonStunde) * PIXEL_JE_STUNDE;
     }
 
+    /** Leere Zeile, deren Inhalt nebeneinander steht. */
     private static Div zeile() {
         Div zeile = new Div();
         zeile.getStyle().set("display", "flex");
         return zeile;
     }
 
+    /** Gibt einem Bereich die feste Breite der Stundenleiste, damit Kopf und Raster buendig sind. */
     private static Div stundenleisteBreite(Div div) {
         div.getStyle().set("flex", "0 0 3.5rem");
         return div;

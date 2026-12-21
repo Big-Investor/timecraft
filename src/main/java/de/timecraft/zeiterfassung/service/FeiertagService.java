@@ -19,7 +19,12 @@ import de.timecraft.zeiterfassung.model.Feiertag;
 import de.timecraft.zeiterfassung.repository.FeiertagRepository;
 import de.timecraft.zeiterfassung.service.EingabeFehler.Feld;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Fachlogik der Feiertage (FA-M2-26): gesetzliche Feiertage in NRW vorbelegen, Feiertage anzeigen und durch den
+ * Admin anlegen, ändern und löschen. Rechte und Eingaben werden hier geprüft, nicht in der Oberfläche.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @Service
 public class FeiertagService {
 
@@ -49,6 +54,7 @@ public class FeiertagService {
         }
     }
 
+    /** Berechnet die gesetzlichen Feiertage in NRW für ein Jahr; die beweglichen hängen am Ostersonntag. */
     public List<Feiertag> gesetzlicheFeiertageNrw(int jahr) {
         LocalDate ostern = ostersonntag(jahr);
         List<Feiertag> feiertage = new ArrayList<>();
@@ -66,6 +72,7 @@ public class FeiertagService {
         return feiertage;
     }
 
+    /** Berechnet das Datum des Ostersonntags nach der Gaußschen Osterformel. */
     public LocalDate ostersonntag(int jahr) {
         int a = jahr % 19;
         int b = jahr / 100;
@@ -84,6 +91,7 @@ public class FeiertagService {
         return LocalDate.of(jahr, monat, tag);
     }
 
+    /** Prüft, ob an diesem Datum ein Feiertag ist. */
     @Transactional(readOnly = true)
     public boolean istFeiertag(LocalDate datum) {
         return feiertagRepository.existsByDatum(datum);
@@ -95,28 +103,33 @@ public class FeiertagService {
                 .map(Feiertag::getDatum).collect(Collectors.toSet());
     }
 
+    /** Die Feiertage eines Monats für jede angemeldete Person. */
     @Transactional(readOnly = true)
     public List<Feiertag> imMonat(Rolle rolle, YearMonth monat) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
         return feiertagRepository.findByDatumBetweenOrderByDatum(monat.atDay(1), monat.atEndOfMonth());
     }
 
+    /** Die Feiertage in einem Zeitraum für jede angemeldete Person. */
     @Transactional(readOnly = true)
     public List<Feiertag> imZeitraum(Rolle rolle, LocalDate von, LocalDate bis) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
         return feiertagRepository.findByDatumBetweenOrderByDatum(von, bis);
     }
 
+    /** Der aktuelle Monat laut Uhr des Gerüsts (Europe/Berlin). */
     public YearMonth aktuellerMonat() {
         return YearMonth.now(clock);
     }
 
+    /** Alle eingetragenen Feiertage, nach Datum sortiert. */
     @Transactional(readOnly = true)
     public List<Feiertag> alle(Rolle rolle) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
         return feiertagRepository.findAllByOrderByDatum();
     }
 
+    /** Legt einen neuen Feiertag an; nur der Admin darf das, und je Datum gibt es höchstens einen Feiertag. */
     @Transactional
     public Feiertag anlegen(Rolle rolle, LocalDate datum, String name) {
         pruefeAdmin(rolle);
@@ -127,6 +140,7 @@ public class FeiertagService {
         return feiertagRepository.save(new Feiertag(datum, bereinigterName));
     }
 
+    /** Ändert Datum und Name eines Feiertags; nur der Admin darf das, ein Datum darf nicht doppelt belegt werden. */
     @Transactional
     public Feiertag aendern(Rolle rolle, long feiertagId, LocalDate datum, String name) {
         pruefeAdmin(rolle);
@@ -139,21 +153,28 @@ public class FeiertagService {
         return feiertag;
     }
 
+    /** Löscht einen Feiertag; nur der Admin darf das. */
     @Transactional
     public void loeschen(Rolle rolle, long feiertagId) {
         pruefeAdmin(rolle);
         feiertagRepository.delete(feiertag(feiertagId));
     }
 
+    /** Lädt einen Feiertag oder meldet, dass es ihn nicht gibt. */
     private Feiertag feiertag(long feiertagId) {
         return feiertagRepository.findById(feiertagId)
                 .orElseThrow(() -> new NichtGefundenException("Der Feiertag wurde nicht gefunden."));
     }
 
+    /** Meldung am Datumsfeld, wenn an diesem Tag schon ein Feiertag eingetragen ist. */
     private EingabeFehler doppelterFeiertag(LocalDate datum) {
         return new EingabeFehler("Am " + datum.format(DATUM_FORMATTER) + " gibt es schon einen Feiertag.", Feld.DATUM);
     }
 
+    /**
+     * Prüft, ob Datum und Name angegeben sind und der Name nicht zu lang ist; gibt den Namen ohne Leerzeichen
+     * am Rand zurück.
+     */
     private String pruefeEingabe(LocalDate datum, String name) {
         if (datum == null) {
             throw new EingabeFehler("Bitte wählen Sie ein Datum aus.", Feld.DATUM);
@@ -169,6 +190,7 @@ public class FeiertagService {
         return bereinigterName;
     }
 
+    /** Prüft, ob die angemeldete Person Admin ist. */
     private void pruefeAdmin(Rolle rolle) {
         ZugriffsPruefung.pruefeAngemeldet(rolle);
         if (rolle != Rolle.ADMIN) {

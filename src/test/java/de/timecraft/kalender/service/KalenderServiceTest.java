@@ -68,6 +68,7 @@ class KalenderServiceTest {
     private final KalenderService service = new KalenderService(buchungen, projekte, personen,
             Clock.fixed(Instant.parse("2026-10-22T08:28:00Z"), BERLIN));
 
+    /** Legt die Personen und Projekte an, aus denen sich die Rechte der Projektleitung Petra ergeben. */
     @BeforeEach
     void vorbereiten() {
         // Nicht vorbelegt bleibt: finde(999) = leer, istZugeordnet = false (Ben ist entfernt)
@@ -88,6 +89,7 @@ class KalenderServiceTest {
         when(projekte.istZugeordnet(MIA_FREMDES_TEAM, FREMD)).thenReturn(true);
     }
 
+    /** Prueft, ob eine Buchung ueber Mitternacht auf beiden Tagen erscheint und in beide Summen eingeht. */
     @Test
     void buchungUeberMitternachtWirdAufBeideTageAufgeteilt() {
         segmente(segment(1, KUECHE, Standort.BUERO, "2026-10-20", "2026-10-20T22:00", "2026-10-21T00:00", 120),
@@ -107,6 +109,7 @@ class KalenderServiceTest {
         assertThat(inhalt.gesamtMinuten()).isEqualTo(270);
     }
 
+    /** Prueft, ob Projekt- und Standortfilter zusammen wirken und nur die passenden Buchungen mitzaehlen. */
     @Test
     void beideFilterWirkenGemeinsamAuchAufDieSummen() {
         // Mo Kueche unterwegs 4 h, Di Treppe Buero 3 h, Mi Kueche Buero 2 h,
@@ -134,16 +137,19 @@ class KalenderServiceTest {
                 .hasMessage("Sie dürfen nur Kalender von Mitarbeitern Ihrer aktiven Projekte öffnen.");
     }
 
+    /** Laedt die Woche ab Montag aus dem eigenen Kalender von Jonas. */
     private KalenderInhalt eigeneWoche(KalenderFilter filter) {
         return service.eigenerKalender(JONAS, Rolle.MITARBEITER, Kalenderansicht.WOCHE, MONTAG, filter);
     }
 
+    /** Ein Tagesteil einer Buchung von Jonas, wie M2 ihn liefert. */
     private static ZeitSegment segment(long id, long projektId, Standort standort, String tag, String beginn,
             String ende, int minuten) {
         return new ZeitSegment(id, JONAS, projektId, standort, LocalDate.parse(tag), instant(beginn), instant(ende),
                 minuten);
     }
 
+    /** Legt fest, welche Tagesteile M2 fuer Jonas im Oktober liefert. */
     private void segmente(ZeitSegment... segmente) {
         when(buchungen.segmente(JONAS, OKTOBER)).thenReturn(List.of(segmente));
     }

@@ -82,6 +82,10 @@ public class BuchungAendernFormular extends Dialog {
         }
     }
 
+    /**
+     * Gibt die Eingaben an den Service; bei Erfolg schliesst das Formular, sonst erscheint die Meldung am Feld
+     * oder bei einer gleichzeitigen Aenderung wird der aktuelle Stand geladen.
+     */
     private void speichern() {
         felderZuruecksetzen();
         BuchungAenderungEingabe eingabe = new BuchungAenderungEingabe(beginn.getValue(), ende.getValue(),
@@ -124,6 +128,7 @@ public class BuchungAendernFormular extends Dialog {
                 .findFirst().orElse(null));
     }
 
+    /** Findet das Eingabefeld, an dem eine Fehlermeldung angezeigt werden soll. */
     private HasValidation feld(UngueltigeAenderungException.Feld feld) {
         return switch (feld) {
             case BEGINN -> beginn;
@@ -134,12 +139,14 @@ public class BuchungAendernFormular extends Dialog {
         };
     }
 
+    /** Entfernt alte Fehlermarkierungen, bevor erneut gespeichert wird. */
     private void felderZuruecksetzen() {
         for (HasValidation feld : List.<HasValidation>of(beginn, ende, standort, projekt, begruendung)) {
             feld.setInvalid(false);
         }
     }
 
+    /** Eingabefeld fuer Datum und Uhrzeit mit deutscher Beschriftung. */
     private static DateTimePicker zeitfeld(String beschriftung) {
         DateTimePicker feld = new DateTimePicker(beschriftung);
         feld.setLocale(Locale.GERMANY);
@@ -149,6 +156,7 @@ public class BuchungAendernFormular extends Dialog {
         return feld;
     }
 
+    /** Deutsche Monats- und Wochentagsnamen fuer die Datumsauswahl, die Woche beginnt am Montag. */
     private static DatePicker.DatePickerI18n deutscherKalender() {
         return new DatePicker.DatePickerI18n()
                 .setMonthNames(List.of("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",

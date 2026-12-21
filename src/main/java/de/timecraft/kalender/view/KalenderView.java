@@ -61,6 +61,7 @@ public class KalenderView extends Div {
     private LocalDate bezugstag;
     private WaehlbarePerson person;
 
+    /** Baut die Seite auf und zeigt beim Oeffnen die aktuelle Woche der angemeldeten Person (FA-M6-01). */
     public KalenderView(KalenderService kalenderService, BuchungAenderungService aenderungService,
             AktuelleSitzung sitzung) {
         this.kalenderService = kalenderService;
@@ -77,6 +78,10 @@ public class KalenderView extends Div {
 
     // ---------- Aufbau ----------
 
+    /**
+     * Leiste mit Ansichtsumschalter, Zurueck/Heute/Vor, Zeitraum und fuer Leitung und Admin
+     * der Personenauswahl (FA-M6-02).
+     */
     private Div navigationsleiste() {
         Div ansichten = new Div();
         ansichten.getStyle().set("display", "flex");
@@ -104,6 +109,7 @@ public class KalenderView extends Div {
         return leiste;
     }
 
+    /** Legt einen Knopf an, der mit einem Klick zur jeweiligen Ansicht wechselt. */
     private void ansichtKnopf(Div gruppe, Kalenderansicht zielAnsicht, String text) {
         Button knopf = rahmenKnopf(new Button(text, klick -> {
             ansicht = zielAnsicht;
@@ -181,17 +187,20 @@ public class KalenderView extends Div {
 
     // ---------- Aktionen ----------
 
+    /** Springt zu einem anderen Zeitraum und laedt ihn. */
     private void blaettern(LocalDate neuerBezugstag) {
         bezugstag = neuerBezugstag;
         laden();
     }
 
+    /** Zeigt den Kalender der gewaehlten Person, ohne die bisherigen Filter. */
     private void personZeigen(WaehlbarePerson gewaehlt) {
         person = gewaehlt;
         filterLeeren();
         laden();
     }
 
+    /** Kehrt zum eigenen Kalender zurueck und setzt Auswahl und Filter zurueck. */
     private void meinenKalenderZeigen() {
         person = null;
         personAuswahl.clear();
@@ -199,11 +208,13 @@ public class KalenderView extends Div {
         laden();
     }
 
+    /** Setzt Projekt- und Standortfilter auf "alle". */
     private void filterLeeren() {
         projektFilter.clear();
         standortFilter.clear();
     }
 
+    /** Oeffnet das Detailfenster einer Buchung; nach einer Aenderung wird der Kalender neu geladen. */
     private void buchungOeffnen(long zeiteintragId) {
         new BuchungDetailDialog(kalenderService, aenderungService, sitzung, zeiteintragId, this::laden).oeffnen();
     }
@@ -227,6 +238,7 @@ public class KalenderView extends Div {
         }
     }
 
+    /** Zeigt einen geladenen Zeitraum an: Kopf, Filterauswahl, Raster oder Hinweis ohne Treffer und Summe. */
     private void anzeigen(KalenderInhalt inhalt) {
         ansichtKnoepfe.forEach((art, knopf) -> knopf.getStyle()
                 .set("background", art == ansicht ? "var(--lumo-primary-color)" : "#ffffff")
@@ -264,6 +276,7 @@ public class KalenderView extends Div {
         projektFilter.setValue(gewaehlt);
     }
 
+    /** Zeigt unter dem Raster die Wochen- bzw. Tagessumme; in der Monatsansicht entfaellt sie. */
     private void fusszeileSetzen(KalenderInhalt inhalt) {
         fusszeile.removeAll();
         if (ansicht == Kalenderansicht.MONAT) {
@@ -281,6 +294,7 @@ public class KalenderView extends Div {
 
     // ---------- Hilfen ----------
 
+    /** Waagerechte Leiste, in der die Elemente mit Abstand nebeneinander stehen. */
     private static Div leiste(Component... inhalt) {
         Div leiste = new Div(inhalt);
         leiste.getStyle().set("display", "flex").set("align-items", "center").set("gap", "0.75rem")

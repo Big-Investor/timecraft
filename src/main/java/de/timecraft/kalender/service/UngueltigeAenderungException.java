@@ -20,6 +20,7 @@ public class UngueltigeAenderungException extends FachlicheException {
         this.feld = feld;
     }
 
+    /** Das Feld, an dem die Oberflaeche die Meldung anzeigt. */
     public Feld feld() {
         return feld;
     }

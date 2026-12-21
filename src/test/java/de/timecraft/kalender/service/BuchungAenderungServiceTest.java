@@ -54,6 +54,7 @@ class BuchungAenderungServiceTest {
     private final BuchungAenderungService service = new BuchungAenderungService(buchungen, aenderung, projekte,
             personen, Clock.fixed(Instant.parse("2026-11-02T09:28:00Z"), BERLIN));
 
+    /** Legt Jonas, das Projekt Kueche von Petra und eine abgeschlossene Buchung von Jonas darauf an. */
     @BeforeEach
     void vorbereiten() {
         when(personen.finde(JONAS)).thenReturn(Optional.of(person(JONAS, "Jonas", "Becker", Rolle.MITARBEITER, true)));
@@ -64,6 +65,7 @@ class BuchungAenderungServiceTest {
                 Standort.BUERO, instant("2026-10-20T07:00"), instant("2026-10-20T15:30"), 0, 0, false)));
     }
 
+    /** Prueft, ob eine Aenderung der Projektleitung mit allen Werten und gekuerzter Begruendung bei M2 ankommt. */
     @Test
     void projektleitungAendertBuchungAufIhrProjektUndM2BekommtAlleWerte() {
         BuchungInfo stand = service.buchungZumAendern(PETRA_PL, Rolle.PROJEKTLEITUNG, JONAS_KUECHE);
@@ -98,6 +100,7 @@ class BuchungAenderungServiceTest {
         verifyNoInteractions(aenderung);
     }
 
+    /** Baut eine Formulareingabe auf das Projekt Kueche; null bleibt null. */
     private static BuchungAenderungEingabe eingabe(String beginn, String ende, Standort standort, String begruendung) {
         return new BuchungAenderungEingabe(beginn == null ? null : LocalDateTime.parse(beginn),
                 ende == null ? null : LocalDateTime.parse(ende), standort, KUECHE, begruendung);

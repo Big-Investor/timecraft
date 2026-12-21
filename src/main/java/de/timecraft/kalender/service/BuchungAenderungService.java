@@ -203,6 +203,7 @@ public class BuchungAenderungService {
         }
     }
 
+    /** Rechnet einen Zeitpunkt in die Uhrzeit von Europe/Berlin um, so wie das Formular sie zeigt. */
     private LocalDateTime ortszeit(Instant zeitpunkt) {
         return LocalDateTime.ofInstant(zeitpunkt, clock.getZone());
     }

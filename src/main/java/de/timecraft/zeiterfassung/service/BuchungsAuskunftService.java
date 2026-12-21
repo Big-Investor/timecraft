@@ -22,7 +22,12 @@ import de.timecraft.zeiterfassung.repository.AenderungsprotokollRepository;
 import de.timecraft.zeiterfassung.repository.PauseRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Lesende Schnittstelle von M2 für andere Module ({@link BuchungsAuskunft}): Buchungen, ihre Tagesteile und die
+ * Änderungshistorie. Prüft keine Rechte, das macht der aufrufende Service.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @Service
 public class BuchungsAuskunftService implements BuchungsAuskunft {
 
@@ -42,18 +47,21 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
         this.clock = clock;
     }
 
+    /** Eine einzelne Buchung. Leer, wenn es sie nicht gibt. */
     @Override
     @Transactional(readOnly = true)
     public Optional<BuchungInfo> buchung(long zeiteintragId) {
         return zeiteintragRepository.findById(zeiteintragId).map(this::alsBuchungInfo);
     }
 
+    /** Die Buchung, die bei der Person gerade läuft. Leer, wenn sie nicht eingestempelt ist. */
     @Override
     @Transactional(readOnly = true)
     public Optional<BuchungInfo> laufendeBuchung(long mitarbeiterId) {
         return zeiteintragRepository.findByMitarbeiterIdAndEndeIsNull(mitarbeiterId).map(this::alsBuchungInfo);
     }
 
+    /** Alle Buchungen, die gerade auf diesem Projekt laufen. */
     @Override
     @Transactional(readOnly = true)
     public List<BuchungInfo> laufendeBuchungenAufProjekt(long projektId) {
@@ -61,6 +69,10 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
                 .toList();
     }
 
+    /**
+     * Alle Buchungen einer Person, die den Zeitraum berühren; eine laufende nur, wenn der Zeitraum schon
+     * begonnen hat.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<BuchungInfo> buchungen(long mitarbeiterId, Instant von, Instant bis) {
@@ -75,6 +87,7 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
         return ergebnis;
     }
 
+    /** Die abgeschlossenen Buchungen einer Person, zerlegt in ihre Tagesteile im Monat. */
     @Override
     @Transactional(readOnly = true)
     public List<ZeitSegment> segmente(long mitarbeiterId, YearMonth monat) {
@@ -82,6 +95,7 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
                 monatsBeginn(monat), monatsBeginn(monat.plusMonths(1))), monat);
     }
 
+    /** Die abgeschlossenen Buchungen aller Personen auf einem Projekt, zerlegt in ihre Tagesteile im Monat. */
     @Override
     @Transactional(readOnly = true)
     public List<ZeitSegment> segmenteProjekt(long projektId, YearMonth monat) {
@@ -89,6 +103,7 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
                 monatsBeginn(monat), monatsBeginn(monat.plusMonths(1))), monat);
     }
 
+    /** Zerlegt abgeschlossene Einträge in Tagesteile und behält nur die Tage, die im Monat liegen. */
     private List<ZeitSegment> segmenteImMonat(List<Zeiteintrag> eintraege, YearMonth monat) {
         List<ZeitSegment> ergebnis = new ArrayList<>();
         for (Zeiteintrag eintrag : eintraege) {
@@ -134,11 +149,13 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
         return segmente;
     }
 
+    /** Dasselbe Tagesteil mit geänderten anrechenbaren Minuten. */
     private ZeitSegment mitMinuten(ZeitSegment s, int minuten) {
         return new ZeitSegment(s.zeiteintragId(), s.mitarbeiterId(), s.projektId(), s.standort(), s.tag(), s.beginn(),
                 s.ende(), minuten);
     }
 
+    /** Wie viele Minuten der abgeschlossenen Pausen in den Zeitraum fallen. */
     private long pausenMinutenZwischen(List<Pause> pausen, Instant von, Instant bis) {
         long summe = 0;
         for (Pause pause : pausen) {
@@ -154,6 +171,7 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
         return summe;
     }
 
+    /** Die Änderungshistorie einer Buchung, älteste Änderung zuerst. */
     @Override
     @Transactional(readOnly = true)
     public List<AenderungInfo> historie(long zeiteintragId) {
@@ -164,6 +182,7 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
                 .toList();
     }
 
+    /** Wandelt einen Zeiteintrag in die Sicht für andere Module um, mit Pausen und Netto-Arbeitszeit. */
     private BuchungInfo alsBuchungInfo(Zeiteintrag eintrag) {
         int nettoMinuten = 0;
         if (eintrag.getEnde() != null) {
@@ -175,14 +194,17 @@ public class BuchungsAuskunftService implements BuchungsAuskunft {
                 pausenMinuten, nettoMinuten, eintrag.isGeaendert());
     }
 
+    /** Der Kalendertag (Europe/Berlin), an dem der Zeitpunkt liegt. */
     private LocalDate tag(Instant zeitpunkt) {
         return LocalDate.ofInstant(zeitpunkt, clock.getZone());
     }
 
+    /** Mitternacht am Ersten des Monats. */
     private Instant monatsBeginn(YearMonth monat) {
         return tagesbeginn(monat.atDay(1));
     }
 
+    /** Mitternacht am Beginn des Tages (Europe/Berlin). */
     private Instant tagesbeginn(LocalDate tag) {
         return tag.atStartOfDay(clock.getZone()).toInstant();
     }

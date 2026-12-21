@@ -23,7 +23,12 @@ import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.StempelStatus;
 import de.timecraft.zeiterfassung.model.Zeiteintrag;
 
-/** @author Bennet Antonio Brinkmeier */
+/**
+ * Fachlogik der Anwesenheitsübersicht (FA-M2-22 bis 24): wer gerade arbeitet, Pause macht oder nicht eingestempelt
+ * ist, mit Standort und Projekt. Rechte werden hier geprüft, nicht in der Oberfläche.
+ *
+ * @author Bennet Antonio Brinkmeier
+ */
 @Service
 public class AnwesenheitService {
 
@@ -68,6 +73,7 @@ public class AnwesenheitService {
         return new AnwesenheitsUebersicht(anzahlJeStatus, treffer, LocalTime.now(clock));
     }
 
+    /** Ermittelt Status, Standort und Projekt einer Person aus ihrem laufenden Eintrag. */
     private Anwesenheit anwesenheitVon(long mitarbeiterId, String name) {
         StempelStatus status = zeiteintragService.statusVon(mitarbeiterId);
         Optional<Zeiteintrag> laufenderEintrag = zeiteintragService.laufenderEintragVon(mitarbeiterId);
@@ -81,6 +87,7 @@ public class AnwesenheitService {
         return new Anwesenheit(mitarbeiterId, name, status, eintrag.getStandort(), projektId, projektName);
     }
 
+    /** Prüft, ob eine Person zu Namenssuche, Status und Standort passt; leere Filter gelten als "alle". */
     private boolean passtZumFilter(Anwesenheit anwesenheit, String namensuche, StempelStatus status, Standort standort) {
         if (namensuche != null && !namensuche.isBlank()
                 && !anwesenheit.name().toLowerCase().contains(namensuche.trim().toLowerCase())) {
