@@ -4,7 +4,11 @@ import de.timecraft.geruest.common.FachlicheException;
 
 /**
  * Inhalt der E-Mail mit einem Einmalpasswort (FA-M1-08, FA-M1-09): Empfänger, Betreff und Text.
- * Mit {@link #erstellen} entsteht die Mail. Dabei wird die E-Mail-Adresse grob geprüft (UC-M1-10, 3b).
+ * <p>
+ * Mit {@link #erstellen} entsteht die Mail. Dabei wird die E-Mail-Adresse grob geprüft (UC-M1-10, 3b):
+ * Fehlt sie oder ist sie offensichtlich falsch, kommt eine verständliche Meldung, bevor überhaupt ein
+ * Einmalpasswort gespeichert wird. Der Text nennt Benutzername, Einmalpasswort und die Gültigkeit von
+ * 24 Stunden.
  *
  * @author Alper Sayar
  */

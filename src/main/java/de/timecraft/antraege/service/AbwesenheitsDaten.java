@@ -5,7 +5,10 @@ import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 import java.time.LocalDate;
 
 /**
- * Eingaben für Urlaub, Krankheit oder sonstige Abwesenheit; urlaubsart nur bei Urlaub.
+ * Eingaben aus dem Formular für Urlaub, Krankheit oder sonstige Abwesenheit.
+ * <p>
+ * Die View sammelt die Werte nur ein, ohne sie zu prüfen. Ob sie vollständig und gültig sind, prüft der
+ * {@link AntragRegelnService}. Die {@code urlaubsart} gehört nur zum Urlaub und bleibt sonst leer.
  *
  * @author Alper Sayar
  */

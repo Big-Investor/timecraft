@@ -37,8 +37,16 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Formular "Neuer Antrag" (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ wählen, passende Felder
- * erfassen, absenden. Ruft nur den AntragService auf; alle Prüfungen macht der Service.
+ * Formular „Neuer Antrag“ (UC-M5-02 bis UC-M5-05, UC-M5-10): Typ wählen, passende Felder erfassen,
+ * absenden.
+ * <p>
+ * Je nach Antragstyp zeigt das Formular andere Felder (FA-M5-02): Zeitraum und Urlaubsart für
+ * Abwesenheiten, Buchung und gewünschte Zeiten für Zeitkorrekturen, den genehmigten Antrag und die
+ * Aktion bei „Änderung / Storno“. Dasselbe Formular dient auch zum Bearbeiten eines eigenen offenen
+ * Antrags.
+ * <p>
+ * Das Formular prüft keine Fachregeln, es ruft nur den {@code AntragService} auf und zeigt dessen
+ * Meldungen an.
  *
  * @author Alper Sayar
  */

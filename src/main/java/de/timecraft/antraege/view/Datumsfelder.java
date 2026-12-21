@@ -7,6 +7,9 @@ import java.util.Locale;
 
 /**
  * Deutsche Datums- und Zeitfelder (Format TT.MM.JJJJ, 24 Stunden).
+ * <p>
+ * Vaadin zeigt Datumsfelder sonst mit englischen Monatsnamen; die Oberfläche ist aber ausschließlich
+ * deutsch (RB-A-05).
  *
  * @author Alper Sayar
  */

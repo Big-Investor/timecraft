@@ -30,10 +30,16 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 /**
- * Fachregeln für Anträge (FA-M5-07): Pflichtfelder, Zeiträume, Überschneidungen und
- * typabhängige Regeln. Wird beim Erstellen, Bearbeiten und vor der Genehmigung aufgerufen.
- * Jeder Verstoß ergibt eine Fachausnahme mit deutscher Meldung; gespeichert wird hier nichts.
- * Rollenrechte prüft der aufrufende Service.
+ * Fachregeln für Anträge (FA-M5-07): Pflichtfelder, Zeiträume, Überschneidungen und typabhängige Regeln.
+ * <p>
+ * Die Regeln laufen beim Erstellen, beim Bearbeiten und noch einmal vor der Genehmigung, weil sich
+ * seitdem etwas geändert haben kann (z. B. eine neue Abwesenheit oder eine geänderte Buchung). Jeder
+ * Verstoß ergibt eine Fachausnahme mit einer verständlichen deutschen Meldung; gespeichert wird hier
+ * nichts (QA-M5-06).
+ * <p>
+ * Daten anderer Module (Personen, Buchungen, Abwesenheiten, Projekte) kommen nur über deren
+ * Schnittstellen. Rollenrechte prüft der aufrufende Service, hier geht es um die fachliche Gültigkeit
+ * und um die Frage, ob eine Buchung oder ein Bezugsantrag der Person gehört.
  *
  * @author Alper Sayar
  */
@@ -64,7 +70,12 @@ public class AntragRegelnService {
         this.clock = clock;
     }
 
-    /** Prüft einen Antrag vollständig; wirft beim ersten Verstoß eine Fachausnahme. */
+    /**
+     * Prüft einen Antrag vollständig; beim ersten Verstoß kommt eine Fachausnahme.
+     * <p>
+     * Zuerst gelten die gemeinsamen Regeln (Antragsteller, Länge der Begründung), danach die Regeln des
+     * jeweiligen Typs. Anträge anderer Module prüft M5 nicht.
+     */
     public void pruefe(Antrag antrag) {
         pruefeAntragsteller(antrag.getAntragstellerId());
         pruefeTextlaenge(antrag.getBegruendung(), "Die Begründung");
@@ -79,7 +90,12 @@ public class AntragRegelnService {
         }
     }
 
-    /** Zuständig ist der Vorgesetzte des Antragstellers (Teamentscheidung). */
+    /**
+     * Ist diese Person für die Anträge des Antragstellers zuständig?
+     * <p>
+     * Zuständig ist die Vorgesetzte des Antragstellers (Teamentscheidung): bei Mitarbeitern eine
+     * Projektleitung, bei einer Projektleitung die Geschäftsführung.
+     */
     public boolean istZustaendig(long entscheiderId, long antragstellerId) {
         return mitarbeiterAuskunft.finde(antragstellerId)
                 .map(MitarbeiterInfo::vorgesetzterId)

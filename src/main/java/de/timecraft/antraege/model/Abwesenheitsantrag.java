@@ -11,7 +11,16 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 /**
- * Antrag auf Urlaub, Meldung einer Krankheit oder einer sonstigen Abwesenheit (Tabelle abwesenheitsantrag).
+ * Antrag auf Urlaub, Meldung einer Krankheit oder einer sonstigen Abwesenheit (Tabelle abwesenheitsantrag,
+ * FA-M5-04, FA-M5-05).
+ * <p>
+ * Die drei Fälle unterscheiden sich nur durch {@code art}. Bei Urlaub gehört zusätzlich eine
+ * {@link Urlaubsart} dazu, bei Krankheit und sonstiger Abwesenheit bleibt sie leer. Der Zeitraum
+ * {@code von} bis {@code bis} schließt beide Tage ein.
+ * <p>
+ * Erst die Genehmigung legt die Abwesenheit in der Zeiterfassung (M2) an; bis dahin ist der Antrag nur
+ * ein Wunsch. Eine Änderung eines genehmigten Antrags ist ein neuer Abwesenheitsantrag mit
+ * {@code bezugsantragId}.
  *
  * @author Alper Sayar
  */

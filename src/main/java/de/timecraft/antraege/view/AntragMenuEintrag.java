@@ -6,7 +6,10 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Menüpunkt "Anträge" in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung).
+ * Menüpunkt „Anträge“ in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung).
+ * <p>
+ * Sichtbar für alle Rollen, die Anträge stellen: Mitarbeiter, Projektleitung und Geschäftsführung.
+ * Der Admin hat in M5 keine Aufgaben.
  *
  * @author Alper Sayar
  */
