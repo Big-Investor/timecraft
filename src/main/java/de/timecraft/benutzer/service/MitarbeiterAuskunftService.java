@@ -95,7 +95,7 @@ public class MitarbeiterAuskunftService implements MitarbeiterAuskunft {
         return infosErstellen(mitarbeiterRepository.findAllByOrderByPersonalnummerAsc());
     }
 
-    /** Urlaubsanspruch und Übertrag für ein Jahr; leer, wenn es dafür keine Werte gibt. */
+    /** Urlaubsanspruch und Übertrag für ein Jahr. Leer, wenn es dafür keine Werte gibt. */
     @Override
     public Optional<UrlaubsDaten> urlaubsdaten(long mitarbeiterId, int jahr) {
         // Die Spalte jahr ist SMALLINT: Größere Zahlen können gar nicht gespeichert sein.
@@ -115,7 +115,7 @@ public class MitarbeiterAuskunftService implements MitarbeiterAuskunft {
                 urlaubskonto.getUebertragTage()));
     }
 
-    /** Interner Stundensatz (FA-M1-K4); leer, wenn keiner eingetragen ist. Vertraulich, Aufrufer prüft. */
+    /** Interner Stundensatz (FA-M1-K4). Leer, wenn keiner eingetragen ist. Vertraulich, Aufrufer prüft. */
     @Override
     public Optional<BigDecimal> stundensatz(long mitarbeiterId) {
         Optional<Mitarbeiter> gefunden = mitarbeiterRepository.findById(mitarbeiterId);
@@ -125,6 +125,7 @@ public class MitarbeiterAuskunftService implements MitarbeiterAuskunft {
         return Optional.ofNullable(gefunden.get().getStundensatz());
     }
 
+    /** Wandelt eine Liste von Mitarbeitern in lesende Sichten für andere Module um. */
     private List<MitarbeiterInfo> infosErstellen(List<Mitarbeiter> mitarbeiterListe) {
         List<MitarbeiterInfo> infos = new ArrayList<>();
         for (Mitarbeiter mitarbeiter : mitarbeiterListe) {

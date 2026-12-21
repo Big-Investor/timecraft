@@ -34,6 +34,7 @@ public class SmtpMailService implements MailService {
         this.absender = absender;
     }
 
+    /** Sendet die Mail über SMTP. Bei einem Fehler wirft sie eine Fachausnahme mit verständlichem Text (QA-M1-11). */
     @Override
     public String senden(EinmalpasswortMail mail) {
         SimpleMailMessage nachricht = new SimpleMailMessage();

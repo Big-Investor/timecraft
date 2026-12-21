@@ -31,6 +31,7 @@ public class EingabeFehlerException extends FachlicheException {
         return fehlerJeFeld.get(feld);
     }
 
+    /** Die erste Feldmeldung als Text der Ausnahme, damit auch ohne Formular etwas Verständliches erscheint. */
     private static String ersteMeldung(Map<String, String> fehlerJeFeld) {
         if (fehlerJeFeld.isEmpty()) {
             return "Bitte prüfen Sie Ihre Eingaben.";

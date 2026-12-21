@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  * (UC-M1-09) sowie Passwort zurücksetzen mit Einmalpasswort (UC-M1-10).
  *
  * <p>Rechte (Rechtetabelle M1, Projektbericht Abschnitt 2.2.1) werden hier geprüft, nicht in der Oberfläche:
- * Anlegen, Bearbeiten, Deaktivieren und alles am Benutzerkonto nur Admin; Liste und Ansehen auch
+ * Anlegen, Bearbeiten, Deaktivieren und alles am Benutzerkonto nur Admin. Liste und Ansehen auch
  * Projektleitung und Geschäftsführung (nur lesend, Entscheidung Tim 30.11.2026). Die angemeldete Person kommt als
  * Parameter aus der View ({@code angemeldeteMitarbeiterId}, {@code angemeldeteRolle}).
  *
@@ -231,7 +231,7 @@ public class MitarbeiterService {
 
     /**
      * Sperrt das Benutzerkonto eines Mitarbeiters (FA-M1-05). Ein gesperrtes Konto kann sich nicht
-     * anmelden; alle Daten bleiben erhalten. Der Admin kann sich nicht selbst aussperren.
+     * anmelden. Alle Daten bleiben erhalten. Der Admin kann sich nicht selbst aussperren.
      */
     @Transactional
     public void sperren(long mitarbeiterId, long angemeldeteMitarbeiterId, Rolle angemeldeteRolle) {
@@ -281,7 +281,7 @@ public class MitarbeiterService {
 
     /**
      * Tages-Soll in Minuten: Wochenstunden geteilt durch die Zahl der Arbeitstage, auf ganze
-     * Minuten gerundet (z. B. 40 Stunden an 5 Tagen = 480 Minuten). Nur zur Anzeige im Formular;
+     * Minuten gerundet (z. B. 40 Stunden an 5 Tagen = 480 Minuten). Nur zur Anzeige im Formular,
      * die eigentliche Soll-Berechnung macht die Zeiterfassung (FA-M1-16).
      */
     public static int tagesSollMinuten(BigDecimal wochenstunden, int anzahlArbeitstage) {
@@ -291,6 +291,7 @@ public class MitarbeiterService {
         return minutenProTag.intValue();
     }
 
+    /** Überträgt die Stammdaten aus dem Formular in den Mitarbeiter (darf auch die Projektleitung). */
     private void stammdatenUebernehmen(MitarbeiterDaten daten, Mitarbeiter mitarbeiter) {
         mitarbeiter.setPersonalnummer(daten.getPersonalnummer());
         mitarbeiter.setVorname(daten.getVorname());
@@ -302,6 +303,7 @@ public class MitarbeiterService {
         mitarbeiter.setQualifikation(daten.getQualifikation());
     }
 
+    /** Speichert Wochenstunden und Arbeitstage und legt das Arbeitszeitmodell an, falls es noch fehlt (FA-M1-16). */
     private void arbeitszeitUebernehmen(MitarbeiterDaten daten, Mitarbeiter mitarbeiter) {
         Optional<Arbeitszeitmodell> gefunden = arbeitszeitmodellRepository.findByMitarbeiter(mitarbeiter);
         Arbeitszeitmodell modell;
@@ -379,11 +381,13 @@ public class MitarbeiterService {
         return startdatum(mitarbeiter.getEintrittsdatum()).getYear();
     }
 
+    /** Das Urlaubskonto des Jahres, das das Formular zeigt (siehe {@link #urlaubsjahr}). */
     private Optional<Urlaubskonto> urlaubskontoHolen(Mitarbeiter mitarbeiter) {
         short jahr = (short) urlaubsjahr(mitarbeiter);
         return urlaubskontoRepository.findByMitarbeiterAndJahr(mitarbeiter, jahr);
     }
 
+    /** Der gewählte Vorgesetzte oder {@code null}, wenn keiner gewählt ist. */
     private Mitarbeiter vorgesetzterOderNull(Long vorgesetzterId) {
         if (vorgesetzterId == null) {
             return null;
@@ -391,6 +395,7 @@ public class MitarbeiterService {
         return mitarbeiterHolen(vorgesetzterId);
     }
 
+    /** Lädt den Mitarbeiter oder wirft eine Fachausnahme, wenn es ihn nicht gibt. */
     private Mitarbeiter mitarbeiterHolen(long mitarbeiterId) {
         Optional<Mitarbeiter> gefunden = mitarbeiterRepository.findById(mitarbeiterId);
         if (gefunden.isEmpty()) {
@@ -407,6 +412,7 @@ public class MitarbeiterService {
         return zahl;
     }
 
+    /** Eine Zeile für die Mitarbeiterliste (FA-M1-15). */
     private MitarbeiterZeile zeile(Mitarbeiter mitarbeiter) {
         String vorgesetzterName = null;
         if (mitarbeiter.getVorgesetzter() != null) {

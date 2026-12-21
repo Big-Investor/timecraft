@@ -65,7 +65,7 @@ public class BenutzerService {
 
     /**
      * Legt nach der Anmeldung mit einem Einmalpasswort das eigene Passwort fest.
-     * Das geht nur, solange eine Passwortänderung nötig ist; sonst gilt „Passwort ändern“.
+     * Das geht nur, solange eine Passwortänderung nötig ist, sonst gilt „Passwort ändern“.
      */
     @Transactional
     public void erstesPasswortFestlegen(long mitarbeiterId, Rolle rolle, String neuesPasswort,
@@ -87,6 +87,7 @@ public class BenutzerService {
         return benutzer.isPasswortAenderungNoetig();
     }
 
+    /** Prüft Passwortregeln und Wiederholung, speichert dann nur den BCrypt-Hash (QA-M1-01, QA-M1-03). */
     private void neuesPasswortSpeichern(Benutzer benutzer, String neuesPasswort, String wiederholung) {
         try {
             passwortService.pruefeRegeln(neuesPasswort);

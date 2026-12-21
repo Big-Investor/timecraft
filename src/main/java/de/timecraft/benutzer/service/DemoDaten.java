@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * die sieben Personen aus dem Mockup „Mitarbeiterliste“ (Tischlerei Hartmann) und die Geschäftsführung
  * Katharina Hartmann, also acht Personen.
  * Die Benutzernamen {@code mitarbeiter}, {@code projektleitung} und {@code admin} bleiben für das Team
- * erhalten; sie werden zuerst angelegt und bekommen in einer leeren Datenbank die IDs 1, 2 und 3
+ * erhalten. Sie werden zuerst angelegt und bekommen in einer leeren Datenbank die IDs 1, 2 und 3
  * (wie früher die Platzhalter-Anmeldung des Gerüsts).
  * In Tests (Profil {@code test}) läuft die Klasse nicht automatisch.
  *
@@ -67,6 +67,7 @@ public class DemoDaten implements ApplicationRunner {
         this.demoPasswort = demoPasswort;
     }
 
+    /** Wird von Spring Boot nach dem Start aufgerufen. */
     @Override
     @Transactional
     public void run(ApplicationArguments argumente) {

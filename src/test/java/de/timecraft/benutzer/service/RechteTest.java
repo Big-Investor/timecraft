@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 class RechteTest {
 
+    /** Admin darf, andere Rolle wird abgewiesen, ohne Anmeldung kommt „nicht angemeldet“. */
     @Test
     void nurDerAdminDarfMitarbeiterAnlegen() {
         // Gültig: Admin
@@ -28,6 +29,7 @@ class RechteTest {
         assertThrows(NichtAngemeldetException.class, () -> Rechte.nurAdmin(null));
     }
 
+    /** Projektleitung darf die Liste sehen, ein Mitarbeiter nicht. */
     @Test
     void projektleitungDarfMitarbeiterlisteSehen() {
         // Gültig: Projektleitung

@@ -102,6 +102,7 @@ public class PasswortService {
         return jetzt.isAfter(gueltigBis);
     }
 
+    /** Zufälliges Einmalpasswort aus den erlaubten Zeichen (QA-M1-01). */
     private String zufaelligeZeichen() {
         StringBuilder ergebnis = new StringBuilder();
         for (int i = 0; i < EINMALPASSWORT_LAENGE; i++) {
@@ -111,6 +112,7 @@ public class PasswortService {
         return ergebnis.toString();
     }
 
+    /** True, wenn mindestens eine Ziffer 0–9 im Text vorkommt (QA-M1-03). */
     private boolean enthaeltZiffer(String text) {
         for (int i = 0; i < text.length(); i++) {
             char zeichen = text.charAt(i);
@@ -121,6 +123,7 @@ public class PasswortService {
         return false;
     }
 
+    /** True, wenn das Passwort mehr Byte hat, als BCrypt verarbeiten kann. */
     private boolean istZuLang(String passwort) {
         int anzahlByte = passwort.getBytes(StandardCharsets.UTF_8).length;
         return anzahlByte > HOECHSTLAENGE_BYTE;

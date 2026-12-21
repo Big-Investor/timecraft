@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Wir nutzen einen eigenen {@code AuthenticationProvider} statt eines {@code UserDetailsService},
  * weil neben dem Passwort auch ein Einmalpasswort passen kann und Fehlversuche gezählt werden.
- * Die eigentliche Prüfung steht im {@link AnmeldeService}; diese Klasse reicht nur weiter.
+ * Die eigentliche Prüfung steht im {@link AnmeldeService}. Diese Klasse reicht nur weiter.
  *
  * @author Leon-Selim Kannenberg
  */
@@ -25,6 +25,7 @@ public class AnmeldeProvider implements AuthenticationProvider {
         this.anmeldeService = anmeldeService;
     }
 
+    /** Gibt Benutzername und Passwort an den AnmeldeService weiter. Der prüft Passwort, Sperre und Einmalpasswort. */
     @Override
     public Authentication authenticate(Authentication anmeldung) {
         String benutzername = anmeldung.getName();
