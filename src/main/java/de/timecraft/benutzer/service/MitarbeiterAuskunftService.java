@@ -46,6 +46,7 @@ public class MitarbeiterAuskunftService implements MitarbeiterAuskunft {
     private final UrlaubskontoRepository urlaubskontoRepository;
     private final AktuelleSitzung aktuelleSitzung;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public MitarbeiterAuskunftService(MitarbeiterRepository mitarbeiterRepository,
             ArbeitszeitmodellRepository arbeitszeitmodellRepository, ZeitkontoRepository zeitkontoRepository,
             UrlaubskontoRepository urlaubskontoRepository, AktuelleSitzung aktuelleSitzung) {

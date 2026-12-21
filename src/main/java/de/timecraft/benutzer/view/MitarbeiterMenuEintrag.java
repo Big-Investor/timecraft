@@ -14,21 +14,25 @@ import org.springframework.stereotype.Component;
 @Component
 public class MitarbeiterMenuEintrag implements MenuEintrag {
 
+    /** Text im Menü. */
     @Override
     public String bezeichnung() {
         return "Mitarbeiter";
     }
 
+    /** Seite, die der Menüpunkt öffnet. */
     @Override
     public String route() {
         return "mitarbeiter";
     }
 
+    /** Projektleitung, Geschäftsführung und Admin sehen den Menüpunkt. */
     @Override
     public Set<Rolle> erlaubteRollen() {
         return Set.of(Rolle.PROJEKTLEITUNG, Rolle.GF, Rolle.ADMIN);
     }
 
+    /** Position im Menü. Das Layout sortiert die Menüpunkte nach dieser Zahl. */
     @Override
     public int reihenfolge() {
         return 300;

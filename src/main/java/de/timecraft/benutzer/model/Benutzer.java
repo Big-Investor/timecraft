@@ -58,6 +58,7 @@ public class Benutzer {
     @Column(name = "passwort_aenderung_noetig", nullable = false)
     private boolean passwortAenderungNoetig;
 
+    /** Leerer Konstruktor, den JPA zum Laden aus der Datenbank braucht. */
     protected Benutzer() {
         // Nur für JPA
     }

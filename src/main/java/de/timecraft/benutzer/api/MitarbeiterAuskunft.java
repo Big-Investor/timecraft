@@ -15,9 +15,11 @@ public interface MitarbeiterAuskunft {
     MitarbeiterInfo angemeldetePerson();
     /** Auch deaktivierte Mitarbeiter. */
     Optional<MitarbeiterInfo> finde(long mitarbeiterId);
+    /** Nur aktive Mitarbeiter, deaktivierte fehlen. */
     List<MitarbeiterInfo> aktive();
     /** Inklusive ehemaliger Mitarbeiter. */
     List<MitarbeiterInfo> alle();
+    /** Urlaubsanspruch und Übertrag für ein Jahr. Leer, wenn für das Jahr nichts hinterlegt ist. */
     Optional<UrlaubsDaten> urlaubsdaten(long mitarbeiterId, int jahr);
     /** Vertraulich (nur Projektleitung/Admin dürfen es sehen) – für M4. */
     Optional<BigDecimal> stundensatz(long mitarbeiterId);

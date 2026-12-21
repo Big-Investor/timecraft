@@ -22,6 +22,7 @@ class EinmalpasswortVersand {
     private final MailService mailService;
     private final BenutzerRepository benutzerRepository;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     EinmalpasswortVersand(PasswortService passwortService, MailService mailService,
             BenutzerRepository benutzerRepository) {
         this.passwortService = passwortService;

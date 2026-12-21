@@ -3,6 +3,7 @@ package de.timecraft.benutzer.api;
 
 /** @author Leon-Selim Kannenberg */
 public enum Rolle {
+    // Mitarbeiter, Projektleitung und Admin (Verwaltung). Jedes Konto hat genau eine Rolle.
     MITARBEITER, PROJEKTLEITUNG, ADMIN,
     /** Geschaeftsfuehrung, der Projektleitung uebergeordnet. Kurzname, weil die Spalte rolle VARCHAR(15) ist. */
     GF;

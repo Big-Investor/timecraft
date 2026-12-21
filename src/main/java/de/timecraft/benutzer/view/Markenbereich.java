@@ -15,6 +15,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  */
 class Markenbereich extends Div {
 
+    /** Baut Logo, Leitsatz und Fußzeile zusammen. */
     Markenbereich() {
         addClassName("login-marke");
 

@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Ablauf:
  * <ol>
- *   <li>Passt weder das Passwort noch das Einmalpasswort, zählt ein Fehlversuch und es kommt
+ *   <li>Passt weder das Passwort noch das Einmalpasswort, wird ein Fehlversuch gezählt und es kommt
  *       eine neutrale Meldung, die nicht verrät, welches Feld falsch war.</li>
  *   <li>Ein gesperrtes Konto oder ein deaktivierter Mitarbeiter kann sich nicht anmelden.</li>
  *   <li>Ein Einmalpasswort gilt höchstens 24 Stunden und nur für eine Anmeldung. Danach muss
@@ -45,6 +45,7 @@ public class AnmeldeService {
     private final MitarbeiterRepository mitarbeiterRepository;
     private final PasswortService passwortService;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public AnmeldeService(BenutzerRepository benutzerRepository, MitarbeiterRepository mitarbeiterRepository,
             PasswortService passwortService) {
         this.benutzerRepository = benutzerRepository;
