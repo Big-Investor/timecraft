@@ -12,5 +12,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface ArbeitszeitmodellRepository extends JpaRepository<Arbeitszeitmodell, Long> {
 
+    /** Arbeitszeitmodell eines Mitarbeiters. Leer, wenn noch keins angelegt ist. */
     Optional<Arbeitszeitmodell> findByMitarbeiter(Mitarbeiter mitarbeiter);
 }

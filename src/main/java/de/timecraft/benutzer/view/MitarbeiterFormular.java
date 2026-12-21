@@ -53,7 +53,8 @@ import java.util.Map;
 /**
  * Mitarbeiterformular nach dem Mockup „Mitarbeiter anlegen“: neuen Mitarbeiter samt Benutzerkonto
  * anlegen (UC-M1-04) oder einen Mitarbeiter bearbeiten (UC-M1-05). Drei Karten: „Stammdaten“,
- * „Arbeitszeit, Urlaub &amp; Vorgesetzte/r“ und „Benutzerkonto“. Beim Bearbeiten hat der Admin im Bereich
+ * „Arbeitszeit, Urlaub {@literal &} Vorgesetzte/r“ und „Benutzerkonto“.
+ * Beim Bearbeiten hat der Admin im Bereich
  * „Benutzerkonto“ zusätzlich „Einmalpasswort senden“ (UC-M1-10), „Konto sperren/entsperren“ (UC-M1-09)
  * und „Mitarbeiter deaktivieren“ (UC-M1-06).
  *
@@ -121,6 +122,7 @@ public class MitarbeiterFormular extends Div implements HasUrlParameter<Long> {
     /** Feldname des Service (z. B. {@code "vorname"}) → Eingabefeld, an dem die Meldung erscheint. */
     private final Map<String, HasValidation> felder = new LinkedHashMap<>();
 
+    /** Baut Kopfzeile, die drei Karten und die Knöpfe „Abbrechen“ und „Speichern“ auf. */
     public MitarbeiterFormular(MitarbeiterService mitarbeiterService, AktuelleSitzung sitzung) {
         this.mitarbeiterService = mitarbeiterService;
         this.sitzung = sitzung;

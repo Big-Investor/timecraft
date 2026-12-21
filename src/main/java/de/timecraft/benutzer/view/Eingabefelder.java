@@ -19,6 +19,7 @@ final class Eingabefelder {
     /** Hilfetext am Feld für ein neues Passwort (Regeln aus QA-M1-03). */
     static final String PASSWORTREGELN = "Mindestens 8 Zeichen und mindestens eine Ziffer.";
 
+    /** Kein Objekt nötig, die Klasse hat nur statische Methoden. */
     private Eingabefelder() {
     }
 

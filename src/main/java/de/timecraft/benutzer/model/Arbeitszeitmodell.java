@@ -48,10 +48,12 @@ public class Arbeitszeitmodell {
     @Convert(converter = WochentagKonverter.class)
     private Set<DayOfWeek> arbeitstage = new HashSet<>();
 
+    /** Leerer Konstruktor, den JPA zum Laden aus der Datenbank braucht. */
     protected Arbeitszeitmodell() {
         // Nur für JPA
     }
 
+    /** Neues Arbeitszeitmodell mit Wochenstunden und Arbeitstagen für einen Mitarbeiter. */
     public Arbeitszeitmodell(Mitarbeiter mitarbeiter, BigDecimal wochenstunden, Set<DayOfWeek> arbeitstage) {
         this.mitarbeiter = mitarbeiter;
         this.wochenstunden = wochenstunden;

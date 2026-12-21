@@ -29,6 +29,7 @@ public class SmtpMailService implements MailService {
     private final JavaMailSender mailVersand;
     private final String absender;
 
+    /** Spring übergibt die benötigten Objekte (Konstruktor-Injektion). */
     public SmtpMailService(JavaMailSender mailVersand, @Value("${timecraft.mail.absender}") String absender) {
         this.mailVersand = mailVersand;
         this.absender = absender;

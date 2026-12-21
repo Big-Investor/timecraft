@@ -36,10 +36,12 @@ public class Zeitkonto {
     @Column(name = "anfangssaldo_min", nullable = false)
     private int anfangssaldoMin;
 
+    /** Leerer Konstruktor, den JPA zum Laden aus der Datenbank braucht. */
     protected Zeitkonto() {
         // Nur für JPA
     }
 
+    /** Neues Zeitkonto mit Startdatum und Überstunden-Startsaldo in Minuten. */
     public Zeitkonto(Mitarbeiter mitarbeiter, LocalDate startdatum, int anfangssaldoMin) {
         this.mitarbeiter = mitarbeiter;
         this.startdatum = startdatum;

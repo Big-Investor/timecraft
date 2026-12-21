@@ -23,8 +23,9 @@ import java.util.List;
 
 /**
  * Mitarbeiterliste (UC-M1-11, FA-M1-15, US-M1-14) für Projektleitung, Geschäftsführung und Admin,
- * gebaut nach dem Mockup „Mitarbeiterliste“. Ein Klick auf eine Zeile öffnet die Bearbeitung, nur der Admin sieht
- * „+ Neuer Mitarbeiter“. Suche und Filter fehlen, weil FA-M1-K5 zurückgestellt ist.
+ * gebaut nach dem Mockup „Mitarbeiterliste“. Ein Klick auf eine Zeile öffnet den Mitarbeiter,
+ * für Projektleitung und Geschäftsführung nur lesend. Nur der Admin sieht „+ Neuer Mitarbeiter“.
+ * Suche und Filter fehlen, weil FA-M1-K5 zurückgestellt ist.
  *
  * @author Leon-Selim Kannenberg
  */
@@ -42,6 +43,10 @@ public class MitarbeiterListeView extends Div {
     final Button neuerMitarbeiter = new Button("+ Neuer Mitarbeiter");
     final Span fusszeile = new Span();
 
+    /**
+     * Baut die Liste auf und lädt die Mitarbeiter über den Service.
+     * Nur der Admin sieht „+ Neuer Mitarbeiter“.
+     */
     public MitarbeiterListeView(MitarbeiterService mitarbeiterService, AktuelleSitzung sitzung) {
         addClassName(LumoUtility.Padding.LARGE);
 

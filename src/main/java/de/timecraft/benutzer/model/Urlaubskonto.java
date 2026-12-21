@@ -43,10 +43,12 @@ public class Urlaubskonto {
     @Column(name = "uebertrag_tage", nullable = false)
     private short uebertragTage;
 
+    /** Leerer Konstruktor, den JPA zum Laden aus der Datenbank braucht. */
     protected Urlaubskonto() {
         // Nur für JPA
     }
 
+    /** Neues Urlaubskonto eines Mitarbeiters für ein Jahr mit Anspruch und Übertrag in Tagen. */
     public Urlaubskonto(Mitarbeiter mitarbeiter, int jahr, int anspruchTage, int uebertragTage) {
         this.mitarbeiter = mitarbeiter;
         this.jahr = (short) jahr;

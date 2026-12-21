@@ -18,6 +18,7 @@ final class Rechte {
     static final String NUR_LEITUNG_UND_ADMIN =
             "Diese Funktion ist nur für Projektleitung, Geschäftsführung und Verwaltung (Admin) freigegeben.";
 
+    /** Kein Objekt nötig, die Klasse hat nur statische Methoden. */
     private Rechte() {
     }
 
@@ -37,6 +38,7 @@ final class Rechte {
         }
     }
 
+    /** Wirft eine Fachausnahme, wenn niemand angemeldet ist. */
     private static void angemeldet(Rolle rolle) {
         if (rolle == null) {
             throw new NichtAngemeldetException(NICHT_ANGEMELDET);
