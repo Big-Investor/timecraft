@@ -10,10 +10,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * Testumgebung fuer die Spring-Tests von M5, nur per {@code @Import(M5Testumgebung.class)} eingebunden:
- * feste Uhr ({@link Beispiele#FESTE_UHR}) und Mockito-Mocks fuer M1 und M2. Die Mocks sind zusaetzliche
- * Beans mit {@code @Primary}: M5 bekommt sie ueber die Schnittstelle, die echten Module bleiben im Kontext
- * (M2 bindet seine eigene Klasse direkt ein). Die Tests setzen sie vor jedem Lauf mit {@code reset} zurueck.
+ * Testumgebung für die Spring-Tests von M5, nur per {@code @Import(M5Testumgebung.class)} eingebunden:
+ * feste Uhr ({@link Beispiele#FESTE_UHR}) und Mockito-Mocks für M1 und M2. Die Mocks sind zusätzliche
+ * Beans mit {@code @Primary}: M5 bekommt sie über die Schnittstelle, die echten Module bleiben im Kontext
+ * (M2 bindet seine eigene Klasse direkt ein). Die Tests setzen sie vor jedem Lauf mit {@code reset} zurück.
  *
  * @author Alper Sayar
  */

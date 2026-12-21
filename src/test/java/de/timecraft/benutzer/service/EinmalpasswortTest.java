@@ -32,7 +32,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 class EinmalpasswortTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
-    /** Versandzeitpunkt: 08.12.2026 um 10:00 Uhr in Berlin. */
+    /** Fester Versandzeitpunkt (10:00 Uhr in Berlin), damit der Test nicht von der echten Uhrzeit abhängt. */
     private static final Instant VERSAND = Instant.parse("2026-12-08T09:00:00Z");
 
     private final BCryptPasswordEncoder verschluesselung = new BCryptPasswordEncoder();

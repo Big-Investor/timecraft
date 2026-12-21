@@ -21,10 +21,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Genehmigen und Ablehnen durch die zustaendige Projektleitung (UC-M5-08, UC-M5-09).
+ * Genehmigen und Ablehnen durch die zuständige Projektleitung (UC-M5-08, UC-M5-09).
  * Der Antrag wird gesperrt gelesen, damit niemand gleichzeitig entscheidet (FA-M5-16).
- * Bei Genehmigung aendern sich Antrag und Fachdaten in M2 in einer Transaktion (FA-M5-13,
- * QA-M5-02); jeder Fehler rollt alles zurueck und der Antrag bleibt offen.
+ * Bei Genehmigung ändern sich Antrag und Fachdaten in M2 in einer Transaktion (FA-M5-13,
+ * QA-M5-02); jeder Fehler rollt alles zurück und der Antrag bleibt offen.
  *
  * @author Alper Sayar
  */
@@ -50,16 +50,18 @@ public class EntscheidungService {
         this.materialantraege = materialantraege;
     }
 
-    /** Prueft Zustaendigkeit, Status und Fachregeln erneut und uebernimmt die Fachdaten in M2. */
+    /** Prüft Zuständigkeit, Status und Fachregeln erneut und übernimmt die Fachdaten in M2. */
     @Transactional
     public void genehmigen(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         Antrag antrag = offenerZustaendigerAntrag(entscheiderId, rolle, antragId, hinweis);
+        // Seit dem Antrag kann sich etwas geändert haben (z. B. eine neue Abwesenheit), deshalb erneut prüfen.
         regeln.pruefe(antrag);
+        // Erst M2 ändern, dann den Status setzen: Wirft M2 einen Fehler, rollt die Transaktion alles zurück.
         fachdatenUebernehmen(antrag, entscheiderId);
         entscheiden(antrag, Antragsstatus.GENEHMIGT, entscheiderId, hinweis);
     }
 
-    /** Fachdaten bleiben unveraendert (FA-M5-14); der Hinweis ist fuer den Antragsteller sichtbar. */
+    /** Fachdaten bleiben unverändert (FA-M5-14); der Hinweis ist für den Antragsteller sichtbar. */
     @Transactional
     public void ablehnen(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         Antrag antrag = offenerZustaendigerAntrag(entscheiderId, rolle, antragId, hinweis);
@@ -67,8 +69,8 @@ public class EntscheidungService {
     }
 
     /**
-     * Genehmigt einen Materialanpassungsantrag aus der gemeinsamen Pruefansicht. Zustaendigkeit,
-     * Status und Mengenaenderung prueft und schreibt M4 (verantwortliche Projektleitung oder Geschaeftsfuehrung).
+     * Genehmigt einen Materialanpassungsantrag aus der gemeinsamen Prüfansicht. Zuständigkeit,
+     * Status und Mengenänderung prüft und schreibt M4 (verantwortliche Projektleitung oder Geschäftsführung).
      */
     public void materialGenehmigen(long entscheiderId, Rolle rolle, long antragId) {
         AntragRechte.pruefeProjektleitung(rolle);
@@ -82,14 +84,18 @@ public class EntscheidungService {
     }
 
     /**
-     * Eigener Antrag der Geschaeftsfuehrung: ohne Pruefung durch eine zweite Person uebernehmen. Nur fuer den
-     * AntragService, direkt nach dem Speichern und in dessen Transaktion (die Regeln sind dort schon geprueft).
+     * Eigener Antrag der Geschäftsführung: ohne Prüfung durch eine zweite Person übernehmen. Nur für den
+     * AntragService, direkt nach dem Speichern und in dessen Transaktion (die Regeln sind dort schon geprüft).
      */
     void automatischGenehmigen(Antrag antrag) {
         fachdatenUebernehmen(antrag, antrag.getAntragstellerId());
         entscheiden(antrag, Antragsstatus.GENEHMIGT, antrag.getAntragstellerId(), "Automatisch genehmigt");
     }
 
+    /**
+     * Lädt den Antrag gesperrt und prüft Rolle, Hinweis, Zuständigkeit und Status. Durch die Sperre kann ihn
+     * niemand gleichzeitig entscheiden.
+     */
     private Antrag offenerZustaendigerAntrag(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         AntragRechte.pruefeProjektleitung(rolle);
         AntragRegelnService.pruefeTextlaenge(hinweis, "Der Entscheidungshinweis");
@@ -111,6 +117,10 @@ public class EntscheidungService {
         return antrag;
     }
 
+    /**
+     * Ändert die Fachdaten in M2 passend zum Antragstyp: Abwesenheit anlegen (bei einer Änderung vorher die alte
+     * aufheben), Buchung korrigieren oder bei einem Storno die Abwesenheit aufheben.
+     */
     private void fachdatenUebernehmen(Antrag antrag, long entscheiderId) {
         if (antrag instanceof Abwesenheitsantrag abwesenheit) {
             if (abwesenheit.getBezugsantragId() != null) {
@@ -127,13 +137,14 @@ public class EntscheidungService {
         }
     }
 
-    /** Hebt die Abwesenheit eines genehmigten Antrags in M2 auf (Aenderung oder Storno, FA-M5-15). */
+    /** Hebt die Abwesenheit eines genehmigten Antrags in M2 auf (Änderung oder Storno, FA-M5-15). */
     private void abwesenheitAufheben(long bezugsantragId) {
         long abwesenheitId = abwesenheitsUebernahme.abwesenheitZuAntrag(bezugsantragId).orElseThrow(
                 () -> new FachlicheException("Die genehmigte Abwesenheit wurde in der Zeiterfassung nicht gefunden."));
         abwesenheitsUebernahme.aufheben(abwesenheitId);
     }
 
+    /** Speichert Status, Entscheider, Zeitpunkt und den optionalen Hinweis. */
     private void entscheiden(Antrag antrag, Antragsstatus status, long entscheiderId, String hinweis) {
         antrag.setStatus(status);
         antrag.setEntscheiderId(entscheiderId);

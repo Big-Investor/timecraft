@@ -2,7 +2,7 @@ package de.timecraft.antraege.service;
 
 /**
  * Urlaubstage eines geplanten Urlaubs und der danach verbleibende Resturlaub im Jahr des Beginns.
- * resturlaubDanach ist null, wenn der Urlaub nicht gegen den Anspruch zaehlt (unbezahlter Urlaub).
+ * resturlaubDanach ist null, wenn der Urlaub nicht gegen den Anspruch zählt (unbezahlter Urlaub).
  *
  * @author Alper Sayar
  */

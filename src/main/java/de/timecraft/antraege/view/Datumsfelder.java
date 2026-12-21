@@ -15,6 +15,7 @@ final class Datumsfelder {
     private Datumsfelder() {
     }
 
+    /** Datumsfeld im deutschen Format mit deutschen Monats- und Wochentagsnamen. */
     static DatePicker datum(String beschriftung) {
         DatePicker feld = new DatePicker(beschriftung);
         feld.setLocale(Locale.GERMANY);
@@ -31,6 +32,7 @@ final class Datumsfelder {
         return feld;
     }
 
+    /** Uhrzeitfeld im 24-Stunden-Format. */
     static TimePicker uhrzeit(String beschriftung) {
         TimePicker feld = new TimePicker(beschriftung);
         feld.setLocale(Locale.GERMANY);

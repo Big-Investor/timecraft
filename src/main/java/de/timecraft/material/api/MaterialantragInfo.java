@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * Ein Materialanpassungsantrag (Mehrbedarf) fuer die gemeinsame Pruefansicht in M5.
+ * Ein Materialanpassungsantrag (Mehrbedarf) für die gemeinsame Prüfansicht in M5.
  * Personen und Projekte nur per ID; Namen holt der Aufrufer selbst.
  *
  * @param antragId Antrag
@@ -15,10 +15,10 @@ import java.time.Instant;
  * @param material Bezeichnung des Materials
  * @param einheit Einheit als Text (z. B. "m²")
  * @param alteMenge Soll-Menge vor der Freigabe
- * @param zusatzmenge beantragte zusaetzliche Menge
+ * @param zusatzmenge beantragte zusätzliche Menge
  * @param neueMenge Soll-Menge nach der Freigabe
  * @param kostendifferenz Zusatzmenge mal Einkaufspreis
- * @param begruendung Begruendung des Antrags
+ * @param begruendung Begründung des Antrags
  * @param status Status des Antrags
  * @param eingereichtAm Zeitpunkt des Antrags
  * @param entscheiderId Person, die entschieden hat, sonst null

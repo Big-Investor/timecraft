@@ -5,7 +5,7 @@ import de.timecraft.geruest.common.NichtAngemeldetException;
 import de.timecraft.geruest.common.ZugriffVerweigertException;
 
 /**
- * Rollenpruefungen der M5-Services (QA-A-01). Rolle null heisst: niemand angemeldet.
+ * Rollenprüfungen der M5-Services (QA-A-01). Rolle null heißt: niemand angemeldet.
  *
  * @author Alper Sayar
  */
@@ -14,7 +14,7 @@ final class AntragRechte {
     private AntragRechte() {
     }
 
-    /** Antraege stellen und eigene ansehen duerfen alle Rollen ausser Admin. */
+    /** Anträge stellen und eigene ansehen dürfen alle Rollen außer Admin. */
     static void pruefeAntragsteller(Rolle rolle) {
         pruefeAngemeldet(rolle);
         if (rolle == Rolle.ADMIN) {
@@ -22,7 +22,7 @@ final class AntragRechte {
         }
     }
 
-    /** Antraege pruefen und entscheiden duerfen nur Projektleitung und Geschaeftsfuehrung. */
+    /** Anträge prüfen und entscheiden dürfen nur Projektleitung und Geschäftsführung. */
     static void pruefeProjektleitung(Rolle rolle) {
         pruefeAngemeldet(rolle);
         if (!rolle.istLeitung()) {
@@ -30,6 +30,7 @@ final class AntragRechte {
         }
     }
 
+    /** Ohne Rolle ist niemand angemeldet. */
     private static void pruefeAngemeldet(Rolle rolle) {
         if (rolle == null) {
             throw new NichtAngemeldetException("Bitte melden Sie sich an.");

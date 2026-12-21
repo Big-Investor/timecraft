@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 
 /**
- * Menuepunkt "Anträge" in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung).
+ * Menüpunkt "Anträge" in der Gruppe Zeit (Mockup: nach Kalender, vor Zeitauswertung).
  *
  * @author Alper Sayar
  */

@@ -30,10 +30,10 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 /**
- * Fachregeln fuer Antraege (FA-M5-07): Pflichtfelder, Zeitraeume, Ueberschneidungen und
- * typabhaengige Regeln. Wird beim Erstellen, Bearbeiten und vor der Genehmigung aufgerufen.
- * Jeder Verstoss ergibt eine Fachausnahme mit deutscher Meldung; gespeichert wird hier nichts.
- * Rollenrechte prueft der aufrufende Service.
+ * Fachregeln für Anträge (FA-M5-07): Pflichtfelder, Zeiträume, Überschneidungen und
+ * typabhängige Regeln. Wird beim Erstellen, Bearbeiten und vor der Genehmigung aufgerufen.
+ * Jeder Verstoß ergibt eine Fachausnahme mit deutscher Meldung; gespeichert wird hier nichts.
+ * Rollenrechte prüft der aufrufende Service.
  *
  * @author Alper Sayar
  */
@@ -64,7 +64,7 @@ public class AntragRegelnService {
         this.clock = clock;
     }
 
-    /** Prueft einen Antrag vollstaendig; wirft beim ersten Verstoss eine Fachausnahme. */
+    /** Prüft einen Antrag vollständig; wirft beim ersten Verstoß eine Fachausnahme. */
     public void pruefe(Antrag antrag) {
         pruefeAntragsteller(antrag.getAntragstellerId());
         pruefeTextlaenge(antrag.getBegruendung(), "Die Begründung");
@@ -79,7 +79,7 @@ public class AntragRegelnService {
         }
     }
 
-    /** Zustaendig ist der Vorgesetzte des Antragstellers (Teamentscheidung 04.11.2026). */
+    /** Zuständig ist der Vorgesetzte des Antragstellers (Teamentscheidung). */
     public boolean istZustaendig(long entscheiderId, long antragstellerId) {
         return mitarbeiterAuskunft.finde(antragstellerId)
                 .map(MitarbeiterInfo::vorgesetzterId)
@@ -87,13 +87,13 @@ public class AntragRegelnService {
                 .isPresent();
     }
 
-    /** Ein genehmigter Antrag ist abgeloest, wenn eine Aenderung oder ein Storno dazu genehmigt wurde. */
+    /** Ein genehmigter Antrag ist abgelöst, wenn eine Änderung oder ein Storno dazu genehmigt wurde. */
     public boolean istAbgeloest(Antrag antrag) {
         return antrag.getId() != null && repository.findByBezugsantragId(antrag.getId()).stream()
                 .anyMatch(folge -> folge.getStatus() == Antragsstatus.GENEHMIGT);
     }
 
-    /** Buchung fuer eine Zeitkorrektur: muss existieren, dem Antragsteller gehoeren und abgeschlossen sein. */
+    /** Buchung für eine Zeitkorrektur: muss existieren, dem Antragsteller gehören und abgeschlossen sein. */
     public BuchungInfo korrigierbareBuchung(long antragstellerId, Long zeiteintragId) {
         if (zeiteintragId == null) {
             throw new FachlicheException("Bitte wählen Sie die betroffene Buchung aus.");
@@ -110,8 +110,8 @@ public class AntragRegelnService {
     }
 
     /**
-     * Resturlaub eines Jahres: Anspruch und Uebertrag minus aller offenen und gueltig genehmigten
-     * Urlaube, die gegen den Anspruch zaehlen. Die Antraege mit den IDs in {@code ohneAntraege}
+     * Resturlaub eines Jahres: Anspruch und Übertrag minus aller offenen und gültig genehmigten
+     * Urlaube, die gegen den Anspruch zählen. Die Anträge mit den IDs in {@code ohneAntraege}
      * (der Antrag selbst und sein Bezugsantrag) werden nicht abgezogen.
      */
     public int resturlaub(long mitarbeiterId, int jahr, List<Long> ohneAntraege) {
@@ -122,6 +122,7 @@ public class AntragRegelnService {
         LocalDate jahresende = LocalDate.of(jahr, 12, 31);
         for (Abwesenheitsantrag urlaub : repository.findeAbwesenheiten(mitarbeiterId, OFFEN_ODER_GENEHMIGT,
                 jahresbeginn, jahresende)) {
+            // Offene Anträge zählen schon mit, damit nicht mehr Urlaub beantragt werden kann, als da ist.
             if (zaehltGegenAnspruch(urlaub) && !ohneAntraege.contains(urlaub.getId()) && !istAbgeloest(urlaub)) {
                 rest -= urlaubstageImJahr(mitarbeiterId, urlaub.getVon(), urlaub.getBis(), jahr);
             }
@@ -139,16 +140,17 @@ public class AntragRegelnService {
         return abwesenheitsUebernahme.urlaubstage(mitarbeiterId, anfang, ende);
     }
 
-    /** Erholungs- und Sonderurlaub zaehlen gegen den Anspruch, unbezahlter Urlaub nicht (Alper Sayar, 27.11.2026). */
+    /** Erholungs- und Sonderurlaub zählen gegen den Anspruch, unbezahlter Urlaub nicht (Entscheidung Alper Sayar). */
     public static boolean zaehltGegenAnspruch(Abwesenheitsantrag antrag) {
         return antrag.getArt() == AbwesenheitsArt.URLAUB && antrag.getUrlaubsart() != Urlaubsart.UNBEZAHLTER_URLAUB;
     }
 
-    /** IDs fuer {@link #resturlaub}: nur die vorhandenen (neue Antraege haben noch keine ID). */
+    /** IDs für {@link #resturlaub}: nur die vorhandenen (neue Anträge haben noch keine ID). */
     public static List<Long> ohneLeere(Long... antragIds) {
         return Stream.of(antragIds).filter(Objects::nonNull).toList();
     }
 
+    /** Freitexte (Begründung, Hinweis) dürfen höchstens 255 Zeichen haben, so lang sind die Spalten in der Tabelle antrag. */
     public static void pruefeTextlaenge(String text, String feld) {
         if (text != null && text.length() > MAX_TEXTLAENGE) {
             throw new FachlicheException(feld + " darf höchstens " + MAX_TEXTLAENGE + " Zeichen lang sein.");
@@ -157,6 +159,10 @@ public class AntragRegelnService {
 
     // ---------- Abwesenheit ----------
 
+    /**
+     * Regeln für Urlaub, Krankheit und sonstige Abwesenheit: Pflichtfelder, Zeitraum, Bezug bei einer Änderung,
+     * Überschneidungen und bei Urlaub die Urlaubstage.
+     */
     private void pruefeAbwesenheit(Abwesenheitsantrag antrag) {
         if (antrag.getArt() == null) {
             throw new FachlicheException("Bitte wählen Sie die Art der Abwesenheit.");
@@ -189,6 +195,10 @@ public class AntragRegelnService {
         }
     }
 
+    /**
+     * Im Zeitraum darf es keinen anderen offenen oder genehmigten Abwesenheitsantrag der Person geben. Ausgenommen sind
+     * der Antrag selbst, der geänderte Bezugsantrag und abgelöste (stornierte oder geänderte) Anträge.
+     */
     private void pruefeEigeneUeberschneidung(Abwesenheitsantrag antrag, Abwesenheitsantrag bezug) {
         for (Abwesenheitsantrag anderer : repository.findeAbwesenheiten(antrag.getAntragstellerId(),
                 OFFEN_ODER_GENEHMIGT, antrag.getVon(), antrag.getBis())) {
@@ -199,8 +209,8 @@ public class AntragRegelnService {
     }
 
     /**
-     * Fragt M2 nach bestehenden Abwesenheiten. Bei einer Aenderung wird der Zeitraum des
-     * Bezugsantrags ausgespart, weil dessen Abwesenheit durch die Aenderung ersetzt wird.
+     * Fragt M2 nach bestehenden Abwesenheiten. Bei einer Änderung wird der Zeitraum des
+     * Bezugsantrags ausgespart, weil dessen Abwesenheit durch die Änderung ersetzt wird.
      */
     private void pruefeUeberschneidungInZeiterfassung(Abwesenheitsantrag antrag, Abwesenheitsantrag bezug) {
         for (LocalDate[] teil : ohneZeitraum(antrag.getVon(), antrag.getBis(), bezug)) {
@@ -210,6 +220,7 @@ public class AntragRegelnService {
         }
     }
 
+    /** Teilt [von, bis] in die Stücke vor und nach dem Zeitraum des Bezugsantrags. Ohne Bezug bleibt der ganze Zeitraum. */
     private static List<LocalDate[]> ohneZeitraum(LocalDate von, LocalDate bis, Abwesenheitsantrag bezug) {
         List<LocalDate[]> teile = new ArrayList<>();
         if (bezug == null) {
@@ -225,6 +236,10 @@ public class AntragRegelnService {
         return teile;
     }
 
+    /**
+     * Urlaub braucht mindestens einen Arbeitstag. Erholungs- und Sonderurlaub dürfen den Resturlaub nicht übersteigen;
+     * über den Jahreswechsel zählt jedes Jahr für sich.
+     */
     private void pruefeUrlaubstage(Abwesenheitsantrag antrag, Abwesenheitsantrag bezug) {
         long mitarbeiterId = antrag.getAntragstellerId();
         if (abwesenheitsUebernahme.urlaubstage(mitarbeiterId, antrag.getVon(), antrag.getBis()) == 0) {
@@ -246,6 +261,10 @@ public class AntragRegelnService {
 
     // ---------- Zeitkorrektur ----------
 
+    /**
+     * Regeln für eine Zeitkorrektur: eigene abgeschlossene Buchung, vollständige neue Werte, mindestens eine Änderung,
+     * Buchung seit dem Antrag unverändert, gültiges Zielprojekt, keine Überschneidung, höchstens ein offener Antrag.
+     */
     private void pruefeZeitkorrektur(Zeitkorrekturantrag antrag) {
         long mitarbeiterId = antrag.getAntragstellerId();
         BuchungInfo buchung = korrigierbareBuchung(mitarbeiterId, antrag.getZeiteintragId());
@@ -280,6 +299,10 @@ public class AntragRegelnService {
         }
     }
 
+    /**
+     * Ein neues Projekt muss aktiv und der Person zugeordnet sein. Bleibt das Projekt gleich oder fällt es weg,
+     * gibt es nichts zu prüfen.
+     */
     private void pruefeZielprojekt(long mitarbeiterId, Long neuesProjektId, Long bisherigesProjektId) {
         if (neuesProjektId == null || neuesProjektId.equals(bisherigesProjektId)) {
             return;
@@ -293,6 +316,7 @@ public class AntragRegelnService {
         }
     }
 
+    /** Die gewünschte Zeit darf keine andere Buchung der Person überdecken; eine direkt anschließende Buchung ist erlaubt. */
     private void pruefeUeberschneidungMitBuchungen(Zeitkorrekturantrag antrag) {
         boolean ueberschneidung = buchungsAuskunft.buchungen(antrag.getAntragstellerId(), antrag.getNeuerBeginn(),
                 antrag.getNeuesEnde()).stream()
@@ -304,6 +328,7 @@ public class AntragRegelnService {
         }
     }
 
+    /** Für eine Buchung gibt es höchstens einen offenen Antrag, sonst widersprechen sich die Wünsche. */
     private void pruefeOffeneZeitkorrektur(Zeitkorrekturantrag antrag) {
         boolean andererOffen = repository.findeZeitkorrekturen(antrag.getZeiteintragId(), Antragsstatus.OFFEN)
                 .stream().anyMatch(anderer -> !gleich(anderer, antrag));
@@ -314,6 +339,7 @@ public class AntragRegelnService {
 
     // ---------- Storno ----------
 
+    /** Ein Storno braucht den genehmigten Abwesenheitsantrag, auf den es sich bezieht, und einen Grund. */
     private void pruefeStorno(Stornoantrag antrag) {
         if (antrag.getBezugsantragId() == null) {
             throw new FachlicheException("Bitte wählen Sie den Antrag aus, den Sie stornieren möchten.");
@@ -326,6 +352,10 @@ public class AntragRegelnService {
 
     // ---------- gemeinsam ----------
 
+    /**
+     * Die Person muss bekannt sein und eine zuständige Stelle haben, sonst könnte niemand entscheiden.
+     * Die Geschäftsführung braucht keine.
+     */
     private void pruefeAntragsteller(long mitarbeiterId) {
         MitarbeiterInfo person = mitarbeiterAuskunft.finde(mitarbeiterId)
                 .orElseThrow(() -> new FachlicheException("Der Antragsteller ist nicht bekannt."));
@@ -337,8 +367,8 @@ public class AntragRegelnService {
     }
 
     /**
-     * Bezugsantrag einer Aenderung oder eines Stornos: eigener, genehmigter Antrag des erwarteten
-     * Typs, noch nicht abgeloest und ohne weiteren offenen Folgeantrag.
+     * Bezugsantrag einer Änderung oder eines Stornos: eigener, genehmigter Antrag des erwarteten
+     * Typs, noch nicht abgelöst und ohne weiteren offenen Folgeantrag.
      */
     private Antrag genehmigterBezug(Antrag folge, Class<? extends Antrag> typ, String falscherTyp) {
         Antrag bezug = repository.findById(folge.getBezugsantragId())
@@ -352,6 +382,7 @@ public class AntragRegelnService {
         if (bezug.getStatus() != Antragsstatus.GENEHMIGT) {
             throw new FachlicheException("Ändern oder stornieren können Sie nur genehmigte Anträge.");
         }
+        // Zu einem Antrag gibt es höchstens eine Änderung oder ein Storno, sonst widersprechen sie sich.
         for (Antrag andereFolge : repository.findByBezugsantragId(bezug.getId())) {
             if (gleich(andereFolge, folge)) {
                 continue;
@@ -367,14 +398,17 @@ public class AntragRegelnService {
         return bezug;
     }
 
+    /** Sind beide derselbe gespeicherte Antrag? Ein neuer Antrag ohne ID ist mit keinem gleich. */
     private static boolean gleich(Antrag a, Antrag b) {
         return b != null && a.getId() != null && a.getId().equals(b.getId());
     }
 
+    /** Das frühere der beiden Daten. */
     private static LocalDate frueheres(LocalDate a, LocalDate b) {
         return a.isBefore(b) ? a : b;
     }
 
+    /** Das spätere der beiden Daten. */
     private static LocalDate spaeteres(LocalDate a, LocalDate b) {
         return a.isAfter(b) ? a : b;
     }
