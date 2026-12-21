@@ -5,8 +5,14 @@ import java.time.LocalDate;
 import de.timecraft.zeiterfassung.api.AbwesenheitsArt;
 
 /**
- * Eine Abwesenheit im Monatskalender. {@code art} ist null, wenn man die Art nicht sehen darf.
- * {@code arbeitstage} zaehlt nur die Arbeitstage im angezeigten Monat.
+ * Eine Zeile im Abwesenheitskalender eines Monats (FA-M2-20).
+ *
+ * @param mitarbeiterId ID der abwesenden Person
+ * @param name          Vor- und Nachname
+ * @param von           erster Tag der Abwesenheit, kann vor dem angezeigten Monat liegen
+ * @param bis           letzter Tag der Abwesenheit, kann nach dem angezeigten Monat liegen
+ * @param art           null, wenn die angemeldete Person die Art nicht sehen darf
+ * @param arbeitstage   zählt nur die Arbeitstage im angezeigten Monat
  *
  * @author Noah Cipa
  */

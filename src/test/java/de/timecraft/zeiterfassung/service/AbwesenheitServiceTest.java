@@ -24,7 +24,11 @@ import de.timecraft.zeiterfassung.model.Abwesenheit;
 import de.timecraft.zeiterfassung.model.Urlaubskonto;
 import de.timecraft.zeiterfassung.repository.AbwesenheitRepository;
 
-/** @author Noah Cipa */
+/**
+ * Prüft die Berechnung des Resturlaubs (FA-M2-K5), ohne Datenbank.
+ *
+ * @author Noah Cipa
+ */
 class AbwesenheitServiceTest {
 
     private static final LocalDate MONTAG = LocalDate.of(2026, 10, 19);
@@ -49,11 +53,12 @@ class AbwesenheitServiceTest {
                 new Abwesenheit(1, 51L, AbwesenheitsArt.KRANKHEIT, MONTAG.plusDays(14), MONTAG.plusDays(15)),
                 new Abwesenheit(1, 52L, AbwesenheitsArt.SONSTIGE, MONTAG.plusDays(21), MONTAG.plusDays(21)));
 
-        // 30 Anspruch + 2 Uebertrag - 5 Urlaubstage, Krankheit und Sonstiges zaehlen nicht
+        // 30 Anspruch + 2 Übertrag - 5 Urlaubstage, Krankheit und Sonstiges zählen nicht
         assertThat(service.urlaubskonto(JONAS_BECKER, Rolle.MITARBEITER, 2026))
                 .isEqualTo(new Urlaubskonto(2026, 30, 2, 5, 27));
     }
 
+    /** Diese Abwesenheiten liefert das Repository, egal nach welchem Zeitraum gefragt wird. */
     private void abwesenheitenVonJonas(Abwesenheit... abwesenheiten) {
         when(abwesenheitRepository.findByMitarbeiterIdAndVonLessThanEqualAndBisGreaterThanEqual(anyLong(), any(), any()))
                 .thenReturn(List.of(abwesenheiten));

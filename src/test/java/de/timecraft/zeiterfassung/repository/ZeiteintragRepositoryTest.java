@@ -14,7 +14,12 @@ import org.springframework.test.context.ActiveProfiles;
 import de.timecraft.zeiterfassung.api.Standort;
 import de.timecraft.zeiterfassung.model.Zeiteintrag;
 
-/** @author Noah Cipa */
+/**
+ * Prüft mit der H2-Testdatenbank, dass ein Zeiteintrag mit Standort und Projekt richtig gespeichert und gelesen wird
+ * (FA-M2-01).
+ *
+ * @author Noah Cipa
+ */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
@@ -30,6 +35,7 @@ class ZeiteintragRepositoryTest {
     void standortUndProjektWerdenGespeichertUndGelesen() {
         Zeiteintrag eintrag = zeiteintragRepository.saveAndFlush(
                 new Zeiteintrag(1, Instant.parse("2026-11-02T07:00:00Z"), Standort.HOMEOFFICE, 1024L));
+        // Zwischenspeicher leeren, damit der Eintrag wirklich aus der Datenbank gelesen wird.
         entityManager.clear();
 
         Zeiteintrag gelesen = zeiteintragRepository.findById(eintrag.getId()).orElseThrow();

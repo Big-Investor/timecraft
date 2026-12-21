@@ -15,10 +15,10 @@ import de.timecraft.projekte.api.ProjektInfo;
 
 /**
  * Rechte in M2 (FA-M2-10, FA-M2-17, QA-A-01): Jeder liest seine eigenen Daten. Die Projektleitung
- * liest zusaetzlich die Daten der Mitarbeiter ihrer verantworteten Projekte (aktiv und archiviert),
- * die Geschaeftsfuehrung die Daten aller Personen ausser den Admins (auch der Projektleitungen,
+ * liest zusätzlich die Daten der Mitarbeiter ihrer verantworteten Projekte (aktiv und archiviert),
+ * die Geschäftsführung die Daten aller Personen außer den Admins (auch der Projektleitungen,
  * Entscheidung Noah 08.12.2026).
- * Aendern darf jeder nur seine eigenen Zeiteintraege, dafuer gibt es keine Ausnahme. Admins fuehren keine
+ * Ändern darf jeder nur seine eigenen Zeiteinträge, dafür gibt es keine Ausnahme. Admins führen keine
  * Zeiten und kein Zeitkonto (Anhang A, Entscheidung Noah 27.11.2026).
  *
  * @author Noah Cipa
@@ -34,13 +34,14 @@ public class ZugriffsPruefung {
         this.mitarbeiterAuskunft = mitarbeiterAuskunft;
     }
 
+    /** Ohne Anmeldung darf niemand etwas. Eine Rolle null bedeutet: Es ist niemand angemeldet. */
     public static void pruefeAngemeldet(Rolle rolle) {
         if (rolle == null) {
             throw new NichtAngemeldetException("Bitte melden Sie sich an.");
         }
     }
 
-    /** Zeiten und Zeitkonten gibt es fuer alle Rollen ausser Admin. */
+    /** Zeiten und Zeitkonten gibt es für alle Rollen außer Admin. */
     public void pruefeZeiterfassung(Rolle rolle) {
         pruefeAngemeldet(rolle);
         if (rolle == Rolle.ADMIN) {
@@ -49,6 +50,10 @@ public class ZugriffsPruefung {
         }
     }
 
+    /**
+     * Wirft eine Ausnahme mit deutscher Meldung, wenn die angemeldete Person die Zeiten dieses Mitarbeiters nicht
+     * lesen darf.
+     */
     public void pruefeLesen(long angemeldeteId, Rolle rolle, long mitarbeiterId) {
         pruefeZeiterfassung(rolle);
         if (!darfLesen(angemeldeteId, rolle, mitarbeiterId)) {
@@ -56,14 +61,15 @@ public class ZugriffsPruefung {
         }
     }
 
+    /** Die eigenen Daten darf jeder lesen, fremde nur nach {@link #projektMitarbeiter}. */
     private boolean darfLesen(long angemeldeteId, Rolle rolle, long mitarbeiterId) {
         return angemeldeteId == mitarbeiterId
                 || projektMitarbeiter(angemeldeteId, rolle).contains(mitarbeiterId);
     }
 
     /**
-     * Personen, die die Leitungsrolle zusaetzlich lesen darf: Projektleitung die Mitarbeiter ihrer verantworteten
-     * Projekte, Geschaeftsfuehrung alle Personen ausser Admins (auch ehemalige). Leer ohne Leitungsrolle.
+     * Personen, die die Leitungsrolle zusätzlich lesen darf: Projektleitung die Mitarbeiter ihrer verantworteten
+     * Projekte, Geschäftsführung alle Personen außer Admins (auch ehemalige). Leer ohne Leitungsrolle.
      */
     Set<Long> projektMitarbeiter(long angemeldeteId, Rolle rolle) {
         Set<Long> mitarbeiterIds = new LinkedHashSet<>();

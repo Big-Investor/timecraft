@@ -28,7 +28,15 @@ import de.timecraft.zeiterfassung.service.MitarbeiterAuswahlService;
 import de.timecraft.zeiterfassung.service.ZeitkontoService;
 import jakarta.annotation.security.RolesAllowed;
 
-/** @author Noah Cipa */
+/**
+ * Die Seite "Zeitkonto" (FA-M2-17, FA-M2-K5, UC-M2-08): oben Soll, Ist und Saldo des laufenden Monats, darunter die
+ * Monate des Jahres und das Urlaubskonto.
+ * <p>
+ * Gerechnet wird in den Services, die View zeigt nur an. Projektleitung und Geschäftsführung können eine andere
+ * Person auswählen.
+ *
+ * @author Noah Cipa
+ */
 @CssImport("./styles/zeiterfassung.css")
 @Route(value = "zeitkonto", layout = HauptLayout.class)
 @PageTitle("Zeitkonto & Urlaub")
@@ -61,6 +69,7 @@ public class ZeitkontoView extends Div {
         anzeigen();
     }
 
+    /** Baut Kacheln und Tabelle für die gewählte Person neu auf. Bei einem Fehler erscheint die Meldung. */
     private void anzeigen() {
         kacheln.removeAll();
         unten.removeAll();
@@ -71,10 +80,11 @@ public class ZeitkontoView extends Div {
         }
     }
 
-    /** Das Urlaubskonto gibt es nur fuer die eigene Person. */
+    /** Zeigt das Zeitkonto der Person. Das Urlaubskonto gibt es nur für die eigene Person. */
     private void kontoZeigen(long mitarbeiterId) {
         Zeitkontouebersicht uebersicht = zeitkontoService.jahresuebersicht(sitzung.mitarbeiterId(), sitzung.rolle(),
                 mitarbeiterId);
+        // Der letzte Monat der Übersicht ist immer der laufende.
         ZeitkontoMonat aktuell = uebersicht.monate().get(uebersicht.monate().size() - 1).konto();
         String monatsname = aktuell.monat().format(MONAT_FORMATTER);
 
@@ -91,9 +101,14 @@ public class ZeitkontoView extends Div {
         }
     }
 
+    /**
+     * Eine Tabellenzeile: der Startsaldo oder ein Monat. {@code saldoMonat} ist beim Startsaldo null, {@code fett}
+     * hebt den laufenden Monat hervor.
+     */
     private record Zeile(String monat, String soll, String ist, Integer saldoMonat, int gesamtsaldo, boolean fett) {
     }
 
+    /** Die Monatstabelle: zuerst der Startsaldo, danach eine Zeile je Monat. */
     private Div monatsKarte(Zeitkontouebersicht uebersicht) {
         List<Zeile> zeilen = new ArrayList<>();
         zeilen.add(new Zeile("Startsaldo (" + uebersicht.anfangssaldoDatum().format(TAG_FORMATTER) + ")", "–", "–",
@@ -124,10 +139,12 @@ public class ZeitkontoView extends Div {
                 tabelle, hinweis);
     }
 
+    /** Eine Spalte, so breit wie ihr Inhalt. */
     private Grid.Column<Zeile> spalte(Grid<Zeile> tabelle, SerializableFunction<Zeile, Span> inhalt, String titel) {
         return tabelle.addComponentColumn(inhalt::apply).setHeader(titel).setAutoWidth(true).setFlexGrow(0);
     }
 
+    /** Eine rechtsbündige Spalte für Zahlen. */
     private void zahlenSpalte(Grid<Zeile> tabelle, SerializableFunction<Zeile, Span> inhalt, String titel) {
         spalte(tabelle, inhalt, titel).setTextAlign(ColumnTextAlign.END);
     }
@@ -136,6 +153,7 @@ public class ZeitkontoView extends Div {
         return fett ? Bausteine.fett(text) : new Span(text);
     }
 
+    /** Der Saldo des Monats in Farbe (positiv oder negativ). Beim Startsaldo steht ein Strich. */
     private Span saldoMonatZelle(Zeile zeile) {
         if (zeile.saldoMonat() == null) {
             return new Span("–");
@@ -145,6 +163,7 @@ public class ZeitkontoView extends Div {
         return zelle;
     }
 
+    /** Monatsname, bei nur teilweise gerechneten Monaten mit Grenzen, z. B. "Oktober (ab 05.10.)". */
     private String monatsText(ZeitkontoZeile zeile) {
         String text = zeile.konto().monat().format(MONAT_FORMATTER);
         List<String> grenzen = new ArrayList<>();
@@ -157,6 +176,7 @@ public class ZeitkontoView extends Div {
         return grenzen.isEmpty() ? text : text + " (" + String.join(" ", grenzen) + ")";
     }
 
+    /** Das eigene Urlaubskonto mit dem Resturlaub (FA-M2-K5). */
     private Div urlaubsKarte(int jahr) {
         Urlaubskonto konto = abwesenheitService.urlaubskonto(sitzung.mitarbeiterId(), sitzung.rolle(), jahr);
         Div resturlaub = wertZeile(new Span("Resturlaub"),
@@ -170,6 +190,7 @@ public class ZeitkontoView extends Div {
                 resturlaub);
     }
 
+    /** Anzahl mit "Tag" oder "Tage". Fehlen die Urlaubsdaten in M1 (null), steht ein Strich. */
     private String tage(Integer anzahl) {
         if (anzahl == null) {
             return "–";
@@ -195,6 +216,7 @@ public class ZeitkontoView extends Div {
         return DauerFormat.text(Duration.ofMinutes(minuten)) + " h";
     }
 
+    /** CSS-Klasse für die Farbe eines Saldos. Null Minuten zählen als positiv. */
     private String farbKlasse(int minuten) {
         return minuten < 0 ? "m2-negativ" : "m2-positiv";
     }

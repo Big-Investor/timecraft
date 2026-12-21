@@ -21,7 +21,11 @@ import de.timecraft.zeiterfassung.model.Zeiteintrag;
 import de.timecraft.zeiterfassung.repository.PauseRepository;
 import de.timecraft.zeiterfassung.repository.ZeiteintragRepository;
 
-/** @author Noah Cipa */
+/**
+ * Prüft das Einstempeln (FA-M2-01), ohne Datenbank. Die Uhr steht fest auf dem 22.10.2026, 09:30 Uhr in Berlin.
+ *
+ * @author Noah Cipa
+ */
 class ZeiteintragServiceTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
@@ -37,6 +41,7 @@ class ZeiteintragServiceTest {
             new PausenRegelService(), mitarbeiterAuskunft, projektAuskunft, abwesenheitService, feiertagService,
             new ZugriffsPruefung(projektAuskunft, mitarbeiterAuskunft), Clock.fixed(JETZT, BERLIN));
 
+    /** Ohne Datenbank gibt {@code save} einfach das übergebene Objekt zurück. */
     @BeforeEach
     void speichernLiefertDasGespeicherte() {
         when(zeiteintragRepository.save(any(Zeiteintrag.class))).thenAnswer(aufruf -> aufruf.getArgument(0));

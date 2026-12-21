@@ -5,7 +5,12 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Ein Zeiteintrag eines Tages mit seinen erfassten Pausen, Grundlage der Pausenregel.
+ * Ein Zeiteintrag eines Tages mit seinen erfassten Pausen. Mit diesen Blöcken rechnet der PausenRegelService, ohne
+ * die Datenbank zu kennen.
+ *
+ * @param beginn Beginn des Zeiteintrags
+ * @param ende   Ende des Zeiteintrags, bei einem laufenden Eintrag der aktuelle Zeitpunkt
+ * @param pausen Dauer jeder erfassten Pause
  *
  * @author Noah Cipa
  */
