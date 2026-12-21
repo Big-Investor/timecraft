@@ -190,6 +190,8 @@ public class AntragFormular extends Div {
             case MATERIALANPASSUNG -> "zur Materialanpassung";
         });
         begruendung.setLabel("Begründung (optional)");
+        // Bei „Änderung / Storno“ erst absenden, wenn ein genehmigter Antrag gewählt ist (nur Bedienführung,
+        // der Service prüft das ohnehin).
         absenden.setEnabled(gewaehlt != Antragstyp.STORNO || inBearbeitung != null || bezug.getValue() != null);
         switch (gewaehlt) {
             case URLAUB -> abwesenheitsfelderZeigen(true);
@@ -222,6 +224,7 @@ public class AntragFormular extends Div {
      * ursprünglichen Antragstyps.
      */
     private void aenderungsfelderZeigen() {
+        // Ein offenes Storno lässt sich nur im Grund ändern, der Bezugsantrag bleibt fest.
         if (inBearbeitung != null) {
             felder.add(new Span("Storno zu: " + AntragTexte.zeitraum(inBearbeitung.bezugsantrag(), null)));
             begruendung.setLabel("Grund der Stornierung *");
@@ -233,6 +236,7 @@ public class AntragFormular extends Div {
             return;
         }
         felder.add(aktion);
+        // Storno braucht nur einen Grund; eine Änderung zeigt die Felder des ursprünglichen Antragstyps.
         if (STORNIEREN.equals(aktion.getValue())) {
             begruendung.setLabel("Grund der Stornierung *");
         } else if (AENDERN.equals(aktion.getValue())) {
@@ -343,6 +347,7 @@ public class AntragFormular extends Div {
                     ? "Unbezahlter Urlaub zählt nicht gegen den Urlaubsanspruch (Sondergenehmigung)."
                     : "Danach bleiben " + ergebnis.resturlaubDanach() + " Tage Resturlaub."));
         } catch (RuntimeException fehler) {
+            // Während der Eingabe nur als Text in der Vorschau, keine Meldung bei jedem Tastendruck.
             vorschau.setText(Meldungen.fehlertext(fehler));
         }
         vorschau.setVisible(true);

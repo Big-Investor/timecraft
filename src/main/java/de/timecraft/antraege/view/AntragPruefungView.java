@@ -183,6 +183,7 @@ public class AntragPruefungView extends VerticalLayout {
         if (ansicht.antrag().getBegruendung() != null) {
             details.add(new Div(new Span("Begründung: " + ansicht.antrag().getBegruendung())));
         }
+        // Offene Anträge lassen sich entscheiden, bei entschiedenen steht, wer wann was entschieden hat.
         if (ansicht.antrag().getStatus() == Antragsstatus.OFFEN) {
             details.add(entscheidungsbereich(ansicht));
         } else if (ansicht.entscheiderName() != null) {

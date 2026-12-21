@@ -87,10 +87,12 @@ public class AntragListeView extends HorizontalLayout {
     private static String untertitel(AntragAnsicht ansicht) {
         String eingereicht = (ansicht.typ() == Antragstyp.KRANKHEIT ? "gemeldet " : "eingereicht ")
                 + AntragTexte.tag(ansicht.antrag().getEingereichtAm()).format(AntragTexte.DATUM);
+        // Noch nicht entschieden: nur das Datum der Einreichung
         if (ansicht.antrag().getStatus() == Antragsstatus.OFFEN
                 || ansicht.antrag().getStatus() == Antragsstatus.ZURUECKGEZOGEN) {
             return eingereicht;
         }
+        // Entschieden: der Hinweis der Projektleitung, sonst wer entschieden hat (FA-M5-18)
         String hinweis = ansicht.antrag().getEntscheidungshinweis();
         if (hinweis != null) {
             return "„" + hinweis + "“";

@@ -168,6 +168,7 @@ public class AnpassungsantragService implements MaterialantragPruefung {
         if (rolle == Rolle.GF) {
             return List.of();
         }
+        // Nur die Projekte, die diese Projektleitung verantwortet; die Namen braucht die Prüfansicht.
         Map<Long, String> projektnamen = new LinkedHashMap<>();
         for (ProjektInfo projekt : projektZugriff.projekteMitKostensicht(mitarbeiterId, rolle)) {
             projektnamen.put(projekt.projektId(), projekt.name());
@@ -194,6 +195,7 @@ public class AnpassungsantragService implements MaterialantragPruefung {
         Materialposition position = antrag.getMaterialposition();
         BigDecimal zusatz = antrag.getZusatzmenge();
         BigDecimal alt = position.getSollMenge();
+        // Bei entschiedenen Anträgen die Mengen abziehen, die danach auf derselben Position genehmigt wurden.
         if (antrag.getStatus() != Antragsstatus.OFFEN) {
             for (Materialanpassungsantrag anderer : alleAntraege) {
                 if (anderer.getMaterialposition().getId().equals(position.getId())
@@ -202,6 +204,7 @@ public class AnpassungsantragService implements MaterialantragPruefung {
                 }
             }
         }
+        // Ein genehmigter Antrag steckt selbst schon in der Soll-Menge.
         if (antrag.getStatus() == Antragsstatus.GENEHMIGT) {
             alt = alt.subtract(zusatz);
         }

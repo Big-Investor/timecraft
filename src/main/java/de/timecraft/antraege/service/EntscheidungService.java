@@ -99,9 +99,12 @@ public class EntscheidungService {
     private Antrag offenerZustaendigerAntrag(long entscheiderId, Rolle rolle, long antragId, String hinweis) {
         AntragRechte.pruefeProjektleitung(rolle);
         AntragRegelnService.pruefeTextlaenge(hinweis, "Der Entscheidungshinweis");
+        // Zuerst sperren, dann den Status prüfen: Ein zweiter gleichzeitiger Aufruf wartet und sieht danach,
+        // dass der Antrag schon entschieden ist (keine doppelte Entscheidung, FA-M5-16).
         Antrag antrag = repository.findeZumAendern(antragId)
                 .filter(gefunden -> Antragstyp.von(gefunden) != null)
                 .orElseThrow(() -> new NichtGefundenException("Der Antrag wurde nicht gefunden."));
+        // Zuständig ist nur die Vorgesetzte des Antragstellers, nie die Person selbst.
         if (antrag.getAntragstellerId() == entscheiderId) {
             throw new ZugriffVerweigertException("Eigene Anträge können Sie nicht selbst entscheiden.");
         }

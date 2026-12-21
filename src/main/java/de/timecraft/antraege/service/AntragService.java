@@ -455,6 +455,7 @@ public class AntragService {
         Integer abwesend = null;
         Integer teamgroesse = null;
         boolean sondergenehmigung = false;
+        // Zeitkorrektur: bisherige Werte aus der Buchung (M2), Projektnamen (M3) und Netto des Wunschstands
         if (antrag instanceof Zeitkorrekturantrag korrektur) {
             buchung = buchungsAuskunft.buchung(korrektur.getZeiteintragId()).orElse(null);
             bisherigesProjekt = buchung == null ? null : projektname(buchung.projektId());
@@ -462,12 +463,14 @@ public class AntragService {
             int pause = buchung == null ? 0 : buchung.pausenMinuten();
             netto = (int) Duration.between(korrektur.getNeuerBeginn(), korrektur.getNeuesEnde()).toMinutes() - pause;
         }
+        // Abwesenheit: Urlaubstage laut M2; unbezahlter Urlaub wird als Sondergenehmigung markiert
         if (antrag instanceof Abwesenheitsantrag abwesenheit) {
             if (Antragstyp.von(abwesenheit) == Antragstyp.URLAUB) {
                 urlaubstage = abwesenheitsUebernahme.urlaubstage(abwesenheit.getAntragstellerId(),
                         abwesenheit.getVon(), abwesenheit.getBis());
                 sondergenehmigung = abwesenheit.getUrlaubsart() == Urlaubsart.UNBEZAHLTER_URLAUB;
             }
+            // Wer sonst im Team abwesend ist, ist eine Entscheidungshilfe und geht nur die Projektleitung etwas an.
             if (fuerProjektleitung) {
                 List<MitarbeiterInfo> kollegen = kollegenVon(abwesenheit.getAntragstellerId());
                 teamgroesse = kollegen.size();
