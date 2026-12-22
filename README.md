@@ -127,4 +127,3 @@ Als Vorlage dient ein fertiges Modul, z. B. Projekte (`projekte`). Es zeigt den 
 - Kleine Commits mit klarer Nachricht. Kein Push auf `main`, kein Force-Push. Zusammenführen nur per Pull Request mit Durchsicht durch eine zweite Person.
 - `mvn test` muss für das ganze Projekt grün sein, ohne `@Disabled`.
 - Bezeichner und Kommentare deutsch mit ASCII-Umlauten (`ae`, `oe`, `ue`, `ss`), Texte in der Oberfläche deutsch mit richtigen Umlauten.
-- Stand und Entscheidungen des Gerüsts: `docs/status/GERUEST.md`.
