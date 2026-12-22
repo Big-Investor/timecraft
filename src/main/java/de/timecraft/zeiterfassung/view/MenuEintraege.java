@@ -37,7 +37,7 @@ public class MenuEintraege {
 
     @Bean
     static MenuEintrag abwesenheitMenuEintrag() {
-        return new Eintrag("Abwesenheit", "abwesenheit", 140, ZEITERFASSUNG);
+        return new Eintrag("Abwesenheit", "abwesenheit", 215, ZEITERFASSUNG);
     }
 
     /** Feiertage pflegt nur der Admin (FA-M2-25). */
