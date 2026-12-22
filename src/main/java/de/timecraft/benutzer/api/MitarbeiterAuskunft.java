@@ -21,6 +21,6 @@ public interface MitarbeiterAuskunft {
     List<MitarbeiterInfo> alle();
     /** Urlaubsanspruch und Übertrag für ein Jahr. Leer, wenn für das Jahr nichts hinterlegt ist. */
     Optional<UrlaubsDaten> urlaubsdaten(long mitarbeiterId, int jahr);
-    /** Vertraulich (nur Projektleitung/Admin dürfen es sehen) – für M4. */
+    /** Interner Stundensatz (vertraulich). M4 berechnet damit Personalkosten, in M1 sieht ihn nur der Admin. */
     Optional<BigDecimal> stundensatz(long mitarbeiterId);
 }

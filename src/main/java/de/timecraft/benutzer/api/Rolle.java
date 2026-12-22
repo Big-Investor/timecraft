@@ -5,10 +5,10 @@ package de.timecraft.benutzer.api;
 public enum Rolle {
     // Mitarbeiter, Projektleitung und Admin (Verwaltung). Jedes Konto hat genau eine Rolle.
     MITARBEITER, PROJEKTLEITUNG, ADMIN,
-    /** Geschaeftsfuehrung, der Projektleitung uebergeordnet. Kurzname, weil die Spalte rolle VARCHAR(15) ist. */
+    /** Geschäftsführung, der Projektleitung übergeordnet. Kurzname, weil die Spalte rolle VARCHAR(15) ist. */
     GF;
 
-    /** Projektleitung oder Geschaeftsfuehrung: Rollen mit Leitungsrechten. */
+    /** Projektleitung oder Geschäftsführung: Rollen mit Leitungsrechten. */
     public boolean istLeitung() {
         return this == PROJEKTLEITUNG || this == GF;
     }
